@@ -17,6 +17,7 @@
     const [, name = "", ...args] = (location.hash || "#/").split("/");
     (routes[name] || routes[""])(...args);
   }
+  if (Fb.store.ENV === "dev") document.body.classList.add("dev");
   window.addEventListener("hashchange", route);
   route();
 

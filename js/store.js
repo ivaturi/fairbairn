@@ -2,10 +2,14 @@
 // (the same approach as Fika). Every write saves locally first, then syncs in the background.
 (function (Fb) {
   const M = Fb.model;
-  const KEY = "fairbairn.data.v1";
-  const TOKEN = "fairbairn.gist.token";
-  const GIST = "fairbairn.gist.id";
-  const FILE = "fairbairn.json";
+  // Live (/) and dev (/dev/) share one origin, so dev keeps its own keys and its own gist file:
+  // testing on dev never touches the real list.
+  const ENV = /\/dev\//.test(globalThis.location ? location.pathname : "") ? "dev" : "live";
+  const NS = ENV === "dev" ? "fairbairn-dev" : "fairbairn";
+  const KEY = NS + ".data.v1";
+  const TOKEN = "fairbairn.gist.token";     // one token serves both: it only grants gists
+  const GIST = NS + ".gist.id";
+  const FILE = NS + ".json";
   const API = "https://api.github.com";
   const ls = globalThis.localStorage;
 
@@ -75,7 +79,7 @@
   }
 
   Fb.store = {
-    load, sync,
+    ENV, load, sync,
     hasToken: () => !!token(),
     async connect(t) {
       ls.setItem(TOKEN, t.trim());

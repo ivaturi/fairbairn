@@ -86,3 +86,6 @@ input::placeholder, textarea::placeholder { color: var(--ghost); opacity: 1; }
 .prose + .prose { margin-top: 12px; }
 .prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
 #token { margin-top: 24px; width: 100%; font-size: 17px; color: var(--ink); border-bottom: 1px solid var(--ghost); padding: 8px 0; }
+
+/* On the dev site only: a small vermilion "dev" in the top corner, so it's never mistaken for the real list */
+body.dev::after { content: "dev"; position: fixed; top: calc(.75rem + env(safe-area-inset-top)); right: 1rem; font-size: 12px; color: var(--red); letter-spacing: .1em; }

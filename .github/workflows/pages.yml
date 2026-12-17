@@ -1,0 +1,49 @@
+# One GitHub Pages site, two environments:
+#   main -> /        (live)
+#   dev  -> /dev/    (test here before merging dev into main)
+# Any push to either branch rebuilds both, so each path always shows its branch's latest commit.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - name: Check out dev
+        uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
+      - name: Test both branches
+        run: |
+          node main/tools/test.mjs
+          node dev/tools/test.mjs
+      - name: Assemble the site
+        run: |
+          mkdir -p site/dev
+          for b in main dev; do
+            dest=site; [ "$b" = dev ] && dest=site/dev
+            cp -r $b/index.html $b/style.css $b/js "$dest"/
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v4
