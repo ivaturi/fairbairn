@@ -47,6 +47,7 @@ input::placeholder, textarea::placeholder { color: var(--ghost); opacity: 1; }
 .contents .n { font-size: 14px; color: var(--done); margin-left: 6px; }
 .bottom { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; margin-top: 28px; }
 .action { font-size: 17px; font-weight: 400; color: var(--red); padding: 12px 0; }
+.exit { font-size: 17px; color: var(--done); padding: 12px 0; }
 .action.muted { color: var(--soft); font-weight: 300; }
 
 /* Lists */
