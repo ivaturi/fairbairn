@@ -31,16 +31,23 @@ jobs:
       - name: Check out dev
         uses: actions/checkout@v4
         with: { ref: dev, path: dev }
+      # A branch without the app yet (main before the first release) is skipped,
+      # and the live path shows a one-line placeholder instead.
       - name: Test both branches
         run: |
-          node main/tools/test.mjs
-          node dev/tools/test.mjs
+          for b in main dev; do
+            if [ -f $b/tools/test.mjs ]; then node $b/tools/test.mjs; fi
+          done
       - name: Assemble the site
         run: |
           mkdir -p site/dev
           for b in main dev; do
             dest=site; [ "$b" = dev ] && dest=site/dev
-            cp -r $b/index.html $b/style.css $b/js "$dest"/
+            if [ -f $b/index.html ]; then
+              cp -r $b/index.html $b/style.css $b/js "$dest"/
+            else
+              printf '<!doctype html><meta charset="utf-8"><title>Fairbairn</title><p style="font:300 21px Inter,system-ui,sans-serif;color:#6f6d68;background:#f6f5f1;margin:0;padding:48px 28px;min-height:100vh">Fairbairn is not live yet.</p>\n' > "$dest"/index.html
+            fi
           done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
