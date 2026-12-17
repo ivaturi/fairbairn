@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-new Function(readFileSync(new URL("../js/store.js", import.meta.url), "utf8"))();
-const S = globalThis.FairbairnStore;
+for (const f of ["model", "store", "words"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
+const { model: M, store: Store, words: W } = globalThis.Fb;
+const S = Object.assign({}, M, Store);
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
 
@@ -74,5 +75,11 @@ t("store writes round-trip through localStorage", () => {
   S.deleteBook(b.id);
   assert.equal(S.load().books[b.id].deleted, true);
   assert.equal(S.load().readings[r.id].deleted, true);
+});
+t("readings are said as you'd say them", () => {
+  assert.equal(W.reading({ start: "2023-03-02", end: "2023-04-10", medium: "paper", outcome: "finished" }), "March to April 2023, on paper");
+  assert.equal(W.reading({ start: "2022-12-20", end: "2023-01-05", medium: "iPad", outcome: "abandoned" }), "December 2022 to January 2023, on the iPad, put down");
+  assert.equal(W.reading({ start: "", end: "2019-07-20", medium: "", outcome: "finished" }), "July 2019");
+  assert.equal(W.reading({ start: "2026-12-01", end: "", medium: "audiobook", outcome: null }), "Since 1 December 2026, as an audiobook");
 });
 console.log(`${n} passed`);
