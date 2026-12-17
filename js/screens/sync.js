@@ -13,8 +13,9 @@
            <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}
       ${message ? `<p class="prose ink">${esc(message)}</p>` : ""}
       <div class="grow"></div>
-      <div class="bottom">${on ? `<button class="action" id="now">Sync now</button><button class="quiet" id="off">disconnect</button>`
-                              : `<button class="action" id="connect">Connect</button>`}</div>`, "sync");
+      <div class="bottom">${on ? `<span class="actions"><button class="action" id="now">Sync now</button><button class="quiet" id="off">disconnect</button></span>`
+                              : `<button class="action" id="connect">Connect</button>`}
+        <a class="exit" href="#/">${on ? "done" : "never mind"}</a></div>`, "sync");
 
     const busy = text => {
       app.querySelectorAll("button").forEach(b => b.disabled = true);
