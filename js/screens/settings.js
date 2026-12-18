@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.3";
+  const VERSION = "0.4";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -38,7 +38,7 @@
         <div class="m">All ${Fb.words.books(n)} and their readings, as a file</div></div></button>
 
       ${label("About")}
-      <div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div>
+      <a class="item" href="#/versions"><div class="body"><div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div></div><span class="chev">release log ›</span></a>
       <div class="motto">keeper of your red book</div>
       <p class="aside">Book details come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, a free catalogue run by the Internet Archive.
         When you search, what you type is sent to them, and nothing else. A scanned barcode's ISBN goes to them too,
@@ -82,5 +82,39 @@
       <div class="foot"></div>`, "licenses");
   }
 
-  Fb.screens = Object.assign(Fb.screens || {}, { settings, licenses });
+  // ---- Release log: read straight from CHANGELOG.md, so the history is written once (as in Fika) ----
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(.+?)\*/g, "<em>$1</em>");
+  function parseChangelog(md) {
+    const list = [];
+    let v = null, part = null;
+    for (const line of md.split("\n")) {
+      const head = line.match(/^## (\S+) · (.+?)(?: \((\d{4}-\d\d-\d\d)\))?\s*$/);
+      if (head) { v = { number: head[1], name: head[2], date: head[3] || "", parts: [] }; list.push(v); part = null; continue; }
+      if (!v) continue;
+      const lab = line.match(/^\*\*(.+)\*\*\s*$/);
+      if (lab) { part = { label: lab[1], items: [] }; v.parts.push(part); continue; }
+      const item = line.match(/^- (.+)/);
+      if (item && part) part.items.push(item[1]);
+    }
+    return list;
+  }
+
+  function versions() {
+    render(`${back("#/settings", "Settings")}<h1 class="heading">Release log</h1><p class="aside">Loading…</p>`, "versions");
+    fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(md => {
+      if (Fb.ui.app.dataset.view !== "versions") return;
+      const list = parseChangelog(md);
+      render(`${back("#/settings", "Settings")}
+        <h1 class="heading">Release log</h1>
+        ${list.map((v, k) => `<section class="version${k ? "" : " current"}">
+          <h2><span class="v-number">${esc(v.number)}</span><span class="v-name">${inline(v.name)}</span>${v.date ? `<span class="v-date">${esc(Fb.words.day(v.date))}</span>` : ""}</h2>
+          <ul>${((v.parts[0] || {}).items || []).map(i => `<li>${inline(i)}</li>`).join("")}</ul>
+        </section>`).join("")}
+        <div class="foot"></div>`, "versions");
+    }).catch(() => render(`${back("#/settings", "Settings")}<h1 class="heading">Release log</h1>
+      <p class="aside">Couldn't load it. Check you're online and try again.</p>`, "versions"));
+  }
+
+  Fb.screens = Object.assign(Fb.screens || {}, { settings, licenses, versions });
+  Fb.changelog = { parse: parseChangelog };
 })(globalThis.Fb = globalThis.Fb || {});

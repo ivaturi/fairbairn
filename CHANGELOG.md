@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.4.0 · Sync by itself, and a release log (2026-12-18)
+
+**What's new for you**
+
+- Sync runs by itself: when you open the app, when you come back to it, and after every change. *Sync now* is only there to force it, and *Last synced* under it says when it last happened.
+- Connecting sync is easier: *Make a token* opens GitHub with the token already set up (gists only, no expiry), and if a token fails, Settings says why.
+- Library sorting is a real dropdown: *Sort  Newest first ⌄* opens your phone's own picker (newest, title, author, highest rated), and it remembers your choice.
+- This release log, under Settings › About. It's read from the same changelog the project keeps, so it's always up to date.
+
+**What we're testing**
+
+- Does sync now just work, on every device, without you thinking about it?
+
+**Known gaps**
+
+- A second device finds your gist by its name; if that ever fails it could start a second gist. Not seen yet.
+
 ## 0.3.0 · Scan a book (2026-12-18)
 
 **What's new for you**
