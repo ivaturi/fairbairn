@@ -69,15 +69,27 @@
   const writeGist = (id, data) => gh("/gists/" + id, { method: "PATCH", body: JSON.stringify({ files: { [FILE]: { content: JSON.stringify(data) } } }) });
 
   // Pull, merge, push. Offline or errors leave the local data as it was.
-  async function sync() {
-    if (!token()) return load();
-    const local = load();
-    const id = await findOrCreateGist(local);
+  // It merges with what's on the device *after* the pull, so a change made while syncing is kept.
+  const LAST = NS + ".lastSync";
+  async function syncOnce() {
+    const id = await findOrCreateGist(load());
     const remote = await readGist(id);
-    const merged = M.merge(local, remote);
+    const merged = M.merge(load(), remote);
     save(merged);
     if (JSON.stringify(merged) !== JSON.stringify(remote)) await writeGist(id, merged);
+    ls.setItem(LAST, now());
     return merged;
+  }
+  // One sync at a time: a call while one runs waits for it, then runs once more for the newest changes.
+  let running = null, again = null;
+  function sync() {
+    if (!token()) return Promise.resolve(load());
+    if (!running) {
+      running = syncOnce().finally(() => { running = null; });
+      return running;
+    }
+    if (!again) again = running.catch(() => {}).then(() => { again = null; return sync(); });
+    return again;
   }
 
   // Writes one record (a patch over what's there), stamps it, saves, and syncs in the background.
@@ -92,13 +104,14 @@
   Fb.store = {
     ENV, load, sync,
     hasToken: () => !!token(),
+    lastSync: () => ls.getItem(LAST) || "",
     async connect(t) {
       ls.setItem(TOKEN, t.replace(/\s+/g, ""));   // a pasted token can pick up spaces or a line break
       ls.removeItem(GIST);
       try { return await sync(); }
       catch (e) { ls.removeItem(TOKEN); throw e; }
     },
-    disconnect() { ls.removeItem(TOKEN); ls.removeItem(GIST); },
+    disconnect() { ls.removeItem(TOKEN); ls.removeItem(GIST); ls.removeItem(LAST); },
 
     addBook: b => put("books", Object.assign({ id: newId(), addedAt: now() }, b)),
     updateBook: (id, patch) => put("books", Object.assign({ id }, patch)),
