@@ -6,12 +6,14 @@
 (function (Fb) {
   const { esc, app, go, label, CHEVRON } = Fb.ui, M = Fb.model, S = Fb.store, W = Fb.words;
 
-  const SCAN_SOON = "";   // the scan button arrives with ISBN scanning; until then the box has the row to itself
+  // The red button beside the box: scan a book's barcode (js/screens/scan.js).
+  const BARCODE = `<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" fill="currentColor"><rect x="0" y="0" width="2" height="16"/><rect x="3.5" y="0" width="1" height="16"/><rect x="6" y="0" width="2.5" height="16"/><rect x="10" y="0" width="1" height="16"/><rect x="12.5" y="0" width="2" height="16"/><rect x="16" y="0" width="1" height="16"/><rect x="18.5" y="0" width="1" height="16"/><rect x="21" y="0" width="1" height="16"/></svg>`;
+  const SCAN = `<a class="scan" href="#/scan" aria-label="Scan a barcode">${BARCODE}</a>`;
 
   const html = () => `<div class="searchwrap">
       <div class="searchbar">
         <input id="q" type="search" placeholder="Search, or add a book" autocomplete="off" autocapitalize="sentences" enterkeyhint="search" aria-label="Search, or add a book">
-        ${SCAN_SOON}<button class="cancel" id="cancel" type="button">cancel</button>
+        ${SCAN}<button class="cancel" id="cancel" type="button">cancel</button>
       </div>
       <div id="results" class="results"></div>
     </div>`;

@@ -71,11 +71,12 @@
 
   const timesRead = n => n === 2 ? "read twice" : n > 2 ? `read ${n} times` : "";
   const books = n => `${n} ${n === 1 ? "book" : "books"}`;
+  const isbn = s => `ISBN ${s}`;
   const list = xs => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 
   Fb.words = {
     MONTHS, today, yesterday, day, month, monthName, shortMonth, dayThisYear, shortDay, addedWhen,
     MEDIA, medium, FORMATS, format, MEDIA_FOR, ordinal, nthTime, capital, inDays,
-    readingWhen, readingMeta, reading, copyMeta, timesRead, books, list
+    readingWhen, readingMeta, reading, copyMeta, timesRead, books, list, isbn
   };
 })(globalThis.Fb = globalThis.Fb || {});

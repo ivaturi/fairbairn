@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ["model", "store", "words", "calendar"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
-const { model: M, store: Store, words: W, calendar: C } = globalThis.Fb;
+for (const f of ["model", "store", "words", "calendar", "isbn"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
+const { model: M, store: Store, words: W, calendar: C, isbn: I } = globalThis.Fb;
 const S = Object.assign({}, M, Store);
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -178,5 +178,19 @@ t("returning a borrowed copy keeps a record, and drops it from copies and due da
   assert.equal(S.copiesOf(S.load(), b.id).length, 0);
   S.unreturnCopy(c.id);
   assert.equal(S.copiesOf(S.load(), b.id).length, 1);
+});
+t("isbn: barcodes, typed numbers, ISBN-10 to 13, bad check digits", () => {
+  assert.equal(I.isBookBarcode("9780141182636"), true);
+  assert.equal(I.isBookBarcode("9780141182637"), false);       // wrong check digit
+  assert.equal(I.isBookBarcode("5012345678900"), false);       // a barcode, but not a book's
+  assert.equal(I.normal("978-0-14-118263-6"), "9780141182636");
+  assert.equal(I.normal("0-14-118263-6"), "9780141182636");    // ISBN-10
+  assert.equal(I.normal("080442957X"), "9780804429573");       // ISBN-10 ending in X
+  assert.equal(I.normal("978014118263"), "");                   // not finished typing
+});
+t("a scanned ISBN finds the book you already have", () => {
+  const d = data({ a: book("Stoner", { author: "John Williams", isbn: "9780141182636" }) });
+  assert.equal(S.findSame(d, { isbn: "9780141182636", title: "\u0000", author: "\u0000" }).id, "Stoner");
+  assert.equal(S.findSame(d, { isbn: "9780804429573", title: "\u0000", author: "\u0000" }), undefined);
 });
 console.log(`${n} passed`);

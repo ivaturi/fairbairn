@@ -2,6 +2,25 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.3.0 · Scan a book (2026-12-18)
+
+**What's new for you**
+
+- A red barcode button beside the search box. Point the camera at the barcode on the back of a book: it's looked up and saved as Unread straight away, with nothing to confirm. *Scan another* brings the camera back, for a pile of books.
+- Already in your library? It says so instead of adding it twice.
+- Not in Open Library? Google Books is asked next. Not there either, or offline: type the title, and it's saved with its ISBN for Tidy up to finish.
+- No camera allowed: type the ISBN, or take a photo of the barcode.
+- The barcode reader (zxing-wasm) runs on your phone and is served from the app itself; the camera picture never leaves the phone. Credited under Settings › Licenses.
+
+**What we're testing**
+
+- Is scanning the fastest way to add a book you're holding, in a shop or a library?
+
+**Known gaps**
+
+- Swedish books may be missing from Open Library and Google Books; Libris (the Swedish union catalogue) is an idea for later.
+- The reader is about 1 MB, downloaded the first time you scan.
+
 ## 0.2.0 · Reading now, and adding in two seconds (2026-12-18)
 
 **What's new for you**

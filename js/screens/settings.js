@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.2";
+  const VERSION = "0.3";
 
   function settings(message) {
     const on = S.hasToken(), data = S.load();
@@ -28,7 +28,9 @@
       <div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div>
       <div class="motto">keeper of your red book</div>
       <p class="aside">Book details come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, a free catalogue run by the Internet Archive.
-        When you search, what you type is sent to them, and nothing else.</p>
+        When you search, what you type is sent to them, and nothing else. A scanned barcode's ISBN goes to them too,
+        and, if they don't know the book, to <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>.
+        The camera picture never leaves your phone.</p>
       <a class="addline" href="#/licenses">Licenses ›</a>
       <div class="foot"></div>`, "settings");
 
@@ -59,7 +61,11 @@
       ${label("Fairbairn")}<p class="aside">MIT License. The code is at <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">github.com/ivaturi/fairbairn</a>.</p>
       ${label("Typefaces")}<p class="aside">Newsreader, by Production Type, and Inter, by Rasmus Andersson. Both under the SIL Open Font License 1.1:
         <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>.</p>
-      ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive.</p>
+      ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
+        and for scanned books it doesn't know, Google Books (Powered by Google).</p>
+      ${label("Barcode reader")}<p class="aside"><a href="https://github.com/Sec-ant/zxing-wasm" target="_blank" rel="noopener">zxing-wasm</a>, by Ze-Zheng Wu, under the
+        <a href="vendor/zxing-wasm/LICENSE.txt">MIT License</a>. It builds on <a href="https://github.com/zxing-cpp/zxing-cpp" target="_blank" rel="noopener">zxing-cpp</a>,
+        under the <a href="vendor/zxing-wasm/zxing-cpp-LICENSE.txt">Apache License 2.0</a>. It runs on your phone; nothing is sent anywhere.</p>
       <div class="foot"></div>`, "licenses");
   }
 
