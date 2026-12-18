@@ -174,7 +174,10 @@ em { font-style: normal; }
 .tabs { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; color: var(--faint); }
 .tabs a { padding: 6px 0; border-bottom: 1px solid transparent; }
 .tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
-.count { align-self: flex-start; font-size: 12px; color: var(--soft); margin-top: 14px; padding: 4px 0; }
+.sortline { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--soft); }
+.sort { position: relative; display: inline-flex; gap: 6px; align-items: center; padding: 6px 0; color: var(--faint); }
+.sort .chosen { color: var(--ink); font-size: 13px; }
+.sort select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; cursor: pointer; }
 
 /* ---- Activity ---- */
 .diary { display: flex; flex-direction: column; gap: 14px; }
