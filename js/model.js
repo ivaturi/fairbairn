@@ -1,7 +1,7 @@
 // The book model: pure functions over the data, no storage, no DOM. Tested by tools/test.mjs.
 //
 // Data shape: {
-//   books:    { id: { id, title, author, year?, olKey?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
+//   books:    { id: { id, title, author, year?, olKey?, isbn?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
 //   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", due?, addedAt, updatedAt, deleted? } }
 // }
@@ -115,9 +115,9 @@
     return { authors, titles };
   }
 
-  // Is this catalogue match already in the library? Same catalogue key, or same title and author.
+  // Is this catalogue match already in the library? Same ISBN, same catalogue key, or same title and author.
   const findSame = (data, m) => liveBooks(data).find(b =>
-    (m.olKey && b.olKey === m.olKey) || (fold(b.title) === fold(m.title) && fold(b.author) === fold(m.author)));
+    (m.isbn && b.isbn === m.isbn) || (m.olKey && b.olKey === m.olKey) || (fold(b.title) === fold(m.title) && fold(b.author) === fold(m.author)));
 
   // ---- Activity: what happened, newest first ----
   function activity(data) {
