@@ -1,0 +1,145 @@
+// The screens that are lists: the library, tidy up, activity, and the year in stats.
+(function (Fb) {
+  const { esc, render, go, $, $$, back, label, bookRow, starsText } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+
+  // ---- Library: every book, one filter at a time ----
+  const FILTERS = [["all", "All"], ["unread", "Unread"], ["read", "Read"], ["abandoned", "Abandoned"]];
+  const ORDERS = [["newest", "newest first"], ["title", "by title"], ["author", "by author"], ["rating", "by rating"]];
+  const ORDER_KEY = "fairbairn.library.order";
+
+  function library(filter = "all") {
+    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    const data = S.load(), today = W.today();
+    const order = localStorage.getItem(ORDER_KEY) || "newest";
+    const books = filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter];
+    const cmp = {
+      newest: (x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""),
+      title: (x, y) => x.title.localeCompare(y.title),
+      author: (x, y) => lastName(x.author).localeCompare(lastName(y.author)) || x.title.localeCompare(y.title),
+      rating: (x, y) => (y.rating || 0) - (x.rating || 0) || x.title.localeCompare(y.title)
+    }[order];
+
+    render(`${back("#/", "Home")}
+      <h1 class="heading">Library</h1>
+      <nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>
+      <button class="count" id="order">${W.books(books.length)} · ${ORDERS.find(([k]) => k === order)[1]} ⌄</button>
+      <div class="rows">${books.length ? books.sort(cmp).map(b => bookRow(b, meta(data, b, filter, today))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      <div class="grow"></div>
+      ${Fb.search.html()}`, "library");
+    Fb.search.wire();
+    $("#order").onclick = () => {
+      const k = ORDERS.findIndex(([o]) => o === order);
+      localStorage.setItem(ORDER_KEY, ORDERS[(k + 1) % ORDERS.length][0]);
+      library(filter);
+    };
+  }
+  const lastName = a => (a || "").split("&")[0].trim().split(/\s+/).pop() || "~";
+
+  // The quiet line: status (when the filter doesn't say it already), where it came from, your copy.
+  function meta(data, b, filter, today) {
+    const st = M.status(data, b);
+    const parts = [];
+    if (filter === "all") parts.push(esc({ reading: "Reading now", unread: "Unread", read: "Read", abandoned: "Abandoned" }[st]));
+    if (st === "read" && filter === "read") { const n = M.timesRead(data, b.id); if (n > 1) parts.push(esc(W.timesRead(n))); }
+    if (b.from) parts.push(esc(b.from));
+    const c = M.copiesOf(data, b.id)[0];
+    if (c) parts.push(c.own === "borrowed" && c.due ? `borrowed, <span class="due">due ${esc(W.shortDay(c.due))}</span>` : c.own === "borrowed" ? "borrowed" : "owned");
+    if (b.rating) parts.push(`<span class="st">${starsText(b.rating)}</span>`);
+    return parts.join(" · ");
+  }
+
+  // ---- Tidy up: forgotten books, and books saved just as typed ----
+  function tidy() {
+    const data = S.load(), today = W.today();
+    const old = M.forgotten(data, today), bare = M.missingDetails(data);
+    const row = b => `<div class="tidy-row" data-id="${b.id}">
+        <a class="body" href="#/book/${b.id}"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}
+          <div class="m">Added ${esc(W.addedWhen((b.addedAt || "").slice(0, 10), today))}</div></a>
+        <button class="keep">keep</button><button class="letgo">let go</button></div>`;
+    render(`${back("#/", "Home")}
+      <h1 class="heading">Tidy up</h1>
+      ${old.length ? `<p class="lead">Unread, and untouched for 6 months or more</p><div class="rows">${old.map(row).join("")}</div>
+        <p class="aside">Tap a title if you've started or finished it.</p>` : ""}
+      ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
+      ${old.length || bare.length ? "" : `<p class="empty">Nothing to tidy. Everything has been looked at.</p>`}`, "tidy");
+
+    $$(".tidy-row").forEach(el => {
+      const id = el.dataset.id;
+      el.querySelector(".keep").onclick = () => { S.updateBook(id, { keptAt: new Date().toISOString() }); done(el, "Kept", null); };
+      el.querySelector(".letgo").onclick = () => done(el, "Let go", S.deleteBook(id));
+    });
+    // The row stays in place, quietly, with an undo, so nothing jumps under your thumb.
+    function done(el, text, gone) {
+      el.classList.add("done");
+      el.querySelector(".keep").remove();
+      const b = el.querySelector(".letgo");
+      b.textContent = "undo"; b.className = "undo";
+      el.querySelector(".m").textContent = text;
+      b.onclick = () => {
+        if (gone) S.undelete(gone); else S.updateBook(el.dataset.id, { keptAt: "" });
+        tidy();
+      };
+    }
+  }
+
+  // ---- Activity: a diary of what happened, by month ----
+  function activity() {
+    const data = S.load();
+    const items = M.activity(data).slice(0, 200);
+    const months = new Map();
+    for (const a of items) {
+      const k = a.day.slice(0, 7);
+      if (!months.has(k)) months.set(k, []);
+      months.get(k).push(a);
+    }
+    const thisYear = W.today().slice(0, 4);
+    render(`${back("#/", "Home")}
+      <h1 class="heading">Activity</h1>
+      ${items.length ? [...months].map(([k, list]) => label(k.slice(0, 4) === thisYear ? W.monthName(k + "-01") : W.month(k + "-01"))
+        + `<div class="diary">${list.map(a => `<a class="entry" href="#/book/${a.book.id}"><span class="d">${+a.day.slice(8, 10)}</span><span>${sentence(a)}</span></a>`).join("")}</div>`).join("")
+        : `<p class="empty">Nothing yet. What you add, start and finish shows up here.</p>`}`, "activity");
+  }
+  function sentence(a) {
+    const t = `<em>${esc(a.book.title)}</em>`, on = a.reading ? esc(W.medium(a.reading.medium)) : "";
+    const stars = a.kind === "finished" && a.book.rating ? `, <span class="st">${starsText(a.book.rating)}</span>` : "";
+    switch (a.kind) {
+      case "added": return `Added ${t}${a.book.from ? ` · ${esc(a.book.from)}` : ""}`;
+      case "started": return `Started ${t}${a.nth > 1 ? " again" : ""}${on ? " " + on : ""}`;
+      case "finished": return `Finished ${t}${on ? " " + on : ""}${stars}`;
+      case "abandoned": return `Abandoned ${t}${a.nth > 1 ? ` for the ${esc(W.nthTime(a.nth))}` : ""}`;
+      case "returned": return `Returned ${t}`;
+      case "borrowed": return `Borrowed ${t}${a.copy.due ? `, due ${esc(W.dayThisYear(a.copy.due))}` : ""}`;
+    }
+    return t;
+  }
+
+  // ---- Stats: one year, one number, and a diary of what you read ----
+  function stats(year) {
+    const data = S.load();
+    const y = /^\d{4}$/.test(year || "") ? year : W.today().slice(0, 4);
+    const s = M.stats(data, y);
+    const prev = String(+y - 1), next = String(+y + 1);
+    const hasPrev = s.years.some(x => x < y), hasNext = y < W.today().slice(0, 4);
+    const max = Math.max(1, ...s.months);
+    const media = s.media.slice(0, 3).map(([m, n]) => `${esc(W.medium(m).replace(/^(on|as) (the |an |a )?/, "$2"))} (${n})`);
+    const from = s.sources.slice(0, 2).map(([f, n]) => `${esc(f)} (${n})`);
+
+    render(`${back("#/", "Home")}
+      <div class="yearline"><h1 class="heading">${y}</h1>
+        ${hasPrev ? `<a class="quiet" href="#/stats/${prev}">‹ ${prev}</a>` : ""}${hasNext ? `<a class="quiet" href="#/stats/${next}">${next} ›</a>` : ""}</div>
+      <div class="big">${s.read}</div>
+      <div class="lead">${s.read === 1 ? "book" : "books"} read${s.again ? `, ${s.again} of them again` : ""}</div>
+      <div class="bars" aria-hidden="true">${s.months.map((n, k) => `<div class="bar"><i style="height:${Math.round(n / max * 100)}%"></i><span>${W.MONTHS[k][0]}</span></div>`).join("")}</div>
+      ${s.rating ? fact("Your average rating", `★ ${s.rating}`) : ""}
+      ${media.length ? fact("Mostly on", W.list(media)) : ""}
+      ${from.length ? fact("Mostly from", W.list(from)) : ""}
+      ${s.abandoned ? fact("Abandoned", W.books(s.abandoned)) : ""}
+      ${s.finished.length ? label(`Read in ${y}`) + `<div class="readlist">${s.finished.map(({ reading, book }) => `<a class="read-row" href="#/book/${book.id}">
+          <span class="mo">${W.shortMonth(reading.end)}</span><span class="body"><span class="t">${esc(book.title)}</span>${book.author ? `<span class="a">${esc(book.author)}</span>` : ""}</span>
+          <span class="st">${starsText(book.rating)}</span></a>`).join("")}</div>` : `<p class="empty">Nothing finished in ${y} yet.</p>`}
+      <div class="foot"></div>`, "stats");
+  }
+  const fact = (k, v) => `<div class="fact"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+
+  Fb.screens = Object.assign(Fb.screens || {}, { library, tidy, activity, stats });
+})(globalThis.Fb = globalThis.Fb || {});

@@ -1,0 +1,59 @@
+# One GitHub Pages site, two environments:
+#   main -> /        (live)
+#   dev  -> /dev/    (test here before merging dev into main)
+# Any push to either branch rebuilds both, so each path always shows its branch's latest commit.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - name: Check out dev
+        uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
+      # A branch without the app yet (main before the first release) is skipped,
+      # and the live path shows a one-line placeholder instead.
+      - name: Test both branches
+        run: |
+          for b in main dev; do
+            if [ -f $b/tools/test.mjs ]; then node $b/tools/test.mjs; fi
+          done
+      - name: Assemble the site
+        run: |
+          mkdir -p site/dev
+          for b in main dev; do
+            dest=site; [ "$b" = dev ] && dest=site/dev
+            if [ -f $b/index.html ]; then
+              # Copy what the branch has: an older main may not have fonts/, themes/ or vendor/ yet.
+              for x in index.html style.css js fonts themes vendor; do
+                if [ -e $b/$x ]; then cp -r $b/$x "$dest"/; fi
+              done
+            else
+              printf '<!doctype html><meta charset="utf-8"><title>Fairbairn</title><p style="font:300 21px Inter,system-ui,sans-serif;color:#6f6d68;background:#f6f5f1;margin:0;padding:48px 28px;min-height:100vh">Fairbairn is not live yet.</p>\n' > "$dest"/index.html
+            fi
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v4

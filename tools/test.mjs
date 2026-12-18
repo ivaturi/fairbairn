@@ -1,0 +1,196 @@
+// Tests for the pure logic: js/model.js, js/store.js, js/words.js, js/calendar.js. Run: node tools/test.mjs
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const mem = {};
+globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+for (const f of ["model", "store", "words", "calendar", "isbn"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
+const { model: M, store: Store, words: W, calendar: C, isbn: I } = globalThis.Fb;
+const S = Object.assign({}, M, Store);
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log("ok", name); };
+
+const book = (id, extra = {}) => ({ id, title: id, author: "", from: "", addedAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", ...extra });
+const copy = (id, bookId, extra = {}) => ({ id, bookId, format: "", own: "owned", due: "", addedAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", ...extra });
+const data = (books, readings = {}, copies = {}) => ({ books, readings, copies });
+const reading = (id, bookId, extra = {}) => ({ id, bookId, start: "", end: "", medium: "", outcome: null, updatedAt: "2026-01-01T00:00:00Z", ...extra });
+
+t("no readings: unread (old want/noted books too)", () => {
+  const d = data({ a: book("a"), b: book("b", { wish: "noted" }) });
+  assert.equal(S.status(d, d.books.a), "unread");
+  assert.equal(S.status(d, d.books.b), "unread");
+});
+t("an open reading means reading, even after earlier finishes", () => {
+  const d = { books: { a: book("a") }, readings: {
+    r1: reading("r1", "a", { end: "2023-04-01", outcome: "finished" }),
+    r2: reading("r2", "a", { start: "2026-12-01" }) } };
+  assert.equal(S.status(d, d.books.a), "reading");
+  assert.equal(S.readingsOf(d, "a")[0].id, "r2");
+});
+t("the latest ended reading decides read or abandoned", () => {
+  const d = { books: { a: book("a") }, readings: {
+    r1: reading("r1", "a", { end: "2019-07-01", outcome: "finished" }),
+    r2: reading("r2", "a", { end: "2024-02-01", outcome: "abandoned" }) } };
+  assert.equal(S.status(d, d.books.a), "abandoned");
+  d.readings.r3 = reading("r3", "a", { end: "2025-05-01", outcome: "finished" });
+  assert.equal(S.status(d, d.books.a), "read");
+  assert.equal(S.timesRead(d, "a"), 2);
+});
+t("deleted readings don't count", () => {
+  const d = { books: { a: book("a") }, readings: { r1: reading("r1", "a", { deleted: true }) } };
+  assert.equal(S.status(d, d.books.a), "unread");
+});
+t("merge keeps the newer copy of each record, tombstones included", () => {
+  const a = { books: { x: book("x", { title: "old", updatedAt: "2026-01-01T00:00:00Z" }), y: book("y") }, readings: {} };
+  const b = { books: { x: book("x", { title: "new", updatedAt: "2026-02-01T00:00:00Z" }), y: book("y", { deleted: true, updatedAt: "2026-03-01T00:00:00Z" }), z: book("z") }, readings: {} };
+  const m = S.merge(a, b);
+  assert.equal(m.books.x.title, "new");
+  assert.equal(m.books.y.deleted, true);
+  assert.ok(m.books.z);
+  assert.deepEqual(S.merge(b, a), m);
+});
+t("sources: seeds first, then the reader's own words take over", () => {
+  const d = { books: {}, readings: {} };
+  assert.deepEqual(S.sourceChoices(d, "", "2026-12-17"), S.SEEDS);
+  d.books.a = book("a", { from: "Anna recommended it", addedAt: "2026-12-10T00:00:00Z" });
+  d.books.b = book("b", { from: "anna recommended it ", addedAt: "2026-12-11T00:00:00Z" });
+  d.books.c = book("c", { from: "Akademibokhandeln", addedAt: "2026-12-12T00:00:00Z" });
+  d.books.e = book("e", { from: "at the library", addedAt: "2026-12-12T00:00:00Z" });
+  const c = S.sourceChoices(d, "", "2026-12-17");
+  assert.equal(c.length, 4);
+  assert.equal(c[0].toLowerCase(), "anna recommended it");        // used twice, folded as one
+  assert.ok(!c.some(x => x === "At the library"));                 // the seed gives way to the reader's own wording
+  assert.deepEqual(S.sourceChoices(d, "ak", "2026-12-17"), ["Akademibokhandeln"]);
+  assert.equal(S.canonicalSource(d, "AKADEMIBOKHANDELN"), "Akademibokhandeln");
+});
+t("more than four own answers: only four show, the rest are found by typing", () => {
+  const d = { books: {}, readings: {} };
+  ["One", "Two", "Three", "Four", "Five", "Six"].forEach((s, i) => d.books[s] = book(s, { from: s, addedAt: `2026-12-0${i + 1}T00:00:00Z` }));
+  assert.equal(S.sourceChoices(d, "", "2026-12-17").length, 4);
+  assert.deepEqual(S.sourceChoices(d, "fiv", "2026-12-17"), ["Five"]);
+});
+t("store writes round-trip through localStorage", () => {
+  const b = S.addBook({ title: "Stoner", author: "John Williams", from: "A friend recommended it" });
+  const r = S.addReading({ bookId: b.id, start: "2026-12-01", medium: "iPad" });
+  assert.equal(S.status(S.load(), S.load().books[b.id]), "reading");
+  S.updateReading(r.id, { end: "2026-12-17", outcome: "finished" });
+  assert.equal(S.status(S.load(), S.load().books[b.id]), "read");
+  const c = S.addCopy({ bookId: b.id, own: "borrowed", due: "2027-01-08" });
+  const gone = S.deleteBook(b.id);
+  assert.equal(S.load().books[b.id].deleted, true);
+  assert.equal(S.load().readings[r.id].deleted, true);
+  assert.equal(S.load().copies[c.id].deleted, true);
+  S.undelete(gone);
+  assert.ok(!S.load().books[b.id].deleted && !S.load().copies[c.id].deleted && !S.load().readings[r.id].deleted);
+});
+t("readings are said as you'd say them", () => {
+  assert.equal(W.reading({ start: "2023-03-02", end: "2023-04-10", medium: "paper", outcome: "finished" }), "March to April 2023, on paper");
+  assert.equal(W.reading({ start: "2022-12-20", end: "2023-01-05", medium: "iPad", outcome: "abandoned" }), "December 2022 to January 2023, on the iPad, abandoned");
+  assert.equal(W.reading({ start: "", end: "2019-07-20", medium: "", outcome: "finished" }), "July 2019");
+  assert.equal(W.reading({ start: "2026-12-01", end: "", medium: "audiobook", outcome: null }), "Since 1 December 2026, as an audiobook");
+});
+t("merge covers copies, and older data without copies", () => {
+  const a = { books: { x: book("x") }, readings: {} };
+  const b = data({ x: book("x") }, {}, { c: copy("c", "x", { own: "borrowed", due: "2027-01-08" }) });
+  const m = S.merge(a, b);
+  assert.equal(m.copies.c.due, "2027-01-08");
+  assert.deepEqual(S.merge(b, a), m);
+});
+t("copies: owned first, then borrowed by due date; deleted ones gone", () => {
+  const d = data({ x: book("x") }, {}, {
+    b2: copy("b2", "x", { own: "borrowed", due: "2027-02-01" }), b1: copy("b1", "x", { own: "borrowed", due: "2027-01-08" }),
+    o: copy("o", "x"), gone: copy("gone", "x", { deleted: true }) });
+  assert.deepEqual(S.copiesOf(d, "x").map(c => c.id), ["o", "b1", "b2"]);
+});
+t("due soon: within 3 days or overdue, soonest first", () => {
+  const d = data({ x: book("x"), y: book("y"), z: book("z") }, {}, {
+    a: copy("a", "x", { own: "borrowed", due: "2026-12-21" }), b: copy("b", "y", { own: "borrowed", due: "2026-12-16" }),
+    c: copy("c", "z", { own: "borrowed", due: "2026-12-30" }), d: copy("d", "z", { due: "2026-12-18" }) });
+  assert.deepEqual(S.dueSoon(d, "2026-12-18").map(x => [x.book.id, x.inDays]), [["y", -2], ["x", 3]]);
+});
+t("tidy: unread and untouched for 6 months; keeping resets the clock", () => {
+  const d = data({ old: book("old", { addedAt: "2026-03-01T00:00:00Z" }), kept: book("kept", { addedAt: "2026-01-01T00:00:00Z", keptAt: "2026-11-01T00:00:00Z" }),
+    fresh: book("fresh", { addedAt: "2026-11-01T00:00:00Z" }), read: book("read", { addedAt: "2025-01-01T00:00:00Z" }),
+    typed: book("typed", { asTyped: true, addedAt: "2026-12-01T00:00:00Z" }) },
+    { r: reading("r", "read", { end: "2025-02-01", outcome: "finished" }) });
+  assert.deepEqual(S.forgotten(d, "2026-12-18").map(b => b.id), ["old"]);
+  assert.deepEqual(S.missingDetails(d).map(b => b.id), ["typed"]);
+});
+t("search: one box for titles, authors and sources; case and accents don't matter", () => {
+  const d = data({ a: book("a", { title: "Klara and the Sun", author: "Kazuo Ishiguro" }), b: book("b", { title: "Never Let Me Go", author: "Kazuo Ishiguro" }),
+    c: book("c", { title: "The Vanishing Half", author: "Brit Bennett" }), e: book("e", { title: "Doktor Glas", author: "Hjalmar Söderberg", from: "Anna recommended it" }) });
+  const r = S.search(d, "ishi");
+  assert.equal(r.authors[0].name, "Kazuo Ishiguro");
+  assert.equal(r.authors[0].books.length, 2);
+  assert.deepEqual(r.titles.map(b => b.id), ["c"]);
+  assert.equal(S.search(d, "soderberg").authors[0].name, "Hjalmar Söderberg");
+  assert.deepEqual(S.search(d, "anna").titles.map(b => b.id), ["e"]);
+  assert.deepEqual(S.search(d, "glas söderberg").titles.map(b => b.id), ["e"]);
+  assert.ok(S.findSame(d, { title: "klara and the sun", author: "Kazuo Ishiguro" }));
+  assert.ok(!S.findSame(d, { title: "Klara and the Sun", author: "Someone Else" }));
+});
+t("stats: count, again, months, rating, media, sources, the year's list", () => {
+  const d = data({ a: book("a", { rating: 4, from: "At the library" }), b: book("b", { rating: 5, from: "At the library" }), c: book("c") }, {
+    a1: reading("a1", "a", { end: "2019-07-01", outcome: "finished", medium: "paper" }),
+    a2: reading("a2", "a", { end: "2026-03-10", outcome: "finished", medium: "paper" }),
+    b1: reading("b1", "b", { end: "2026-10-12", outcome: "finished", medium: "iPad" }),
+    c1: reading("c1", "c", { end: "2026-05-01", outcome: "abandoned" }) });
+  const s = S.stats(d, 2026);
+  assert.equal(s.read, 2);
+  assert.equal(s.again, 1);
+  assert.equal(s.months[2], 1);
+  assert.equal(s.months[9], 1);
+  assert.equal(s.rating, 4.5);
+  assert.deepEqual(s.sources, [["At the library", 2]]);
+  assert.equal(s.abandoned, 1);
+  assert.deepEqual(s.finished.map(x => x.book.id), ["b", "a"]);
+  assert.deepEqual(s.years, ["2019", "2026"]);
+});
+t("activity: newest first, with added, started, finished and borrowed", () => {
+  const d = data({ a: book("a", { addedAt: "2026-11-28T10:00:00Z" }) },
+    { r: reading("r", "a", { start: "2026-12-01", end: "2026-12-10", outcome: "finished" }) },
+    { c: copy("c", "a", { own: "borrowed", due: "2027-01-08", addedAt: "2026-11-28T11:00:00Z" }) });
+  assert.deepEqual(S.activity(d).map(x => x.kind), ["finished", "started", "borrowed", "added"]);
+});
+t("a due date becomes a calendar event with a reminder 3 days before", () => {
+  const ics = C.dueEvent({ id: "x", title: "Stoner, a novel" }, "2027-01-08", "2026-12-18T05:00:00Z");
+  assert.match(ics, /DTSTART;VALUE=DATE:20270108/);
+  assert.match(ics, /DTEND;VALUE=DATE:20270109/);
+  assert.match(ics, /TRIGGER:-P3D/);
+  assert.match(ics, /SUMMARY:Return Stoner\\, a novel/);
+});
+t("words: copies, readings and nth times", () => {
+  assert.equal(W.copyMeta({ own: "owned" }), "Owned");
+  assert.equal(W.readingMeta({ medium: "iPad", outcome: null }, 3), "On the iPad · third time");
+  assert.equal(W.readingMeta({ medium: "paper", outcome: "finished" }, 1), "On paper · finished");
+  assert.equal(W.addedWhen("2025-04-01", "2026-12-18"), "last year");
+  assert.equal(W.list(["a", "b", "c"]), "a, b and c");
+});
+t("returning a borrowed copy keeps a record, and drops it from copies and due dates", () => {
+  const d = data({ x: book("x") }, {}, { c: copy("c", "x", { own: "borrowed", due: "2026-12-20", returned: "2026-12-18", updatedAt: "2026-12-18T05:00:00Z" }) });
+  assert.equal(S.copiesOf(d, "x").length, 0);
+  assert.equal(S.dueSoon(d, "2026-12-18").length, 0);
+  assert.deepEqual(S.returnedOn(d, "2026-12-18").map(c => c.id), ["c"]);
+  assert.equal(S.returnedOn(d, "2026-12-19").length, 0);
+  assert.equal(S.activity(d)[0].kind, "returned");
+  const b = S.addBook({ title: "Borrowed" });
+  const c = S.addCopy({ bookId: b.id, own: "borrowed", due: "2026-12-20" });
+  S.returnCopy(c.id, "2026-12-18");
+  assert.equal(S.copiesOf(S.load(), b.id).length, 0);
+  S.unreturnCopy(c.id);
+  assert.equal(S.copiesOf(S.load(), b.id).length, 1);
+});
+t("isbn: barcodes, typed numbers, ISBN-10 to 13, bad check digits", () => {
+  assert.equal(I.isBookBarcode("9780141182636"), true);
+  assert.equal(I.isBookBarcode("9780141182637"), false);       // wrong check digit
+  assert.equal(I.isBookBarcode("5012345678900"), false);       // a barcode, but not a book's
+  assert.equal(I.normal("978-0-14-118263-6"), "9780141182636");
+  assert.equal(I.normal("0-14-118263-6"), "9780141182636");    // ISBN-10
+  assert.equal(I.normal("080442957X"), "9780804429573");       // ISBN-10 ending in X
+  assert.equal(I.normal("978014118263"), "");                   // not finished typing
+});
+t("a scanned ISBN finds the book you already have", () => {
+  const d = data({ a: book("Stoner", { author: "John Williams", isbn: "9780141182636" }) });
+  assert.equal(S.findSame(d, { isbn: "9780141182636", title: "\u0000", author: "\u0000" }).id, "Stoner");
+  assert.equal(S.findSame(d, { isbn: "9780804429573", title: "\u0000", author: "\u0000" }), undefined);
+});
+console.log(`${n} passed`);
