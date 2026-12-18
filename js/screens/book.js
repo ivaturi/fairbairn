@@ -11,6 +11,7 @@
     const readings = M.readingsOf(data, id);
     const open = readings.find(r => !r.outcome);
     const copies = M.copiesOf(data, id);
+    const givenBack = M.returnedOn(data, today, id);
     const prev = Fb.nav.prev();
 
     const actions = open
@@ -29,9 +30,15 @@
         `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
 
       ${label(copies.length > 1 ? "Your copies" : "Your copy")}
-      ${copies.map(c => `<a class="item" href="#/copy/${id}/${c.id}"><div class="body"><div class="t-sans">${esc(W.format(c.format))}</div>
-        <div class="m">${copyMeta(c, today)}</div></div>${CHEVRON}</a>`).join("")}
-      ${copies.length ? "" : `<div class="m none">You don't have it.</div>`}
+      ${copies.map(c => c.own === "borrowed"
+        // A borrowed copy has its one-tap Returned right on the row; the rest of the row opens the copy.
+        ? `<div class="item"><a class="body" href="#/copy/${id}/${c.id}"><div class="t-sans">${esc(W.format(c.format))}</div>
+            <div class="m">${copyMeta(c, today)}</div></a><button class="pill" data-return="${c.id}">Returned</button></div>`
+        : `<a class="item" href="#/copy/${id}/${c.id}"><div class="body"><div class="t-sans">${esc(W.format(c.format))}</div>
+            <div class="m">${copyMeta(c, today)}</div></div>${CHEVRON}</a>`).join("")}
+      ${givenBack.map(c => `<div class="item gone"><div class="body"><div class="t-sans">${esc(W.format(c.format))}</div>
+        <div class="m">Returned today · <button class="undo" data-unreturn="${c.id}">undo</button></div></div></div>`).join("")}
+      ${copies.length || givenBack.length ? "" : `<div class="m none">You don't have it.</div>`}
       <a class="addline" href="#/copy/${id}/new">+ Add a copy</a>
 
       ${readings.length ? label("Readings") + readings.map(r => {
@@ -44,6 +51,8 @@
                : `<a class="addline" href="#/edit/${id}/from">+ Where did it come from?</a>`}
       <div class="foot"></div>`, "book");
 
+    $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, today); book(id); });
+    $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); book(id); });
     $$(".star").forEach(el => el.onclick = () => {
       const n = +el.dataset.n;
       S.updateBook(id, { rating: n === b.rating ? 0 : n });

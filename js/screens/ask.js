@@ -66,7 +66,7 @@
       <div class="grow"></div>
       <div class="bottom">
         <span class="row-actions"><button class="btn ink" id="save">${isNew ? "Add" : "Done"}</button>
-        ${isNew ? "" : `<button class="link danger" id="remove">${c.own === "borrowed" ? "I gave it back" : "remove this copy"}</button>`}</span>
+        ${isNew ? "" : `<button class="link${c.own === "borrowed" ? "" : " danger"}" id="remove">${c.own === "borrowed" ? "Returned" : "remove this copy"}</button>`}</span>
         ${leave(`#/book/${bookId}`)}</div>`, "ask");
 
     const cal = $("#cal");
@@ -80,7 +80,8 @@
       if (isNew) S.addCopy(Object.assign({ bookId }, rec)); else S.updateCopy(copyId, rec);
       go(`#/book/${bookId}`);
     };
-    if (!isNew) armTwice($("#remove"), c.own === "borrowed" ? "tap again: given back" : "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
+    if (!isNew && c.own === "borrowed") $("#remove").onclick = () => { S.returnCopy(copyId, W.today()); go(`#/book/${bookId}`); };
+    if (!isNew && c.own !== "borrowed") armTwice($("#remove"), "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
   }
 
   // ---- A reading: what it was on, when it started and ended ----

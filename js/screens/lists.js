@@ -107,6 +107,7 @@
       case "started": return `Started ${t}${a.nth > 1 ? " again" : ""}${on ? " " + on : ""}`;
       case "finished": return `Finished ${t}${on ? " " + on : ""}${stars}`;
       case "abandoned": return `Abandoned ${t}${a.nth > 1 ? ` for the ${esc(W.nthTime(a.nth))}` : ""}`;
+      case "returned": return `Returned ${t}`;
       case "borrowed": return `Borrowed ${t}${a.copy.due ? `, due ${esc(W.dayThisYear(a.copy.due))}` : ""}`;
     }
     return t;

@@ -109,6 +109,8 @@
 
     addCopy: c => put("copies", Object.assign({ id: newId(), addedAt: now(), format: "", own: "owned", due: "" }, c)),
     updateCopy: (id, patch) => put("copies", Object.assign({ id }, patch)),
-    deleteCopy: id => put("copies", { id, deleted: true })
+    deleteCopy: id => put("copies", { id, deleted: true }),
+    returnCopy: (id, day) => put("copies", { id, returned: day }),
+    unreturnCopy: id => put("copies", { id, returned: "" })
   };
 })(globalThis.Fb = globalThis.Fb || {});

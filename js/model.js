@@ -3,10 +3,11 @@
 // Data shape: {
 //   books:    { id: { id, title, author, year?, olKey?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
-//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", due?, addedAt, updatedAt, deleted? } }
+//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", due?, returned?, addedAt, updatedAt, deleted? } }
 // }
 // Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
 // A book's status is never stored: it follows from its readings, so the two can never disagree.
+// returned is the day a borrowed copy went back: kept as a record, no longer one of your copies.
 // rating is 1–5, or 0/absent for none. asTyped marks a book saved without a catalogue match.
 (function (Fb) {
   const KINDS = ["books", "readings", "copies"];
@@ -27,8 +28,8 @@
   const lastEnded = (data, bookId) => readingsOf(data, bookId).find(r => r.outcome);
   const timesRead = (data, bookId) => readingsOf(data, bookId).filter(r => r.outcome === "finished").length;
 
-  // Copies you have: owned first, then borrowed by due date.
-  const copiesOf = (data, bookId) => live(data, "copies", bookId)
+  // Copies you have: owned first, then borrowed by due date. Returned ones are history, not copies.
+  const copiesOf = (data, bookId) => live(data, "copies", bookId).filter(c => !c.returned)
     .sort((a, b) => (a.own === b.own ? (a.due || "").localeCompare(b.due || "") : a.own === "owned" ? -1 : 1));
 
   // "reading" | "read" | "abandoned" | "unread"
@@ -73,11 +74,15 @@
   // Borrowed copies due back within `days` (overdue ones included), soonest first.
   function dueSoon(data, today, days = 3) {
     return Object.values(data.copies)
-      .filter(c => !c.deleted && c.own === "borrowed" && c.due && data.books[c.bookId] && !data.books[c.bookId].deleted)
+      .filter(c => !c.deleted && !c.returned && c.own === "borrowed" && c.due && data.books[c.bookId] && !data.books[c.bookId].deleted)
       .map(c => ({ copy: c, book: data.books[c.bookId], inDays: daysBetween(today, c.due) }))
       .filter(x => x.inDays <= days)
       .sort((x, y) => x.inDays - y.inDays);
   }
+
+  // Copies given back on `day` (today, for the undo that stays in place after tapping Returned).
+  const returnedOn = (data, day, bookId) => Object.values(data.copies)
+    .filter(c => !c.deleted && c.returned === day && (!bookId || c.bookId === bookId) && data.books[c.bookId] && !data.books[c.bookId].deleted);
 
   // ---- Tidy up ----
   // Unread books nobody has touched for `months`: no reading, no copy, not kept or edited since.
@@ -129,8 +134,9 @@
         if (r.start) out.push({ day: r.start, at: r.start + "~" + r.updatedAt, kind: "started", book: b, reading: r, nth });
         if (r.outcome && r.end) out.push({ day: r.end, at: r.end + "~~" + r.updatedAt, kind: r.outcome, book: b, reading: r, nth });
       }
-      for (const c of copiesOf(data, b.id)) {
+      for (const c of live(data, "copies", b.id)) {
         if (c.own === "borrowed" && c.addedAt) out.push({ day: c.addedAt.slice(0, 10), at: c.addedAt, kind: "borrowed", book: b, copy: c });
+        if (c.returned) out.push({ day: c.returned, at: c.returned + "~~~" + c.updatedAt, kind: "returned", book: b, copy: c });
       }
     }
     return out.sort((x, y) => y.at.localeCompare(x.at));
@@ -198,7 +204,7 @@
 
   Fb.model = {
     KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, groupByStatus, readingNow,
-    merge, daysBetween, addDays, dueSoon, forgotten, missingDetails, fold, search, findSame, activity, stats,
+    merge, daysBetween, addDays, dueSoon, returnedOn, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };
 })(globalThis.Fb = globalThis.Fb || {});

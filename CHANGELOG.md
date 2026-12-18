@@ -11,6 +11,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the P
 - Adding asks nothing. The book is saved as Unread straight away; *I'm reading it*, *I own it*, *Borrowed* or where it came from are optional taps, and the screen closes by itself.
 - A book's page: one clear action (*I finished it*, *I abandoned it*, *Start reading*, *Read it again*), a 5-star rating, your copies, each reading, and where it came from. Finishing is one tap, with undo.
 - Copies: a book can have several (ebook, paperback, hardback, audiobook), each owned or borrowed. Borrowed ones have a due date and an *Add to calendar* with a reminder 3 days before.
+- Returning a library book is one tap: **Returned** on the borrowed copy on the book's page, or on Home's "due back" line. It stays in place with an undo, and Activity keeps a record.
 - Starting a reading asks one thing: what you're reading it on. Your own copy is first.
 - Library: All, Unread, Read, Abandoned, sorted by newest, title, author or rating.
 - Tidy up: unread books nobody has touched for 6 months, with *keep* or *let go* on each row; and books saved as typed, to match in Open Library or give an author.

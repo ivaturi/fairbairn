@@ -165,4 +165,18 @@ t("words: copies, readings and nth times", () => {
   assert.equal(W.addedWhen("2025-04-01", "2026-12-18"), "last year");
   assert.equal(W.list(["a", "b", "c"]), "a, b and c");
 });
+t("returning a borrowed copy keeps a record, and drops it from copies and due dates", () => {
+  const d = data({ x: book("x") }, {}, { c: copy("c", "x", { own: "borrowed", due: "2026-12-20", returned: "2026-12-18", updatedAt: "2026-12-18T05:00:00Z" }) });
+  assert.equal(S.copiesOf(d, "x").length, 0);
+  assert.equal(S.dueSoon(d, "2026-12-18").length, 0);
+  assert.deepEqual(S.returnedOn(d, "2026-12-18").map(c => c.id), ["c"]);
+  assert.equal(S.returnedOn(d, "2026-12-19").length, 0);
+  assert.equal(S.activity(d)[0].kind, "returned");
+  const b = S.addBook({ title: "Borrowed" });
+  const c = S.addCopy({ bookId: b.id, own: "borrowed", due: "2026-12-20" });
+  S.returnCopy(c.id, "2026-12-18");
+  assert.equal(S.copiesOf(S.load(), b.id).length, 0);
+  S.unreturnCopy(c.id);
+  assert.equal(S.copiesOf(S.load(), b.id).length, 1);
+});
 console.log(`${n} passed`);
