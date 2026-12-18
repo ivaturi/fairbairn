@@ -193,4 +193,30 @@ t("a scanned ISBN finds the book you already have", () => {
   assert.equal(S.findSame(d, { isbn: "9780141182636", title: "\u0000", author: "\u0000" }).id, "Stoner");
   assert.equal(S.findSame(d, { isbn: "9780804429573", title: "\u0000", author: "\u0000" }), undefined);
 });
+// Async: sync against a stand-in GitHub. A change made while a sync is in flight must survive.
+{
+  const gist = { content: null };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reply = body => ({ ok: true, status: 200, json: async () => body });
+  globalThis.fetch = async (url, opts = {}) => {
+    const m = opts.method || "GET";
+    await wait(m === "GET" ? 20 : 5);
+    if (m === "GET" && url.endsWith("/gists?per_page=100&page=1")) return reply(gist.content ? [{ id: "g1", files: { "fairbairn.json": {} } }] : []);
+    if (m === "POST") { gist.content = JSON.parse(opts.body).files["fairbairn.json"].content; return reply({ id: "g1" }); }
+    if (m === "GET") return reply({ files: { "fairbairn.json": { content: gist.content } } });
+    if (m === "PATCH") { gist.content = JSON.parse(opts.body).files["fairbairn.json"].content; return reply({}); }
+  };
+  await Store.connect("  github_pat_x \n");
+  assert.equal(localStorage.getItem("fairbairn.gist.token"), "github_pat_x");
+  const first = S.addBook({ title: "During sync 1" });        // starts a sync
+  await wait(10);
+  const second = S.addBook({ title: "During sync 2" });       // lands while that sync is reading the gist
+  await Store.sync();
+  await wait(150);
+  const remote = JSON.parse(gist.content);
+  assert.ok(S.load().books[first.id] && S.load().books[second.id], "both kept on the device");
+  assert.ok(remote.books[first.id] && remote.books[second.id], "both reached the gist");
+  assert.ok(Store.lastSync(), "last sync time recorded");
+  n++; console.log("ok a change made while syncing is kept, on the device and in the gist");
+}
 console.log(`${n} passed`);

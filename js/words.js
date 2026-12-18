@@ -69,6 +69,16 @@
     return "Owned";
   }
 
+  // A moment, in local time: "today at 07:24", "yesterday at 21:10", "17 December at 09:02"
+  function when(isoTime) {
+    const d = new Date(isoTime);
+    if (isNaN(d)) return "";
+    const day = isoDay(d), time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    if (day === today()) return `today at ${time}`;
+    if (day === yesterday()) return `yesterday at ${time}`;
+    return `${dayThisYear(day)} at ${time}`;
+  }
+
   const timesRead = n => n === 2 ? "read twice" : n > 2 ? `read ${n} times` : "";
   const books = n => `${n} ${n === 1 ? "book" : "books"}`;
   const isbn = s => `ISBN ${s}`;
@@ -77,6 +87,6 @@
   Fb.words = {
     MONTHS, today, yesterday, day, month, monthName, shortMonth, dayThisYear, shortDay, addedWhen,
     MEDIA, medium, FORMATS, format, MEDIA_FOR, ordinal, nthTime, capital, inDays,
-    readingWhen, readingMeta, reading, copyMeta, timesRead, books, list, isbn
+    readingWhen, readingMeta, reading, copyMeta, when, timesRead, books, list, isbn
   };
 })(globalThis.Fb = globalThis.Fb || {});

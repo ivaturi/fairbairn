@@ -59,11 +59,17 @@
   window.addEventListener("hashchange", route);
   route();
 
-  // Pull from the gist in the background; redraw read-only views when it lands (not while you're searching).
-  if (Fb.store.hasToken()) {
+  // Sync happens by itself: when the app opens, when you come back to it (so another device's
+  // changes show up), and after every change (in store.js). Read-only views redraw when it lands,
+  // but not while you're searching or typing.
+  function pull() {
+    if (!Fb.store.hasToken()) return;
     Fb.store.sync().then(() => {
       const app = Fb.ui.app;
-      if (["home", "library", "book", "activity", "stats", "tidy"].includes(app.dataset.view) && !app.classList.contains("searching")) route();
+      if (["home", "library", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
+          && !app.classList.contains("searching") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) route();
     }).catch(() => {});
   }
+  pull();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
 })(globalThis.Fb);

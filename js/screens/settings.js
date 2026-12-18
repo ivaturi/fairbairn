@@ -21,8 +21,9 @@
       <h1 class="heading">Settings</h1>
       ${label("Sync")}
       ${on ? `<div class="t-sans">Synced to your private GitHub gist</div>
-          <div class="m">Every device with the same token shares your books.</div>
-          <div class="row-actions"><button class="btn ink" id="now">Sync now</button><button class="link" id="off">disconnect</button></div>`
+          <div class="m">It syncs by itself when you open the app and after every change. Every device with the same token shares your books.</div>
+          <div class="row-actions"><button class="btn ink" id="now">Sync now</button><button class="link" id="off">disconnect</button></div>
+          <div class="m">${S.lastSync() ? `Last synced ${esc(Fb.words.when(S.lastSync()))}` : "Not synced yet"}</div>`
         : `<div class="t-sans">Only on this device</div>
           <p class="aside">To keep your books when you change phones, or share them with the iPad, store them in a private GitHub gist.
             The link opens GitHub with the token already set up: <em>Gists: read and write</em>, nothing else, no expiry.
