@@ -24,11 +24,22 @@
 
   // ---- Gist ----
   const token = () => ls.getItem(TOKEN);
+  // Errors carry what went wrong, so Settings can say it plainly:
+  // status 401 = GitHub doesn't accept the token; 403/404 = the token can't do gists; 0 = couldn't reach GitHub.
   async function gh(path, opts = {}) {
-    const res = await fetch(API + path, Object.assign({}, opts, {
-      headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json", "Content-Type": "application/json" }
-    }));
-    if (!res.ok) throw new Error("GitHub " + res.status);
+    let res;
+    try {
+      res = await fetch(API + path, Object.assign({}, opts, {
+        headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json", "Content-Type": "application/json" }
+      }));
+    } catch (e) {
+      throw Object.assign(new Error("Couldn't reach GitHub"), { status: 0, step: opts.method || "GET" });
+    }
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.json()).message || ""; } catch (e) {}
+      throw Object.assign(new Error(`GitHub ${res.status}${detail ? ": " + detail : ""}`), { status: res.status, step: opts.method || "GET", detail });
+    }
     return res.json();
   }
   async function findOrCreateGist(seed) {
@@ -82,7 +93,7 @@
     ENV, load, sync,
     hasToken: () => !!token(),
     async connect(t) {
-      ls.setItem(TOKEN, t.trim());
+      ls.setItem(TOKEN, t.replace(/\s+/g, ""));   // a pasted token can pick up spaces or a line break
       ls.removeItem(GIST);
       try { return await sync(); }
       catch (e) { ls.removeItem(TOKEN); throw e; }
