@@ -6,7 +6,8 @@
 //   #/copy/<bookId>/<id|new> a copy you own or borrowed
 //   #/reading/<id>           change a reading
 //   #/edit/<id>[/from]       change a book's details
-//   #/added/<id>             just added
+//   #/added/<id>[/scan]      just added (from the scanner: with "Scan another")
+//   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
 //   #/tidy  #/activity  #/stats/<year>  #/settings  #/licenses
 (function (Fb) {
@@ -19,7 +20,8 @@
     copy: (b, c) => sc.copy(b, c || "new"),
     reading: id => sc.reading(id),
     edit: (id, f) => sc.edit(id, f),
-    added: id => sc.added(id),
+    added: (id, from) => sc.added(id, from),
+    scan: () => sc.scan(),
     fix: id => sc.fix(id),
     tidy: () => sc.tidy(),
     activity: () => sc.activity(),

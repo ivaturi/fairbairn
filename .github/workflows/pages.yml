@@ -44,8 +44,8 @@ jobs:
           for b in main dev; do
             dest=site; [ "$b" = dev ] && dest=site/dev
             if [ -f $b/index.html ]; then
-              # Copy what the branch has: an older main may not have fonts/ or themes/ yet.
-              for x in index.html style.css js fonts themes; do
+              # Copy what the branch has: an older main may not have fonts/, themes/ or vendor/ yet.
+              for x in index.html style.css js fonts themes vendor; do
                 if [ -e $b/$x ]; then cp -r $b/$x "$dest"/; fi
               done
             else

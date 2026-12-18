@@ -171,19 +171,21 @@
   }
 
   // ---- Just added: saved already; anything else is optional, and it closes by itself ----
-  function added(id) {
-    const data = S.load(), b = data.books[id];
+  // From the scanner (from = "scan"), "Scan another" brings the camera straight back.
+  function added(id, from) {
+    const data = S.load(), b = data.books[id], scanning = from === "scan";
     if (!b || b.deleted) return go("#/");
     const sources = M.sourceChoices(data, "", W.today(), 3);
     render(`<div class="context ok">${CHECK} Added to Unread</div>
       <h1 class="title">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
+      ${b.via === "Google Books" ? `<div class="m">Details from Google Books · Powered by Google</div>` : ""}
       <p class="aside">Anything else? Skip if you like.</p>
       ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
       ${chips("copy", [["owned", "I own it"], ["borrowed", "Borrowed"]], "")}
       ${chips("from", sources.map(s => [s, s]), "")}
       <div class="grow"></div>
-      <div class="bottom"><button class="link" id="undo">undo</button><button class="btn ink" id="done">Done</button></div>
+      <div class="bottom"><button class="link" id="undo">undo</button><div class="row-actions">${scanning ? `<button class="btn plain" id="again">Scan another</button>` : ""}<button class="btn ink" id="done">Done</button></div></div>
       <div class="closing" id="closing">closes by itself in a few seconds</div>`, "added");
 
     const st = { status: null, copy: null, from: null };
@@ -193,16 +195,17 @@
     wireChips("copy", v => { st.copy = v; touched(); }, true);
     wireChips("from", v => { st.from = v; touched(); }, true);
 
-    function finish() {
+    function finish(next) {
       clearTimeout(timer);
       if (Fb.ui.app.dataset.view !== "added") return;   // left already
       if (st.status === "reading") S.addReading({ bookId: id, start: W.today() });
       if (st.status === "read") S.addReading({ bookId: id, outcome: "finished" });
       if (st.copy) S.addCopy({ bookId: id, own: st.copy, due: st.copy === "borrowed" ? M.addDays(W.today(), 21) : "" });
       if (st.from) S.updateBook(id, { from: st.from });
-      go(Fb.nav.prev().href);   // back to where you were adding from
+      go(next || Fb.nav.prev().href);   // back to where you were adding from
     }
-    $("#done").onclick = finish;
+    $("#done").onclick = () => finish();
+    if (scanning) $("#again").onclick = () => finish("#/scan");
     $("#undo").onclick = () => { clearTimeout(timer); S.deleteBook(id); go("#/"); };
   }
 
