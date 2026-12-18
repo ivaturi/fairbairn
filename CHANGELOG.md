@@ -2,6 +2,35 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.2.0 · Reading now, and adding in two seconds (2026-12-18)
+
+**What's new for you**
+
+- Home is the books you're reading now, each with what it's on and which day you're on. Under them, quiet lines: a library book due back within 3 days (in red), books to tidy, the latest thing that happened, and this year's count.
+- One box at the bottom finds and adds. Type a few words: your own books by title, author or where they came from (case and accents don't matter), then matching books from Open Library with a red + to add in one tap. Offline, or not in the catalogue, "just as typed" saves it anyway.
+- Adding asks nothing. The book is saved as Unread straight away; *I'm reading it*, *I own it*, *Borrowed* or where it came from are optional taps, and the screen closes by itself.
+- A book's page: one clear action (*I finished it*, *I abandoned it*, *Start reading*, *Read it again*), a 5-star rating, your copies, each reading, and where it came from. Finishing is one tap, with undo.
+- Copies: a book can have several (ebook, paperback, hardback, audiobook), each owned or borrowed. Borrowed ones have a due date and an *Add to calendar* with a reminder 3 days before.
+- Starting a reading asks one thing: what you're reading it on. Your own copy is first.
+- Library: All, Unread, Read, Abandoned, sorted by newest, title, author or rating.
+- Tidy up: unread books nobody has touched for 6 months, with *keep* or *let go* on each row; and books saved as typed, to match in Open Library or give an author.
+- Activity: a diary of what you added, started, finished, abandoned and borrowed.
+- Stats: one big number for the year, month bars, your average rating, what you mostly read on and where books came from, and the list of what you read, with stars.
+- Settings: sync, download a copy of everything, and where book details come from. Licenses for the fonts and the code.
+- Want to read and Not read are now one: Unread.
+- New look: Newsreader for titles and authors, Inter for everything else, no lines. Fonts are served from the app itself, not Google. Every colour and font is in one theme file, ready for a second theme.
+
+**What we're testing**
+
+- Is adding a book now painless enough that every book you meet gets added, in a shop, a library or from a friend?
+
+**Known gaps**
+
+- No barcode scanning yet: next, as its own release.
+- Due-date reminders come from your calendar (Add to calendar), not from the app.
+- Open Library has fewer Swedish editions; "just as typed" and Tidy up cover the gaps.
+- Only one theme so far, so there's no theme picker in Settings yet.
+
 ## 0.1.0 · The list and its readings (2026-12-17)
 
 **What's new for you**

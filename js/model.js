@@ -1,42 +1,54 @@
 // The book model: pure functions over the data, no storage, no DOM. Tested by tools/test.mjs.
 //
 // Data shape: {
-//   books:    { id: { id, title, author, wish: "want" | "noted", from, addedAt, updatedAt, deleted? } },
-//   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } }
+//   books:    { id: { id, title, author, year?, olKey?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
+//   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
+//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", due?, addedAt, updatedAt, deleted? } }
 // }
-// Dates are "YYYY-MM-DD", or "" when not remembered. A book's status is never stored:
-// it follows from its readings, so the two can never disagree.
+// Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
+// A book's status is never stored: it follows from its readings, so the two can never disagree.
+// rating is 1–5, or 0/absent for none. asTyped marks a book saved without a catalogue match.
 (function (Fb) {
-  const empty = () => ({ books: {}, readings: {} });
-  const normal = d => ({ books: (d && d.books) || {}, readings: (d && d.readings) || {} });
+  const KINDS = ["books", "readings", "copies"];
+  const empty = () => ({ books: {}, readings: {}, copies: {} });
+  const normal = d => ({ books: (d && d.books) || {}, readings: (d && d.readings) || {}, copies: (d && d.copies) || {} });
 
   const liveBooks = data => Object.values(data.books).filter(b => !b.deleted);
+  const live = (data, kind, bookId) => Object.values(data[kind]).filter(x => x.bookId === bookId && !x.deleted);
 
   // Readings of a book, newest first; the open one (no outcome yet) always first.
   function readingsOf(data, bookId) {
-    return Object.values(data.readings)
-      .filter(r => r.bookId === bookId && !r.deleted)
-      .sort((a, b) => {
-        if (!a.outcome !== !b.outcome) return a.outcome ? 1 : -1;
-        return (b.end || b.start || "").localeCompare(a.end || a.start || "") || b.updatedAt.localeCompare(a.updatedAt);
-      });
+    return live(data, "readings", bookId).sort((a, b) => {
+      if (!a.outcome !== !b.outcome) return a.outcome ? 1 : -1;
+      return (b.end || b.start || "").localeCompare(a.end || a.start || "") || b.updatedAt.localeCompare(a.updatedAt);
+    });
   }
   const openReading = (data, bookId) => readingsOf(data, bookId).find(r => !r.outcome);
   const lastEnded = (data, bookId) => readingsOf(data, bookId).find(r => r.outcome);
   const timesRead = (data, bookId) => readingsOf(data, bookId).filter(r => r.outcome === "finished").length;
 
-  // "reading" | "read" | "abandoned" | "want" | "noted"
+  // Copies you have: owned first, then borrowed by due date.
+  const copiesOf = (data, bookId) => live(data, "copies", bookId)
+    .sort((a, b) => (a.own === b.own ? (a.due || "").localeCompare(b.due || "") : a.own === "owned" ? -1 : 1));
+
+  // "reading" | "read" | "abandoned" | "unread"
   function status(data, book) {
     if (openReading(data, book.id)) return "reading";
     const last = lastEnded(data, book.id);
     if (last) return last.outcome === "abandoned" ? "abandoned" : "read";
-    return book.wish === "noted" ? "noted" : "want";
+    return "unread";
   }
 
   function groupByStatus(data) {
-    const out = { reading: [], want: [], noted: [], read: [], abandoned: [] };
+    const out = { reading: [], unread: [], read: [], abandoned: [] };
     for (const b of liveBooks(data)) out[status(data, b)].push(b);
     return out;
+  }
+
+  // Books being read, the most recently started first, each with its open reading.
+  function readingNow(data) {
+    return liveBooks(data).map(book => ({ book, r: openReading(data, book.id) })).filter(x => x.r)
+      .sort((x, y) => (y.r.start || "").localeCompare(x.r.start || "") || y.r.updatedAt.localeCompare(x.r.updatedAt));
   }
 
   // Two copies of the data (this device, the gist) become one: the newer copy of each record wins.
@@ -44,7 +56,7 @@
   function merge(a, b) {
     a = normal(a); b = normal(b);
     const out = empty();
-    for (const kind of ["books", "readings"]) {
+    for (const kind of KINDS) {
       for (const id of new Set([...Object.keys(a[kind]), ...Object.keys(b[kind])])) {
         const x = a[kind][id], y = b[kind][id];
         out[kind][id] = !x ? y : !y ? x : (y.updatedAt > x.updatedAt ? y : x);
@@ -53,9 +65,106 @@
     return out;
   }
 
+  // ---- Dates ----
+  const DAY = 864e5;
+  const daysBetween = (fromIso, toIso) => Math.round((Date.parse(toIso.slice(0, 10)) - Date.parse(fromIso.slice(0, 10))) / DAY);
+  const addDays = (iso, n) => new Date(Date.parse(iso.slice(0, 10)) + n * DAY).toISOString().slice(0, 10);
+
+  // Borrowed copies due back within `days` (overdue ones included), soonest first.
+  function dueSoon(data, today, days = 3) {
+    return Object.values(data.copies)
+      .filter(c => !c.deleted && c.own === "borrowed" && c.due && data.books[c.bookId] && !data.books[c.bookId].deleted)
+      .map(c => ({ copy: c, book: data.books[c.bookId], inDays: daysBetween(today, c.due) }))
+      .filter(x => x.inDays <= days)
+      .sort((x, y) => x.inDays - y.inDays);
+  }
+
+  // ---- Tidy up ----
+  // Unread books nobody has touched for `months`: no reading, no copy, not kept or edited since.
+  function forgotten(data, today, months = 6) {
+    const cutoff = addDays(today, -Math.round(months * 30.4));
+    return groupByStatus(data).unread
+      .filter(b => !readingsOf(data, b.id).length)
+      .filter(b => ((b.keptAt || b.addedAt || "").slice(0, 10)) < cutoff)
+      .sort((x, y) => (x.addedAt || "").localeCompare(y.addedAt || ""));
+  }
+  // Books saved just as typed, still without an author.
+  const missingDetails = data => liveBooks(data).filter(b => b.asTyped && !(b.author || "").trim())
+    .sort((x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""));
+
+  // ---- Search: titles, authors and where books came from; case and accents don't matter ----
+  const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+  function search(data, query) {
+    const q = fold(query);
+    if (!q) return { authors: [], titles: [] };
+    const books = liveBooks(data);
+    const byAuthor = new Map();
+    for (const b of books) {
+      if (!b.author || !fold(b.author).includes(q)) continue;
+      const k = fold(b.author);
+      if (!byAuthor.has(k)) byAuthor.set(k, { name: b.author.trim(), books: [] });
+      byAuthor.get(k).books.push(b);
+    }
+    const authors = [...byAuthor.values()].sort((x, y) => y.books.length - x.books.length || x.name.localeCompare(y.name));
+    const inAuthor = new Set(authors.flatMap(a => a.books.map(b => b.id)));
+    // Every word typed must appear somewhere in the book, so "hemsoborna strindberg" finds it too.
+    const words = q.split(" ");
+    const titles = books.filter(b => !inAuthor.has(b.id) && words.every(w => fold(`${b.title} ${b.author} ${b.from}`).includes(w)))
+      .sort((x, y) => (fold(x.title).startsWith(q) ? 0 : 1) - (fold(y.title).startsWith(q) ? 0 : 1) || x.title.localeCompare(y.title));
+    return { authors, titles };
+  }
+
+  // Is this catalogue match already in the library? Same catalogue key, or same title and author.
+  const findSame = (data, m) => liveBooks(data).find(b =>
+    (m.olKey && b.olKey === m.olKey) || (fold(b.title) === fold(m.title) && fold(b.author) === fold(m.author)));
+
+  // ---- Activity: what happened, newest first ----
+  function activity(data) {
+    const out = [];
+    for (const b of liveBooks(data)) {
+      if (b.addedAt) out.push({ day: b.addedAt.slice(0, 10), at: b.addedAt, kind: "added", book: b });
+      for (const r of readingsOf(data, b.id)) {
+        const nth = readingsOf(data, b.id).filter(x => (x.start || x.end || "") <= (r.start || r.end || "")).length;
+        if (r.start) out.push({ day: r.start, at: r.start + "~" + r.updatedAt, kind: "started", book: b, reading: r, nth });
+        if (r.outcome && r.end) out.push({ day: r.end, at: r.end + "~~" + r.updatedAt, kind: r.outcome, book: b, reading: r, nth });
+      }
+      for (const c of copiesOf(data, b.id)) {
+        if (c.own === "borrowed" && c.addedAt) out.push({ day: c.addedAt.slice(0, 10), at: c.addedAt, kind: "borrowed", book: b, copy: c });
+      }
+    }
+    return out.sort((x, y) => y.at.localeCompare(x.at));
+  }
+
+  // ---- Stats for one year ----
+  function count(list) {
+    const m = new Map();
+    for (const x of list) if (x) m.set(x, (m.get(x) || 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
+  function stats(data, year) {
+    const y = String(year);
+    const ended = Object.values(data.readings)
+      .filter(r => !r.deleted && r.outcome && (r.end || "").startsWith(y) && data.books[r.bookId] && !data.books[r.bookId].deleted);
+    const finished = ended.filter(r => r.outcome === "finished").sort((a, b) => b.end.localeCompare(a.end));
+    const again = finished.filter(r => readingsOf(data, r.bookId).some(o => o.id !== r.id && o.outcome === "finished" && (o.end || "") < r.end)).length;
+    const months = Array(12).fill(0);
+    for (const r of finished) months[+r.end.slice(5, 7) - 1]++;
+    const rated = [...new Set(finished.map(r => r.bookId))].map(id => data.books[id].rating).filter(n => n > 0);
+    const years = [...new Set(Object.values(data.readings).filter(r => !r.deleted && r.outcome === "finished" && r.end).map(r => r.end.slice(0, 4)))].sort();
+    return {
+      year: y, read: finished.length, again, months,
+      rating: rated.length ? Math.round(rated.reduce((s, n) => s + n, 0) / rated.length * 10) / 10 : 0,
+      media: count(finished.map(r => r.medium)),
+      sources: count([...new Set(finished.map(r => r.bookId))].map(id => (data.books[id].from || "").trim())),
+      abandoned: ended.filter(r => r.outcome === "abandoned").length,
+      finished: finished.map(r => ({ reading: r, book: data.books[r.bookId] })),
+      years
+    };
+  }
+
   // ---- Where books came from, in the reader's own words ----
   const SEEDS = ["In a shop", "At the library", "A friend recommended it", "Second-hand"];
-  const fold = s => s.trim().toLowerCase().replace(/\s+/g, " ");   // "Library " and "library" are one answer
 
   // Past answers, most used first; a use today counts about twice a use a year ago.
   function sources(data, today) {
@@ -64,7 +173,7 @@
     for (const b of liveBooks(data)) {
       if (!b.from || !b.from.trim()) continue;
       const k = fold(b.from);
-      const ageDays = Math.max(0, (now - Date.parse((b.addedAt || today).slice(0, 10))) / 864e5) || 0;
+      const ageDays = Math.max(0, (now - Date.parse((b.addedAt || today).slice(0, 10))) / DAY) || 0;
       score.set(k, (score.get(k) || 0) + 1 + 1 / (1 + ageDays / 30));
       if (!label.has(k) || (b.addedAt || "") > label.get(k).at) label.set(k, { text: b.from.trim(), at: b.addedAt || "" });
     }
@@ -73,11 +182,11 @@
 
   // At most four taps: the reader's own answers first, seeds fill the gaps until crowded out.
   // With text typed, every past answer and seed that contains it.
-  function sourceChoices(data, typed, today) {
+  function sourceChoices(data, typed, today, max = 4) {
     const own = sources(data, today);
     const all = [...own, ...SEEDS.filter(s => !own.some(o => fold(o) === fold(s)))];
     const q = fold(typed || "");
-    return (q ? all.filter(s => fold(s).includes(q)) : all).slice(0, 4);
+    return (q ? all.filter(s => fold(s).includes(q)) : all).slice(0, max);
   }
 
   // A typed answer that matches an old one (ignoring case and spacing) reuses the old wording.
@@ -87,5 +196,9 @@
     return [...sources(data, today), ...SEEDS].find(s => fold(s) === k) || text.trim();
   }
 
-  Fb.model = { empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, status, groupByStatus, merge, SEEDS, sources, sourceChoices, canonicalSource };
+  Fb.model = {
+    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, groupByStatus, readingNow,
+    merge, daysBetween, addDays, dueSoon, forgotten, missingDetails, fold, search, findSame, activity, stats,
+    SEEDS, sources, sourceChoices, canonicalSource
+  };
 })(globalThis.Fb = globalThis.Fb || {});

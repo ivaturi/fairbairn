@@ -1,6 +1,6 @@
 # Fairbairn
 
-A quiet reading log on the phone: every book you want, have noted, are reading, have read or put down, and the story of each reading. Named after the Fairbairns of the Towers, who kept the Red Book of Westmarch.
+A quiet reading log on the phone: what you're reading now, every book you have or want, each time you've read one, your copies and when library books are due back. Named after the Fairbairns of the Towers, who kept the Red Book of Westmarch.
 
 Static site, built the Fika way: plain JS, no build step, data in localStorage and, if you connect a token, a private GitHub gist.
 
@@ -12,6 +12,13 @@ Static site, built the Fika way: plain JS, no build step, data in localStorage a
 Run locally: serve the folder (e.g. `python3 -m http.server`) and open it. Add `?d=2026-12-17` to the URL to pretend it's another day.
 
 Test the data logic after any change: `node tools/test.mjs`.
+
+## How it's put together
+
+- `js/model.js` holds the rules (status, merge, search, stats, tidy) as pure functions; `js/store.js` keeps the data; `js/words.js` says things in plain English.
+- Each screen is one function in `js/screens/`; `js/app.js` routes between them. `js/search.js` is the find-or-add box.
+- Look: `themes/paper.css` has every colour and typeface as a token; `style.css` only uses the tokens. Fonts are self-hosted in `fonts/` with their licenses.
+- Book lookups go to Open Library (`js/catalogue.js`); only what you type is sent.
 
 ## Branches and environments
 

@@ -6,7 +6,7 @@
   // testing on dev never touches the real list.
   const ENV = /\/dev\//.test(globalThis.location ? location.pathname : "") ? "dev" : "live";
   const NS = ENV === "dev" ? "fairbairn-dev" : "fairbairn";
-  const KEY = NS + ".data.v1";
+  const KEY = NS + ".data.v1";   // v1 still: copies and ratings were added without breaking older data
   const TOKEN = "fairbairn.gist.token";     // one token serves both: it only grants gists
   const GIST = NS + ".gist.id";
   const FILE = NS + ".json";
@@ -91,12 +91,24 @@
 
     addBook: b => put("books", Object.assign({ id: newId(), addedAt: now() }, b)),
     updateBook: (id, patch) => put("books", Object.assign({ id }, patch)),
+    // Deletes a book with its readings and copies; returns what it deleted, so it can be undone.
     deleteBook(id) {
-      for (const r of M.readingsOf(load(), id)) put("readings", { id: r.id, deleted: true });
-      return put("books", { id, deleted: true });
+      const data = load(), gone = [];
+      for (const kind of ["readings", "copies"]) {
+        for (const x of Object.values(data[kind])) if (x.bookId === id && !x.deleted) { put(kind, { id: x.id, deleted: true }); gone.push([kind, x.id]); }
+      }
+      put("books", { id, deleted: true });
+      gone.push(["books", id]);
+      return gone;
     },
+    undelete: gone => gone.forEach(([kind, id]) => put(kind, { id, deleted: false })),
+
     addReading: r => put("readings", Object.assign({ id: newId(), start: "", end: "", medium: "", outcome: null }, r)),
     updateReading: (id, patch) => put("readings", Object.assign({ id }, patch)),
-    deleteReading: id => put("readings", { id, deleted: true })
+    deleteReading: id => put("readings", { id, deleted: true }),
+
+    addCopy: c => put("copies", Object.assign({ id: newId(), addedAt: now(), format: "", own: "owned", due: "" }, c)),
+    updateCopy: (id, patch) => put("copies", Object.assign({ id }, patch)),
+    deleteCopy: id => put("copies", { id, deleted: true })
   };
 })(globalThis.Fb = globalThis.Fb || {});

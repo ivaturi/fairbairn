@@ -1,14 +1,19 @@
-// Tiny view helpers shared by every screen.
+// Small view helpers and the pieces every screen shares: back links, labels, book rows, stars, icons.
 (function (Fb) {
   const app = document.getElementById("app");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
   function render(html, view) {
-    app.innerHTML = `<div class="fade" style="display:contents">${html}</div>`;
+    app.className = "";
+    app.innerHTML = `<div class="fade page">${html}</div>`;
     app.dataset.view = view;
     window.scrollTo(0, 0);
     return app;
   }
-  const go = hash => { location.hash = hash; };
+  const go = hash => { if (location.hash === hash) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = hash; };
+  const $ = sel => app.querySelector(sel);
+  const $$ = sel => [...app.querySelectorAll(sel)];
+
   // A muted control that needs a second tap, for things that can't be undone.
   function armTwice(el, armedText, action) {
     let armed = false;
@@ -17,5 +22,21 @@
       armed = true; el.classList.add("armed"); el.textContent = armedText;
     };
   }
-  Fb.ui = { app, esc, render, go, armTwice };
+
+  // ---- Shared pieces ----
+  const back = (href, text) => `<a class="back" href="${href}">‹ ${esc(text)}</a>`;
+  const label = text => `<div class="label">${esc(text)}</div>`;
+  const CHEVRON = `<svg class="chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+  const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
+  const CHECK = `<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
+  // A book in a list: title and author in the serif, one quiet sans line under them.
+  // meta may hold trusted HTML (e.g. a red due date); everything else is escaped.
+  const bookRow = (b, metaHtml, href = `#/book/${b.id}`) => `<a class="book-row" href="${href}">
+      <div class="body"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}${metaHtml ? `<div class="m">${metaHtml}</div>` : ""}</div>${CHEVRON}</a>`;
+
+  // ★★★★☆ as text, for lists
+  const starsText = n => n > 0 ? "★".repeat(n) : "";
+
+  Fb.ui = { app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK };
 })(globalThis.Fb = globalThis.Fb || {});
