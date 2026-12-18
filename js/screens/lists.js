@@ -4,7 +4,7 @@
 
   // ---- Library: every book, one filter at a time ----
   const FILTERS = [["all", "All"], ["unread", "Unread"], ["read", "Read"], ["abandoned", "Abandoned"]];
-  const ORDERS = [["newest", "newest first"], ["title", "by title"], ["author", "by author"], ["rating", "by rating"]];
+  const ORDERS = [["newest", "Newest first"], ["title", "Title, A to Z"], ["author", "Author, A to Z"], ["rating", "Highest rated"]];
   const ORDER_KEY = "fairbairn.library.order";
 
   function library(filter = "all") {
@@ -22,16 +22,15 @@
     render(`${back("#/", "Home")}
       <h1 class="heading">Library</h1>
       <nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>
-      <button class="count" id="order">${W.books(books.length)} · ${ORDERS.find(([k]) => k === order)[1]} ⌄</button>
+      <div class="sortline"><span>${W.books(books.length)}</span>
+        <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
+          <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
       <div class="rows">${books.length ? books.sort(cmp).map(b => bookRow(b, meta(data, b, filter, today))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
       <div class="grow"></div>
       ${Fb.search.html()}`, "library");
     Fb.search.wire();
-    $("#order").onclick = () => {
-      const k = ORDERS.findIndex(([o]) => o === order);
-      localStorage.setItem(ORDER_KEY, ORDERS[(k + 1) % ORDERS.length][0]);
-      library(filter);
-    };
+    // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
+    $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
   }
   const lastName = a => (a || "").split("&")[0].trim().split(/\s+/).pop() || "~";
 

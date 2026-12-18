@@ -174,7 +174,10 @@ em { font-style: normal; }
 .tabs { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; color: var(--faint); }
 .tabs a { padding: 6px 0; border-bottom: 1px solid transparent; }
 .tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
-.count { align-self: flex-start; font-size: 12px; color: var(--soft); margin-top: 14px; padding: 4px 0; }
+.sortline { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--soft); }
+.sort { position: relative; display: inline-flex; gap: 6px; align-items: center; padding: 6px 0; color: var(--faint); }
+.sort .chosen { color: var(--ink); font-size: 13px; }
+.sort select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; cursor: pointer; }
 
 /* ---- Activity ---- */
 .diary { display: flex; flex-direction: column; gap: 14px; }
@@ -200,3 +203,15 @@ em { font-style: normal; }
 
 /* On the dev site only: a small "dev" in the top corner, so it's never mistaken for the real list */
 body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--accent); letter-spacing: .1em; }
+
+/* Release log (Settings › About) */
+.version { margin-top: 28px; }
+.version h2 { display: flex; align-items: baseline; gap: 12px; font-weight: 400; font-size: 15px; line-height: 1.4; }
+.version .v-number { font-size: 13px; color: var(--faint); min-width: 30px; }
+.version.current .v-number { color: var(--accent); }
+.version .v-name { font-family: var(--serif); font-size: 19px; flex: 1; }
+.version .v-date { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.version ul { list-style: none; padding: 0 0 0 42px; margin: 8px 0 0; }
+.version li { font-size: 13px; line-height: 1.6; color: var(--soft); }
+.version li + li { margin-top: 6px; }
+.version em { font-style: normal; color: var(--ink); }

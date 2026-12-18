@@ -9,7 +9,7 @@
 //   #/added/<id>[/scan]      just added (from the scanner: with "Scan another")
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
-//   #/tidy  #/activity  #/stats/<year>  #/settings  #/licenses
+//   #/tidy  #/activity  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
@@ -28,7 +28,8 @@
     stats: y => sc.stats(y),
     settings: () => sc.settings(),
     sync: () => sc.settings(),       // old 0.1 link
-    licenses: () => sc.licenses()
+    licenses: () => sc.licenses(),
+    versions: () => sc.versions()
   };
 
   // Where "‹ back" goes: the screen you came from, named, or Home.
