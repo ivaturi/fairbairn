@@ -2,6 +2,17 @@
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
   const VERSION = "0.3";
+  // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
+  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
+
+  // What went wrong, in plain words, with GitHub's own reason at the end for when it's something else.
+  function why(err) {
+    const s = err && err.status;
+    if (s === 401) return "GitHub didn't accept that token. Check you copied all of it, and that it hasn't expired or been deleted.";
+    if (s === 403 || s === 404) return `The token works, but it can't ${err.step === "GET" ? "read" : "write"} gists. Make a new one with the link above: it sets Gists to read and write.`;
+    if (s === 0) return "Couldn't reach GitHub. Check you're online and try again.";
+    return `That didn't work (${err && err.message ? err.message : "unknown error"}).`;
+  }
 
   function settings(message) {
     const on = S.hasToken(), data = S.load();
@@ -14,9 +25,10 @@
           <div class="row-actions"><button class="btn ink" id="now">Sync now</button><button class="link" id="off">disconnect</button></div>`
         : `<div class="t-sans">Only on this device</div>
           <p class="aside">To keep your books when you change phones, or share them with the iPad, store them in a private GitHub gist.
-            Make a fine-grained token with <em>Gists: read and write</em> and nothing else, then paste it here once on each device.
-            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token</a></p>
-          <input class="field" id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+            The link opens GitHub with the token already set up: <em>Gists: read and write</em>, nothing else, no expiry.
+            Tap <em>Generate token</em>, copy it, and paste it here once on each device.
+            <a href="${TOKEN_URL}" target="_blank" rel="noopener">Make a token</a></p>
+          <input class="field secret" id="token" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
           <div class="row-actions"><button class="btn ink" id="connect">Connect</button></div>`}
       ${message ? `<p class="flash">${esc(message)}</p>` : ""}
 
@@ -36,7 +48,7 @@
 
     const busy = text => { document.querySelectorAll("#app button").forEach(b => b.disabled = true); const p = document.createElement("p"); p.className = "flash"; p.textContent = text; $(".row-actions").after(p); };
     if (on) {
-      $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => settings("Synced.")).catch(() => settings("Couldn't reach GitHub. Everything is still here on this device.")); };
+      $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => settings("Synced.")).catch(err => settings(why(err) + " Everything is still here on this device.")); };
       $("#off").onclick = () => { S.disconnect(); settings("Disconnected. Your books stay on this device."); };
     } else {
       $("#connect").onclick = () => {
@@ -44,7 +56,7 @@
         if (!token) return $("#token").focus();
         busy("Connecting…");
         S.connect(token).then(() => settings("Done. Your books are now in your gist."))
-          .catch(() => settings("That token didn't work. Check it can read and write gists."));
+          .catch(err => settings(why(err)));
       };
     }
     $("#download").onclick = () => {
