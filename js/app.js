@@ -1,28 +1,67 @@
-// Routes: #/  #/list/<status>  #/book/<id>  #/add  #/start/<id>  #/end/<id>/<finished|abandoned>
-//         #/reading/<id>  #/edit/<id>  #/sync
+// Routes:
+//   #/                       Home: reading now
+//   #/library/<filter>       all | unread | read | abandoned
+//   #/book/<id>              a book
+//   #/start/<id>             start a reading: what it's on
+//   #/copy/<bookId>/<id|new> a copy you own or borrowed
+//   #/reading/<id>           change a reading
+//   #/edit/<id>[/from]       change a book's details
+//   #/added/<id>             just added
+//   #/fix/<id>               a book saved as typed
+//   #/tidy  #/activity  #/stats/<year>  #/settings  #/licenses
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
     "": () => sc.home(),
-    list: kind => sc.list(kind),
+    library: f => sc.library(f),
     book: id => sc.book(id),
-    add: () => sc.add(),
     start: id => sc.start(id),
-    end: (id, outcome) => sc.end(id, outcome === "abandoned" ? "abandoned" : "finished"),
+    copy: (b, c) => sc.copy(b, c || "new"),
     reading: id => sc.reading(id),
-    edit: id => sc.edit(id),
-    sync: () => sc.sync()
+    edit: (id, f) => sc.edit(id, f),
+    added: id => sc.added(id),
+    fix: id => sc.fix(id),
+    tidy: () => sc.tidy(),
+    activity: () => sc.activity(),
+    stats: y => sc.stats(y),
+    settings: () => sc.settings(),
+    sync: () => sc.settings(),       // old 0.1 link
+    licenses: () => sc.licenses()
   };
+
+  // Where "‹ back" goes: the screen you came from, named, or Home.
+  const NAMES = { "": "Reading now", library: "Library", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
+  const trail = [];
+  const nameOf = hash => (hash.split("/")[1] || "");
+  Fb.nav = {
+    prev() {
+      for (let k = trail.length - 2; k >= 0; k--) {
+        const n = nameOf(trail[k]);
+        if (n in NAMES && trail[k] !== trail[trail.length - 1]) return { href: trail[k], text: NAMES[n] };
+      }
+      return { href: "#/", text: "Reading now" };
+    }
+  };
+
   function route() {
-    const [, name = "", ...args] = (location.hash || "#/").split("/");
-    (routes[name] || routes[""])(...args);
+    const hash = location.hash || "#/";
+    if (trail.length > 1 && trail[trail.length - 2] === hash) trail.pop();
+    else if (trail[trail.length - 1] !== hash) trail.push(hash);
+    if (trail.length > 30) trail.shift();
+    const [, name = "", ...args] = hash.split("/");
+    (routes[name] || routes[""])(...args.map(decodeURIComponent));
   }
+
+  Fb.theme.apply();
   if (Fb.store.ENV === "dev") document.body.classList.add("dev");
   window.addEventListener("hashchange", route);
   route();
 
-  // Pull from the gist in the background; redraw read-only views when it lands.
+  // Pull from the gist in the background; redraw read-only views when it lands (not while you're searching).
   if (Fb.store.hasToken()) {
-    Fb.store.sync().then(() => { if (["home", "list", "book"].includes(Fb.ui.app.dataset.view)) route(); }).catch(() => {});
+    Fb.store.sync().then(() => {
+      const app = Fb.ui.app;
+      if (["home", "library", "book", "activity", "stats", "tidy"].includes(app.dataset.view) && !app.classList.contains("searching")) route();
+    }).catch(() => {});
   }
 })(globalThis.Fb);

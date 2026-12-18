@@ -1,40 +1,49 @@
-// Home: the book in your hands is the focus; under it, a quiet contents page.
+// Home: the books you're reading now. Above them only the name; under them a few quiet lines
+// (something due back, books to tidy, the latest thing that happened, this year's count);
+// at the bottom, the box to search or add, and the way into the library.
 (function (Fb) {
-  const { esc, render } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
-
-  Fb.LISTS = { want: "Want to read", noted: "Not read", read: "Read", abandoned: "Abandoned" };
+  const { esc, render, bookRow, GEAR } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
   function home() {
-    const data = S.load();
+    const data = S.load(), today = W.today();
+    const now = M.readingNow(data);
     const groups = M.groupByStatus(data);
-    const reading = groups.reading
-      .map(book => ({ book, r: M.openReading(data, book.id) }))
-      .sort((x, y) => (y.r.start || "").localeCompare(x.r.start || "") || y.r.updatedAt.localeCompare(x.r.updatedAt));
+    const total = M.liveBooks(data).length;
 
-    const contents = Object.keys(Fb.LISTS).filter(k => groups[k].length)
-      .map(k => `<a href="#/list/${k}">${Fb.LISTS[k]}<span class="n">${groups[k].length}</span></a>`).join("");
+    const list = now.length
+      ? now.map(({ book, r }) => {
+          const meta = [W.capital(W.medium(r.medium)), r.start ? `day ${M.daysBetween(r.start, today) + 1}` : ""].filter(Boolean).join(" · ");
+          return bookRow(book, esc(meta));
+        }).join("")
+      : `<p class="empty">${total ? "Nothing on the go. Pick something from the library, or add a book below." : "Your books will live here. Type a title below to add your first one."}</p>`;
 
-    render(`${focus(data, reading)}
+    render(`<header class="masthead">
+        <div><div class="name">Fairbairn</div><div class="motto">keeper of your red book</div></div>
+        <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
+      </header>
+      <h1 class="heading">Reading now</h1>
+      <div class="rows">${list}</div>
+      ${quietLines(data, today, groups)}
       <div class="grow"></div>
-      ${contents ? `<nav class="contents" aria-label="Lists">${contents}</nav>` : ""}
-      <div class="bottom"><a class="action" href="#/add">Add a book</a><a class="quiet" href="#/sync">sync</a></div>`, "home");
+      ${Fb.search.html()}
+      <nav class="shelfnav"><a href="#/library/all">Library <span class="n">${total}</span></a><a href="#/library/unread">Unread <span class="n">${groups.unread.length}</span></a></nav>`, "home");
+    Fb.search.wire();
   }
 
-  function focus(data, reading) {
-    if (!reading.length) {
-      return M.liveBooks(data).length
-        ? `<div class="quiet">Not reading anything just now.</div>`
-        : `<h1 class="focus-title" style="font-size:34px">Fairbairn</h1><div class="note" style="margin-top:12px">Your books will live here.</div>`;
+  function quietLines(data, today, groups) {
+    const lines = [];
+    for (const { book, copy, inDays } of M.dueSoon(data, today)) {
+      lines.push(`<a class="line due" href="#/book/${book.id}"><span><em>${esc(book.title)}</em> is due back ${inDays < 0 ? `<b>${W.inDays(inDays)}</b>` : W.inDays(inDays)}</span><span class="go">›</span></a>`);
     }
-    const { book, r } = reading[0];
-    const nth = M.readingsOf(data, book.id).length;
-    const about = [nth > 1 ? `${W.ordinal(nth)} reading` : "", W.medium(r.medium), r.start ? `since ${W.dayThisYear(r.start)}` : ""].filter(Boolean).join(", ");
-    const others = reading.slice(1).map(({ book }) => `<a class="soft-link" href="#/book/${book.id}">${esc(book.title)}</a>`).join(", ");
-    return `<div class="quiet">Reading now</div>
-      <a href="#/book/${book.id}" style="display:block"><h1 class="focus-title">${esc(book.title)}</h1>${book.author ? `<div class="focus-author">${esc(book.author)}</div>` : ""}</a>
-      ${about ? `<div class="quiet" style="margin-top:8px">${esc(W.capital(about))}.</div>` : ""}
-      ${others ? `<div class="also">Also reading ${others}</div>` : ""}`;
+    const tidy = M.forgotten(data, today).length + M.missingDetails(data).length;
+    if (tidy) lines.push(`<a class="line" href="#/tidy"><span>${W.books(tidy)} to tidy</span><span class="go">Tidy up ›</span></a>`);
+    const latest = M.activity(data)[0];
+    if (latest) lines.push(`<a class="line" href="#/activity"><span>Lately: ${latestWords(latest)} <em>${esc(latest.book.title)}</em></span><span class="go">Activity ›</span></a>`);
+    const year = today.slice(0, 4), read = M.stats(data, year).read;
+    if (read || groups.read.length) lines.push(`<a class="line" href="#/stats/${year}"><span><b>${read}</b> read in ${year}</span><span class="go">Stats ›</span></a>`);
+    return lines.length ? `<div class="lines">${lines.join("")}</div>` : "";
   }
+  const latestWords = a => ({ added: "added", started: "started", finished: "finished", abandoned: "abandoned", borrowed: "borrowed" }[a.kind]);
 
   Fb.screens = Object.assign(Fb.screens || {}, { home });
 })(globalThis.Fb = globalThis.Fb || {});

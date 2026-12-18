@@ -1,0 +1,209 @@
+// The small screens that ask or change one thing: the format a reading is on, a copy,
+// a reading's dates, a book's details, a book saved as typed, and "added" after adding.
+// Each has one obvious next step, and "never mind" at the bottom right.
+(function (Fb) {
+  const { esc, render, go, $, $$, armTwice, label, CHECK } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+
+  const chips = (name, options, current) => `<div class="chips" data-name="${name}">${options.map(([value, text]) =>
+    `<button type="button" class="chip${value === current ? " on" : ""}" data-value="${esc(value)}">${esc(text)}</button>`).join("")}</div>`;
+  // Chips act as a pick-one; tapping the chosen one again clears it when `clearable`.
+  function wireChips(name, onPick, clearable = false) {
+    const box = $(`.chips[data-name="${name}"]`);
+    if (!box) return;
+    box.querySelectorAll(".chip").forEach(el => el.onclick = () => {
+      const was = el.classList.contains("on");
+      box.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+      if (!(was && clearable)) el.classList.add("on");
+      onPick(was && clearable ? null : el.dataset.value);
+    });
+  }
+  const leave = href => `<a class="exit" href="${href}">never mind</a>`;
+
+  // ---- Start a reading: "What are you reading it on?" One tap starts it today. ----
+  function start(id) {
+    const data = S.load(), b = data.books[id];
+    if (!b || b.deleted) return go("#/");
+    if (M.openReading(data, id)) return go(`#/book/${id}`);
+    const nth = M.readingsOf(data, id).length + 1;
+    const mine = new Map();   // medium → "your paperback"
+    for (const c of M.copiesOf(data, id)) for (const m of (W.MEDIA_FOR[c.format] || [])) if (!mine.has(m)) mine.set(m, `your ${W.format(c.format).toLowerCase()}`);
+    const lastUsed = Object.values(data.readings).filter(r => !r.deleted && r.medium).sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
+    const media = [...W.MEDIA].sort((x, y) => (mine.has(y[0]) - mine.has(x[0])));
+    const first = mine.size ? media[0][0] : lastUsed && lastUsed.medium;
+
+    render(`<div class="context">${esc(b.title)}${nth > 1 ? ` · ${W.ordinal(nth).toLowerCase()} reading` : ""}</div>
+      <h1 class="ask">What are you reading it on?</h1>
+      <div class="options">${media.map(([value, text]) => `<button class="option${value === first ? " first" : ""}" data-value="${value}">
+        <span>${esc(text)}</span>${mine.has(value) ? `<span class="hint">${esc(mine.get(value))}</span>` : value === first ? `<span class="hint">last time</span>` : ""}</button>`).join("")}</div>
+      <p class="aside">It starts today. You can change either later from the book.</p>
+      <div class="grow"></div>
+      <div class="bottom">${leave(`#/book/${id}`)}</div>`, "ask");
+
+    $$(".option").forEach(el => el.onclick = () => {
+      S.addReading({ bookId: id, start: W.today(), medium: el.dataset.value });
+      go("#/");
+    });
+  }
+
+  // ---- A copy: format, owned or borrowed, and when it's due back ----
+  function copy(bookId, copyId) {
+    const data = S.load(), b = data.books[bookId];
+    if (!b || b.deleted) return go("#/");
+    const isNew = copyId === "new";
+    const c = isNew ? { format: "", own: "owned", due: "" } : data.copies[copyId];
+    if (!c || c.deleted) return go(`#/book/${bookId}`);
+    const st = { format: c.format, own: c.own, due: c.due || M.addDays(W.today(), 21) };
+
+    render(`<div class="context">${esc(b.title)}</div>
+      <h1 class="ask">${isNew ? "Which copy do you have?" : W.format(c.format)}</h1>
+      ${label("What it is")}${chips("format", W.FORMATS, st.format)}
+      ${label("Is it yours?")}${chips("own", [["owned", "I own it"], ["borrowed", "Borrowed"]], st.own)}
+      <div id="due" ${st.own === "borrowed" ? "" : "hidden"}>
+        ${label("Due back")}
+        <input class="field date" id="dueDate" type="date" value="${st.due}" aria-label="Due back">
+        <a class="addline" id="cal" href="#">+ Add to calendar, with a reminder 3 days before</a>
+      </div>
+      <div class="grow"></div>
+      <div class="bottom">
+        <span class="row-actions"><button class="btn ink" id="save">${isNew ? "Add" : "Done"}</button>
+        ${isNew ? "" : `<button class="link danger" id="remove">${c.own === "borrowed" ? "I gave it back" : "remove this copy"}</button>`}</span>
+        ${leave(`#/book/${bookId}`)}</div>`, "ask");
+
+    const cal = $("#cal");
+    const refreshCal = () => { cal.href = Fb.calendar.href(b, st.due); cal.setAttribute("download", "fairbairn-due.ics"); };
+    wireChips("format", v => { st.format = v || ""; }, true);
+    wireChips("own", v => { st.own = v; $("#due").hidden = v !== "borrowed"; });
+    $("#dueDate").onchange = e => { st.due = e.target.value; refreshCal(); };
+    refreshCal();
+    $("#save").onclick = () => {
+      const rec = { format: st.format, own: st.own, due: st.own === "borrowed" ? st.due : "" };
+      if (isNew) S.addCopy(Object.assign({ bookId }, rec)); else S.updateCopy(copyId, rec);
+      go(`#/book/${bookId}`);
+    };
+    if (!isNew) armTwice($("#remove"), c.own === "borrowed" ? "tap again: given back" : "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
+  }
+
+  // ---- A reading: what it was on, when it started and ended ----
+  function reading(rid) {
+    const data = S.load(), r = data.readings[rid], b = r && data.books[r.bookId];
+    if (!r || r.deleted || !b) return go("#/");
+    const st = { medium: r.medium, start: r.start, end: r.end, outcome: r.outcome };
+    render(`<div class="context">${esc(b.title)}</div>
+      <h1 class="ask">${esc(W.readingWhen(r))}</h1>
+      ${label("On")}${chips("medium", W.MEDIA, st.medium)}
+      ${label("Started")}<input class="field date" id="start" type="date" value="${st.start}" max="${W.today()}" aria-label="Started">
+      ${r.outcome ? label("How it ended") + chips("outcome", [["finished", "Finished"], ["abandoned", "Abandoned"]], st.outcome)
+        + label("Ended") + `<input class="field date" id="end" type="date" value="${st.end}" max="${W.today()}" aria-label="Ended">` : ""}
+      <div class="grow"></div>
+      <div class="bottom"><span class="row-actions"><button class="btn ink" id="save">Done</button>
+        <button class="link danger" id="forget">forget this reading</button></span>${leave(`#/book/${b.id}`)}</div>`, "ask");
+    wireChips("medium", v => { st.medium = v || ""; }, true);
+    wireChips("outcome", v => { st.outcome = v; });
+    $("#save").onclick = () => {
+      S.updateReading(rid, { medium: st.medium, start: $("#start").value, end: r.outcome ? $("#end").value : "", outcome: st.outcome });
+      go(`#/book/${b.id}`);
+    };
+    armTwice($("#forget"), "tap again to forget it", () => { S.deleteReading(rid); go(`#/book/${b.id}`); });
+  }
+
+  // ---- A book's details: title, author, where it came from ----
+  function edit(id, focus) {
+    const data = S.load(), b = data.books[id];
+    if (!b || b.deleted) return go("#/");
+    render(`<div class="context">Edit</div>
+      <textarea class="field title-field" id="title" rows="1" placeholder="Title" aria-label="Title">${esc(b.title)}</textarea>
+      <input class="field author-field" id="author" placeholder="Author" value="${esc(b.author || "")}" aria-label="Author">
+      ${label("Came from")}
+      <input class="field" id="from" placeholder="In your own words, like “Anna recommended it”" value="${esc(b.from || "")}" aria-label="Where it came from">
+      <div id="fromChips"></div>
+      <div class="grow"></div>
+      <div class="bottom"><span class="row-actions"><button class="btn ink" id="save">Done</button>
+        <button class="link danger" id="delete">delete this book</button></span>${leave(`#/book/${id}`)}</div>`, "ask");
+    const t = $("#title"), from = $("#from");
+    const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+    t.oninput = fit; fit();
+    const drawChips = () => {
+      const all = M.sourceChoices(S.load(), "", W.today());
+      const typed = all.some(s => M.fold(s) === M.fold(from.value)) ? "" : from.value;   // an exact answer shows them all
+      $("#fromChips").innerHTML = chips("from", M.sourceChoices(S.load(), typed, W.today()).map(s => [s, s]), from.value.trim());
+      wireChips("from", v => { from.value = v || ""; });
+    };
+    from.oninput = drawChips; drawChips();
+    if (focus === "from") from.focus();
+    $("#save").onclick = () => {
+      const title = t.value.replace(/\s+/g, " ").trim();
+      if (!title) return t.focus();
+      const author = $("#author").value.trim();
+      S.updateBook(id, { title, author, from: M.canonicalSource(S.load(), from.value, W.today()), asTyped: b.asTyped && !author });
+      go(`#/book/${id}`);
+    };
+    armTwice($("#delete"), "tap again to delete it", () => { S.deleteBook(id); go("#/"); });
+  }
+
+  // ---- A book saved as typed: "Is it one of these?" ----
+  function fix(id) {
+    const b = S.load().books[id];
+    if (!b || b.deleted) return go("#/tidy");
+    render(`<div class="context">Saved as typed, no author yet</div>
+      <h1 class="title">${esc(b.title)}</h1>
+      <h2 class="ask small">Is it one of these?</h2>
+      <div id="matches" class="results"><div class="looking">Looking in Open Library…</div></div>
+      ${label("Or type the author")}
+      <input class="field" id="author" placeholder="Author" aria-label="Author">
+      <div class="grow"></div>
+      <div class="bottom"><button class="btn ink" id="save" hidden>Done</button>${leave(Fb.nav.prev().href)}</div>`, "ask");
+    const author = $("#author");
+    author.oninput = () => { $("#save").hidden = !author.value.trim(); };
+    $("#save").onclick = () => { S.updateBook(id, { author: author.value.trim(), asTyped: false }); go(Fb.nav.prev().href); };
+    Fb.catalogue.find(b.title).then(found => {
+      const box = $("#matches");
+      if (!box) return;
+      box.innerHTML = found.length ? found.map((m, k) => `<button class="hit" data-k="${k}"><div class="body"><div class="t">${esc(m.title)}</div>
+        <div class="a">${esc([m.author, m.year].filter(Boolean).join(" · "))}</div></div></button>`).join("")
+        : `<div class="looking">Nothing found. Type the author below, or leave it.</div>`;
+      box.querySelectorAll("[data-k]").forEach(el => el.onclick = () => {
+        const m = found[+el.dataset.k];
+        S.updateBook(id, { title: m.title, author: m.author, year: m.year, olKey: m.olKey, asTyped: false });
+        go(Fb.nav.prev().href);
+      });
+    });
+  }
+
+  // ---- Just added: saved already; anything else is optional, and it closes by itself ----
+  function added(id) {
+    const data = S.load(), b = data.books[id];
+    if (!b || b.deleted) return go("#/");
+    const sources = M.sourceChoices(data, "", W.today(), 3);
+    render(`<div class="context ok">${CHECK} Added to Unread</div>
+      <h1 class="title">${esc(b.title)}</h1>
+      ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
+      <p class="aside">Anything else? Skip if you like.</p>
+      ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
+      ${chips("copy", [["owned", "I own it"], ["borrowed", "Borrowed"]], "")}
+      ${chips("from", sources.map(s => [s, s]), "")}
+      <div class="grow"></div>
+      <div class="bottom"><button class="link" id="undo">undo</button><button class="btn ink" id="done">Done</button></div>
+      <div class="closing" id="closing">closes by itself in a few seconds</div>`, "added");
+
+    const st = { status: null, copy: null, from: null };
+    let timer = setTimeout(finish, 6000);
+    const touched = () => { clearTimeout(timer); const c = $("#closing"); if (c) c.remove(); };
+    wireChips("status", v => { st.status = v; touched(); }, true);
+    wireChips("copy", v => { st.copy = v; touched(); }, true);
+    wireChips("from", v => { st.from = v; touched(); }, true);
+
+    function finish() {
+      clearTimeout(timer);
+      if (Fb.ui.app.dataset.view !== "added") return;   // left already
+      if (st.status === "reading") S.addReading({ bookId: id, start: W.today() });
+      if (st.status === "read") S.addReading({ bookId: id, outcome: "finished" });
+      if (st.copy) S.addCopy({ bookId: id, own: st.copy, due: st.copy === "borrowed" ? M.addDays(W.today(), 21) : "" });
+      if (st.from) S.updateBook(id, { from: st.from });
+      go(Fb.nav.prev().href);   // back to where you were adding from
+    }
+    $("#done").onclick = finish;
+    $("#undo").onclick = () => { clearTimeout(timer); S.deleteBook(id); go("#/"); };
+  }
+
+  Fb.screens = Object.assign(Fb.screens || {}, { start, copy, reading, edit, fix, added });
+})(globalThis.Fb = globalThis.Fb || {});

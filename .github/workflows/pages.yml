@@ -44,7 +44,10 @@ jobs:
           for b in main dev; do
             dest=site; [ "$b" = dev ] && dest=site/dev
             if [ -f $b/index.html ]; then
-              cp -r $b/index.html $b/style.css $b/js "$dest"/
+              # Copy what the branch has: an older main may not have fonts/ or themes/ yet.
+              for x in index.html style.css js fonts themes; do
+                if [ -e $b/$x ]; then cp -r $b/$x "$dest"/; fi
+              done
             else
               printf '<!doctype html><meta charset="utf-8"><title>Fairbairn</title><p style="font:300 21px Inter,system-ui,sans-serif;color:#6f6d68;background:#f6f5f1;margin:0;padding:48px 28px;min-height:100vh">Fairbairn is not live yet.</p>\n' > "$dest"/index.html
             fi
