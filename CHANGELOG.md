@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.9.0 · Made for the iPad (2026-12-19)
+
+**What's new for you**
+- On an iPad, the app fills the screen. The name, motto and contents (Reading now, Library, Unread, Shelves, Activity, Stats, and Settings at the foot) sit in a quiet margin on the left of every page, and the page beside it is a size larger.
+- The section you're in is in ink in the margin; a book shows the section you came from. While a question is asked, nothing in the margin is in ink.
+- Search, the find box that slides in from the bottom, and the letter index all line up with the page, upright or sideways.
+- Phones, and an iPad in a narrow split view, look exactly as before.
+
+**What we're testing**
+- That on the iPad the way to everything is always in the same place, without pulling focus from the page.
+
+**Known gaps**
+- Pages are still one column; nothing yet uses the width for more than room.
+
 ## 0.8.0 · The box follows you (2026-12-19)
 
 **What's new for you**

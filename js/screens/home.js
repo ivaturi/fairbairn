@@ -1,6 +1,7 @@
 // Home: a title page (a small red book spine, the name, the motto) and under it a contents line
 // to the library, the unread shelf, your shelves, activity and stats. Then the books you are reading now; under them,
 // a red line only when something is due back; at the bottom, only the box to search or add, and scan.
+// On an iPad the title page and contents live in the margin (js/margin.js), so the page is headed "Reading now".
 (function (Fb) {
   const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -28,13 +29,14 @@
     const year = today.slice(0, 4);
     const contents = [["#/library/all", "Library", `Library, ${W.books(total)}`], ["#/library/unread", "Unread", `Unread, ${W.books(groups.unread.length)}`],
       ["#/shelves", "Shelves", "Shelves"], ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
-    render(`<header class="masthead"><span></span><a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a></header>
-      <div class="titlepage">
+    render(`<header class="masthead only-narrow"><span></span><a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a></header>
+      <h1 class="heading only-wide">Reading now</h1>
+      <div class="titlepage only-narrow">
         <div class="title">${SPINE}<span>Fairbairn</span></div>
         <div class="motto">keeper of your red book</div>
         <nav class="contents">${contents.map(([href, word, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${word}</a>`).join("")}</nav>
       </div>
-      ${now.length ? `<h2 class="label">Reading now</h2>` : ""}
+      ${now.length ? `<h2 class="label only-narrow">Reading now</h2>` : ""}
       <div class="rows roomy">${list}</div>
       ${quietLines(data, today, groups)}
       <div class="grow"></div>
