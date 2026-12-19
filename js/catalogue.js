@@ -34,11 +34,27 @@
       return res.ok ? await res.json() : null;
     } catch (e) { return null; }
   }
+  // A scanned ISBN names one edition. Open Library's search answers with the *work* (all editions together),
+  // whose title is often the original-language one: a Murakami in English came back in Japanese.
+  // So the edition's own title and author come first, and the work only fills what the edition lacks.
+  const OL = "https://openlibrary.org";
+  async function editionOf(isbn) {
+    const e = await getJson(`${OL}/isbn/${isbn}.json`);
+    if (!e || !e.title) return null;
+    const title = e.subtitle && e.title.length < 40 ? `${e.title}: ${e.subtitle}` : e.title;
+    const keys = (e.authors || []).map(a => a && a.key).filter(Boolean).slice(0, 2);
+    const names = (await Promise.all(keys.map(k => getJson(`${OL}${k}.json`)))).map(a => a && a.name).filter(Boolean);
+    return { title, author: names.join(" & "), workKey: (e.works && e.works[0] && e.works[0].key) || "" };
+  }
   async function byIsbn(isbn) {
-    const ol = await getJson(`${BASE}?isbn=${isbn}&fields=${FIELDS}&limit=1`);
-    const d = ol && ol.docs && ol.docs[0];
-    if (d && d.title) {
-      return { title: d.title, author: (d.author_name || []).slice(0, 2).join(" & "), year: d.first_publish_year || "", olKey: d.key || "", isbn, via: "Open Library" };
+    const [ed, ol] = await Promise.all([editionOf(isbn), getJson(`${BASE}?isbn=${isbn}&fields=${FIELDS}&limit=1`)]);
+    const d = (ol && ol.docs && ol.docs[0]) || {};
+    if (ed || d.title) {
+      return {
+        title: (ed && ed.title) || d.title,
+        author: (ed && ed.author) || (d.author_name || []).slice(0, 2).join(" & "),
+        year: d.first_publish_year || "", olKey: d.key || (ed && ed.workKey) || "", isbn, via: "Open Library"
+      };
     }
     const g = await getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
     const v = g && g.items && g.items[0] && g.items[0].volumeInfo;
