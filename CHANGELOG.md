@@ -2,6 +2,24 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.0 · Share what you're reading (2026-12-19)
+
+**What's new for you**
+
+- Settings › Sharing: turn on *Share my reading* and you get a link to a page that shows what you're reading. Send it with the phone's share sheet, or copy it.
+- Choose what the page shows: *Reading now*, *Finished this year*, *Unread*, and *Ratings*. Add your name for the top: *from the red book of …*.
+- The page updates by itself every time your phone syncs. It's read-only and looks like Fairbairn.
+- Turn sharing off and the page is deleted: the link stops working. Turning it on again makes a new link.
+
+**What we're testing**
+
+- Is a live link the right way to share, or would a one-off message do?
+
+**Known gaps**
+
+- The page lives in a secret gist: GitHub doesn't list it or show it in search, but anyone who has the link can open it, and pass it on.
+- Sharing needs sync to be connected.
+
 ## 0.6.2 · One way home (2026-12-19)
 
 **What's new for you**

@@ -9,6 +9,7 @@
 //   #/added/<id>[/scan]      just added (from the scanner: with "Scan another")
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
+//   #/sharing  #/shared/<gist id>   (your shared page's switch; the page a friend sees)
 //   #/shelves  (then #/library/mine|borrowed|toget)
 //   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
@@ -29,13 +30,15 @@
     activity: f => sc.activity(f),
     stats: y => sc.stats(y),
     settings: () => sc.settings(),
+    sharing: () => sc.sharing(),
+    shared: id => sc.shared(id),
     sync: () => sc.settings(),       // old 0.1 link
     licenses: () => sc.licenses(),
     versions: () => sc.versions()
   };
 
   // Where "‹ back" goes: the screen you came from, named, or Home.
-  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
+  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", sharing: "Sharing", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
   const trail = [];
   const nameOf = hash => (hash.split("/")[1] || "");
   Fb.nav = {

@@ -256,3 +256,26 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .mark { display: flex; align-items: center; gap: 7px; padding: 4px 0 4px 12px; }
 .mark svg { width: 9px; height: 24px; }
 .mark span { font-family: var(--display); font-size: 13px; letter-spacing: .1em; color: var(--ink); text-transform: uppercase; }
+
+/* Sharing: a switch, quiet checkboxes, the link */
+.switch { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; font-family: var(--serif); font-size: 20px; }
+.switch input, .check input { position: absolute; opacity: 0; pointer-events: none; }
+.switch b { width: 46px; height: 28px; border-radius: 14px; background: var(--ghost); position: relative; transition: background .15s; flex: none; }
+.switch b::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch input:checked + b { background: var(--ink); }
+.switch input:checked + b::after { left: 21px; }
+.check { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-family: var(--serif); font-size: 18px; color: var(--faint); }
+.check i { width: 18px; height: 18px; border: 1.3px solid var(--ghost); border-radius: 4px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.check input:checked ~ i { background: var(--ink); border-color: var(--ink); }
+.check input:checked ~ i::after { content: ""; width: 9px; height: 5px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.check:has(input:checked) { color: var(--ink); }
+.linkbox { font-size: 13px; color: var(--soft); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+/* The page a friend sees */
+.viewer { display: flex; flex-direction: column; }
+.mark.plain { padding-left: 0; }
+.viewer .whose { margin-top: 36px; }
+.viewer .whose .motto { font-size: 15px; }
+.viewer .who { font-family: var(--serif); font-size: 32px; line-height: 1.15; margin-top: 4px; }
+.viewer .whose .m { margin-top: 8px; }
+.viewer .rows.slim { padding-right: 0; }
+.foot-note { margin-top: 56px; font-size: 12px; color: var(--faint); }

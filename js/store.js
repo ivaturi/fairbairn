@@ -13,6 +13,13 @@
   const API = "https://api.github.com";
   const ls = globalThis.localStorage;
 
+  // Sharing: a second, secret gist (unlisted; only people with the link can open it) holding only
+  // what you chose to show. Its settings live in it too, so another device finds them by file name.
+  const SHARE_FILE = NS + "-shared.json";
+  const SHARE_GIST = NS + ".share.id";
+  const SHARE_PREFS = NS + ".share.prefs";
+  const DEFAULT_SHOW = { now: true, finished: true, unread: false, ratings: false };
+
   const now = () => new Date().toISOString();
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -40,7 +47,7 @@
       try { detail = (await res.json()).message || ""; } catch (e) {}
       throw Object.assign(new Error(`GitHub ${res.status}${detail ? ": " + detail : ""}`), { status: res.status, step: opts.method || "GET", detail });
     }
-    return res.json();
+    return res.status === 204 ? null : res.json();
   }
   async function findOrCreateGist(seed) {
     let id = ls.getItem(GIST);
@@ -68,6 +75,58 @@
   }
   const writeGist = (id, data) => gh("/gists/" + id, { method: "PATCH", body: JSON.stringify({ files: { [FILE]: { content: JSON.stringify(data) } } }) });
 
+  // ---- The shared page ----
+  const sharePrefs = () => { try { return Object.assign({ on: false, name: "", show: DEFAULT_SHOW }, JSON.parse(ls.getItem(SHARE_PREFS))); } catch (e) { return { on: false, name: "", show: DEFAULT_SHOW }; } };
+  async function findSharedGist() {
+    let id = ls.getItem(SHARE_GIST);
+    if (id) return id;
+    for (let page = 1; page <= 5 && !id; page++) {
+      const list = await gh(`/gists?per_page=100&page=${page}`);
+      const hit = list.find(g => g.files && g.files[SHARE_FILE]);
+      if (hit) id = hit.id;
+      if (list.length < 100) break;
+    }
+    if (id) ls.setItem(SHARE_GIST, id);
+    return id;
+  }
+  // Another device may have turned sharing on: pick up its settings from the shared gist.
+  async function adoptShare() {
+    if (ls.getItem(SHARE_PREFS)) return;
+    const id = await findSharedGist();
+    if (!id) return;
+    const g = await gh("/gists/" + id), f = g.files && g.files[SHARE_FILE];
+    if (!f) return;
+    const page = JSON.parse(f.content || "{}");
+    ls.setItem(SHARE_PREFS, JSON.stringify({ on: true, name: page.name || "", show: Object.assign({}, DEFAULT_SHOW, page.show) }));
+  }
+  async function publishShare() {
+    const p = sharePrefs();
+    if (!p.on || !token()) return null;
+    const page = Object.assign({ v: 1, name: p.name, show: p.show, updatedAt: now() },
+      M.shareSnapshot(load(), p.show, now().slice(0, 10)));
+    const files = { [SHARE_FILE]: { content: JSON.stringify(page) } };
+    let id = await findSharedGist();
+    if (id) {
+      try { await gh("/gists/" + id, { method: "PATCH", body: JSON.stringify({ files }) }); return id; }
+      catch (e) { if (e.status !== 404) throw e; ls.removeItem(SHARE_GIST); }
+    }
+    const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: "Fairbairn: what I'm reading (shared page)", public: false, files }) });
+    ls.setItem(SHARE_GIST, g.id);
+    return g.id;
+  }
+  // Anyone can read a secret gist by its id, without a token.
+  async function readShared(id) {
+    let res;
+    try { res = await fetch(`${API}/gists/${encodeURIComponent(id)}`, { headers: { Accept: "application/vnd.github+json" } }); }
+    catch (e) { throw Object.assign(new Error("offline"), { status: 0 }); }
+    if (!res.ok) throw Object.assign(new Error("gone"), { status: res.status });
+    const g = await res.json();
+    const name = Object.keys(g.files || {}).find(n => /-shared\.json$/.test(n) || n === "fairbairn-shared.json");
+    if (!name) throw Object.assign(new Error("gone"), { status: 404 });
+    const f = g.files[name];
+    return JSON.parse(f.truncated ? await (await fetch(f.raw_url)).text() : f.content);
+  }
+
   // Pull, merge, push. Offline or errors leave the local data as it was.
   // It merges with what's on the device *after* the pull, so a change made while syncing is kept.
   const LAST = NS + ".lastSync";
@@ -78,6 +137,8 @@
     save(merged);
     if (JSON.stringify(merged) !== JSON.stringify(remote)) await writeGist(id, merged);
     ls.setItem(LAST, now());
+    await adoptShare().catch(() => {});
+    await publishShare().catch(() => {});   // the shared page follows every sync; a failure there never blocks it
     return merged;
   }
   // One sync at a time: a call while one runs waits for it, then runs once more for the newest changes.
@@ -111,7 +172,22 @@
       try { return await sync(); }
       catch (e) { ls.removeItem(TOKEN); throw e; }
     },
-    disconnect() { ls.removeItem(TOKEN); ls.removeItem(GIST); ls.removeItem(LAST); },
+    disconnect() { ls.removeItem(TOKEN); ls.removeItem(GIST); ls.removeItem(LAST); ls.removeItem(SHARE_GIST); ls.removeItem(SHARE_PREFS); },
+
+    share: {
+      prefs: sharePrefs,
+      id: () => ls.getItem(SHARE_GIST) || "",
+      // Turn on or change what's shown; publishes straight away and returns the gist id.
+      async set(p) { ls.setItem(SHARE_PREFS, JSON.stringify(Object.assign(sharePrefs(), p, { on: true }))); return publishShare(); },
+      // Turn off: the gist is deleted, so the link stops working. Turning it on again makes a new link.
+      async stop() {
+        const id = await findSharedGist().catch(() => ls.getItem(SHARE_GIST));
+        if (id) await gh("/gists/" + id, { method: "DELETE" }).catch(e => { if (e.status !== 404) throw e; });
+        ls.removeItem(SHARE_GIST);
+        ls.setItem(SHARE_PREFS, JSON.stringify(Object.assign(sharePrefs(), { on: false })));
+      },
+      read: readShared
+    },
 
     addBook: b => put("books", Object.assign({ id: newId(), addedAt: now() }, b)),
     updateBook: (id, patch) => put("books", Object.assign({ id }, patch)),

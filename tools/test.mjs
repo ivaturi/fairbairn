@@ -202,6 +202,19 @@ t("holding: yours, borrowed, to get, or gone", () => {
   assert.deepEqual(["o", "b", "u", "r", "x"].map(h), ["mine", "borrowed", "toget", "gone", "toget"]);
 });
 
+t("shareSnapshot: only titles, authors and dates; finished means this year", () => {
+  const d = data({ n: book("n", { author: "A", rating: 4 }), f: book("f", { rating: 5 }), o: book("o"), u: book("u") },
+    { rn: reading("rn", "n", { start: "2026-12-01" }), rf: reading("rf", "f", { start: "2026-02-01", end: "2026-03-01", outcome: "finished" }),
+      ro: reading("ro", "o", { start: "2025-02-01", end: "2025-03-01", outcome: "finished" }) },
+    { c: copy("c", "n", { own: "borrowed", lender: "Anna" }) });
+  const s = M.shareSnapshot(d, { now: true, finished: true, unread: false, ratings: false }, "2026-12-19");
+  assert.deepEqual(s, { now: [{ title: "n", author: "A", since: "2026-12-01" }], finished: [{ title: "f", author: "", end: "2026-03-01" }] });
+  assert.ok(!JSON.stringify(s).includes("Anna"));
+  const r = M.shareSnapshot(d, { now: false, finished: false, unread: true, ratings: true }, "2026-12-19");
+  assert.deepEqual(r, { unread: [{ title: "u", author: "" }] });
+  assert.equal(M.shareSnapshot(d, { now: true, ratings: true }, "2026-12-19").now[0].rating, 4);
+});
+
 t("lenders: the library first, then people by most recent loan; words say who", () => {
   const d = data({ x: book("x") }, {}, {
     a: copy("a", "x", { own: "borrowed", lender: "Anna", borrowed: "2026-10-01" }),

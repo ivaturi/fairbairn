@@ -54,6 +54,25 @@
     return status(data, book) === "unread" ? "toget" : "gone";
   }
 
+  // What a shared page shows: only titles, authors and dates, and ratings if asked. Never loans,
+  // sources or notes. show = { now, finished, unread, ratings }; "finished" means this calendar year.
+  function shareSnapshot(data, show, today) {
+    const year = today.slice(0, 4), rate = b => show.ratings && b.rating ? { rating: b.rating } : {};
+    const item = b => Object.assign({ title: b.title, author: b.author || "" }, rate(b));
+    const out = {};
+    if (show.now) out.now = readingNow(data).map(({ book, r }) => Object.assign(item(book), { since: r.start || "" }));
+    if (show.finished) {
+      const done = [];
+      for (const b of liveBooks(data)) {
+        const r = readingsOf(data, b.id).find(x => x.outcome === "finished" && (x.end || "").startsWith(year));
+        if (r) done.push(Object.assign(item(b), { end: r.end }));
+      }
+      out.finished = done.sort((a, b) => b.end.localeCompare(a.end));
+    }
+    if (show.unread) out.unread = groupByStatus(data).unread.map(item).sort((a, b) => a.title.localeCompare(b.title));
+    return out;
+  }
+
   // Books being read, the most recently started first, each with its open reading.
   function readingNow(data) {
     return liveBooks(data).map(book => ({ book, r: openReading(data, book.id) })).filter(x => x.r)
@@ -230,7 +249,7 @@
   }
 
   Fb.model = {
-    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, groupByStatus, readingNow,
+    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
     merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };
