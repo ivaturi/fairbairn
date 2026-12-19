@@ -29,7 +29,7 @@
     const ways = [["#/library/all", "Library", SHELF, `Library, ${W.books(total)}`], ["#/library/unread", "Unread", BOOKMARK, `Unread, ${W.books(groups.unread.length)}`],
       ["#/activity", "Activity", HISTORY, "Activity"], [`#/stats/${year}`, "Stats", BARS, "Stats"]];
     render(`<header class="masthead home-head">
-        <div class="name">Fairbairn</div>
+        <div><div class="name">Fairbairn</div><div class="motto">keeper of your red book</div></div>
         <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
       </header>
       <nav class="ways">${ways.map(([href, word, icon, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${icon}<span>${word}</span></a>`).join("")}</nav>
