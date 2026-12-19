@@ -218,3 +218,5 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .item.past .t-sans { color: var(--soft); }
 .between { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin-top: 18px; }
 .tidyline { margin-top: 10px; }
+.masthead .icons { display: flex; gap: 14px; }
+.masthead .icons .icon { margin: 0; }

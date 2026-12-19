@@ -2,7 +2,7 @@
 // only when something is due back; at the bottom, the box to search or add, and the ways
 // into the library, the unread shelf, activity and stats.
 (function (Fb) {
-  const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+  const { esc, render, $$, bookRow, GEAR, CHEVRON, SHELF, BOOKMARK, HISTORY, BARS } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
   function home() {
     const data = S.load(), today = W.today();
@@ -26,15 +26,20 @@
 
     render(`<header class="masthead">
         <div><div class="name">Fairbairn</div><div class="motto">keeper of your red book</div></div>
-        <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
+        <nav class="icons">
+          <a class="icon" href="#/library/all" aria-label="Library, ${total} books">${SHELF}</a>
+          <a class="icon" href="#/library/unread" aria-label="Unread, ${groups.unread.length} books">${BOOKMARK}</a>
+          <a class="icon" href="#/activity" aria-label="Activity">${HISTORY}</a>
+          <a class="icon" href="#/stats/${today.slice(0, 4)}" aria-label="Stats">${BARS}</a>
+          <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
+        </nav>
       </header>
       <h1 class="heading">Reading now</h1>
       <div class="rows">${list}</div>
       ${quietLines(data, today, groups)}
       <div class="grow"></div>
       ${Fb.search.html()}
-      <nav class="shelfnav"><a href="#/library/all">Library <span class="n">${total}</span></a><a href="#/library/unread">Unread <span class="n">${groups.unread.length}</span></a>
-        <a href="#/activity">Activity</a><a href="#/stats/${today.slice(0, 4)}">Stats</a></nav>`, "home");
+      `, "home");
     Fb.search.wire();
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, W.today()); home(); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); home(); });
