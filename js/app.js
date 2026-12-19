@@ -9,12 +9,14 @@
 //   #/added/<id>[/scan]      just added (from the scanner: with "Scan another")
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
+//   #/shelves  (then #/library/mine|borrowed|toget)
 //   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
     "": () => sc.home(),
     library: f => sc.library(f),
+    shelves: () => sc.shelves(),
     book: id => sc.book(id),
     start: id => sc.start(id),
     copy: (b, c) => sc.copy(b, c || "new"),
@@ -33,7 +35,7 @@
   };
 
   // Where "‹ back" goes: the screen you came from, named, or Home.
-  const NAMES = { "": "Reading now", library: "Library", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
+  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
   const trail = [];
   const nameOf = hash => (hash.split("/")[1] || "");
   Fb.nav = {
