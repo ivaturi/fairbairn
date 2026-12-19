@@ -9,7 +9,7 @@
 //   #/added/<id>[/scan]      just added (from the scanner: with "Scan another")
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
-//   #/tidy  #/activity  #/stats/<year>  #/settings  #/licenses  #/versions
+//   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
@@ -24,7 +24,7 @@
     scan: () => sc.scan(),
     fix: id => sc.fix(id),
     tidy: () => sc.tidy(),
-    activity: () => sc.activity(),
+    activity: f => sc.activity(f),
     stats: y => sc.stats(y),
     settings: () => sc.settings(),
     sync: () => sc.settings(),       // old 0.1 link
