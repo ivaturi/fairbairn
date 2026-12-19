@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.4.2 · Activity by kind (2026-12-19)
+
+**What's new for you**
+
+- Activity has filters along the top, like the Library: *All*, *Reading* (started, finished, abandoned), *Added*, and *Loans* (borrowed, returned). The months stay, so each view still reads like a diary.
+
+**What we're testing**
+
+- Which view do you actually go back to?
+
+**Known gaps**
+
+- The filter isn't remembered; Activity opens on All.
+
 ## 0.4.1 · Past loans, on their real dates (2026-12-19)
 
 **What's new for you**

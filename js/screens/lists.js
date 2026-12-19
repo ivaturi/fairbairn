@@ -81,10 +81,13 @@
     }
   }
 
-  // ---- Activity: a diary of what happened, by month ----
-  function activity() {
+  // ---- Activity: a diary of what happened, by month, one kind at a time if you like ----
+  const KINDS = [["all", "All", null], ["reading", "Reading", ["started", "finished", "abandoned"]],
+    ["added", "Added", ["added"]], ["loans", "Loans", ["borrowed", "returned"]]];
+  function activity(filter = "all") {
+    const kind = KINDS.find(([k]) => k === filter) || KINDS[0];
     const data = S.load();
-    const items = M.activity(data).slice(0, 200);
+    const items = M.activity(data).filter(a => !kind[2] || kind[2].includes(a.kind)).slice(0, 200);
     const months = new Map();
     for (const a of items) {
       const k = a.day.slice(0, 7);
@@ -94,9 +97,10 @@
     const thisYear = W.today().slice(0, 4);
     render(`${back("#/", "Home")}
       <h1 class="heading">Activity</h1>
+      <nav class="tabs">${KINDS.map(([k, t]) => `<a class="${k === kind[0] ? "on" : ""}" href="#/activity/${k}">${t}</a>`).join("")}</nav>
       ${items.length ? [...months].map(([k, list]) => label(k.slice(0, 4) === thisYear ? W.monthName(k + "-01") : W.month(k + "-01"))
         + `<div class="diary">${list.map(a => `<a class="entry" href="#/book/${a.book.id}"><span class="d">${+a.day.slice(8, 10)}</span><span>${sentence(a)}</span></a>`).join("")}</div>`).join("")
-        : `<p class="empty">Nothing yet. What you add, start and finish shows up here.</p>`}`, "activity");
+        : `<p class="empty">${kind[2] ? "Nothing of this kind yet." : "Nothing yet. What you add, start and finish shows up here."}</p>`}`, "activity");
   }
   function sentence(a) {
     const t = `<em>${esc(a.book.title)}</em>`, on = a.reading ? esc(W.medium(a.reading.medium)) : "";
