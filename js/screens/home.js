@@ -53,12 +53,11 @@
     const tidy = M.forgotten(data, today).length + M.missingDetails(data).length;
     if (tidy) lines.push(`<a class="line" href="#/tidy"><span>${W.books(tidy)} to tidy</span><span class="go">Tidy up ›</span></a>`);
     const latest = M.activity(data)[0];
-    if (latest) lines.push(`<a class="line" href="#/activity"><span>Lately: ${latestWords(latest)} <em>${esc(latest.book.title)}</em></span><span class="go">Activity ›</span></a>`);
+    if (latest) lines.push(`<a class="line" href="#/activity"><span>See what you've been up to</span><span class="go">›</span></a>`);
     const year = today.slice(0, 4), read = M.stats(data, year).read;
     if (read || groups.read.length) lines.push(`<a class="line" href="#/stats/${year}"><span><b>${read}</b> read in ${year}</span><span class="go">Stats ›</span></a>`);
     return lines.length ? `<div class="lines">${lines.join("")}</div>` : "";
   }
-  const latestWords = a => ({ added: "added", started: "started", finished: "finished", abandoned: "abandoned", borrowed: "borrowed", returned: "returned" }[a.kind]);
 
   Fb.screens = Object.assign(Fb.screens || {}, { home });
 })(globalThis.Fb = globalThis.Fb || {});
