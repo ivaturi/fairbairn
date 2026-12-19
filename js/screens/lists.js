@@ -36,10 +36,10 @@
     // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
     $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
   }
-  // A book in the library: title, then author and stars on one quiet line. No arrow: the row is the button.
+  // A book in the library: title, then author and one small dot per rating point on one quiet line. No arrow: the row is the button.
   const slimRow = (b, key) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}">
       <div class="t">${esc(b.title)}</div>
-      <div class="a">${esc(b.author || "")}${b.rating ? ` <span class="st">${starsText(b.rating)}</span>` : ""}</div></a>`;
+      <div class="a">${esc(b.author || "")}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div></a>`;
 
   // The index down the right edge follows the sort: letters of the title or the author's surname,
   // years added for newest first, stars for highest rated. Tap or slide a thumb along it to jump.
