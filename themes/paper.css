@@ -10,6 +10,8 @@
   --ghost: #c8c6c0;      /* placeholders, empty stars */
   --line: #e4e2dc;       /* field and chip outlines */
   --field: #ffffff;      /* inside a field */
+  --spine: #9a4b40;      /* the little red book by the name: old leather, not alarm red */
+  --spine-band: #e9dccf;
   --accent: #c0392b;     /* add, scan, due dates, the dev badge */
   --on-ink: #ffffff;     /* text on an ink button */
   --on-accent: #ffffff;  /* text on an accent button */
