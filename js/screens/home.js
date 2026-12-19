@@ -1,6 +1,6 @@
 // Home: the books you're reading now. Above them only the name; under them a few quiet lines
-// (something due back, books to tidy, the latest thing that happened, this year's count);
-// at the bottom, the box to search or add, and the way into the library.
+// only when something is due back; at the bottom, the box to search or add, and the ways
+// into the library, the unread shelf, activity and stats.
 (function (Fb) {
   const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -33,7 +33,8 @@
       ${quietLines(data, today, groups)}
       <div class="grow"></div>
       ${Fb.search.html()}
-      <nav class="shelfnav"><a href="#/library/all">Library <span class="n">${total}</span></a><a href="#/library/unread">Unread <span class="n">${groups.unread.length}</span></a></nav>`, "home");
+      <nav class="shelfnav"><a href="#/library/all">Library <span class="n">${total}</span></a><a href="#/library/unread">Unread <span class="n">${groups.unread.length}</span></a>
+        <a href="#/activity">Activity</a><a href="#/stats/${today.slice(0, 4)}">Stats</a></nav>`, "home");
     Fb.search.wire();
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, W.today()); home(); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); home(); });
@@ -50,12 +51,6 @@
     for (const c of M.returnedOn(data, today)) {
       lines.push(`<div class="line"><span>Returned <em>${esc(data.books[c.bookId].title)}</em></span><button class="undo" data-unreturn="${c.id}">undo</button></div>`);
     }
-    const tidy = M.forgotten(data, today).length + M.missingDetails(data).length;
-    if (tidy) lines.push(`<a class="line" href="#/tidy"><span>${W.books(tidy)} to tidy</span><span class="go">Tidy up ›</span></a>`);
-    const latest = M.activity(data)[0];
-    if (latest) lines.push(`<a class="line" href="#/activity"><span>See what you've been up to</span><span class="go">›</span></a>`);
-    const year = today.slice(0, 4), read = M.stats(data, year).read;
-    if (read || groups.read.length) lines.push(`<a class="line" href="#/stats/${year}"><span><b>${read}</b> read in ${year}</span><span class="go">Stats ›</span></a>`);
     return lines.length ? `<div class="lines">${lines.join("")}</div>` : "";
   }
 

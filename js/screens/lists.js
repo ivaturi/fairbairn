@@ -11,6 +11,7 @@
     if (!FILTERS.some(([k]) => k === filter)) filter = "all";
     const data = S.load(), today = W.today();
     const order = localStorage.getItem(ORDER_KEY) || "newest";
+    const tidyCount = M.forgotten(data, today).length + M.missingDetails(data).length;
     const books = filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter];
     const cmp = {
       newest: (x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""),
@@ -21,6 +22,7 @@
 
     render(`${back("#/", "Home")}
       <h1 class="heading">Library</h1>
+      ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
       <nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>
       <div class="sortline"><span>${W.books(books.length)}</span>
         <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
