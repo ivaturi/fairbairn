@@ -3,7 +3,7 @@
 // Data shape: {
 //   books:    { id: { id, title, author, year?, olKey?, isbn?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
-//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", borrowed?, due?, returned?, addedAt, updatedAt, deleted? } }
+//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } }
 // }
 // Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
 // A book's status is never stored: it follows from its readings, so the two can never disagree.
@@ -90,6 +90,17 @@
     .sort((a, b) => (b.returned > a.returned) - (b.returned < a.returned));
   // When a copy was borrowed: the date you gave, or else the day you logged it.
   const borrowedOn = c => c.borrowed || (c.addedAt || "").slice(0, 10);
+
+  // Who you borrow from: the library first, then people you've borrowed from, most recent first.
+  const LIBRARY = "the library";
+  function lenders(data) {
+    const seen = new Map([[LIBRARY, ""]]);
+    for (const c of Object.values(data.copies)) if (!c.deleted && c.own === "borrowed" && c.lender) {
+      const at = borrowedOn(c);
+      if (!seen.has(c.lender) || at > seen.get(c.lender)) seen.set(c.lender, at);
+    }
+    return [LIBRARY, ...[...seen].filter(([n]) => n !== LIBRARY).sort((a, b) => (b[1] > a[1]) - (b[1] < a[1])).map(([n]) => n)];
+  }
 
   // ---- Tidy up ----
   // Unread books nobody has touched for `months`: no reading, no copy, not kept or edited since.
@@ -212,7 +223,7 @@
 
   Fb.model = {
     KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, groupByStatus, readingNow,
-    merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, forgotten, missingDetails, fold, search, findSame, activity, stats,
+    merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };
 })(globalThis.Fb = globalThis.Fb || {});
