@@ -28,14 +28,14 @@
       <h1 class="heading">${shelf ? shelf[2] : "Library"}</h1>
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
       ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>`}
+      ${Fb.float.findHtml()}
       <div class="sortline"><span>${W.books(books.length)}</span>
         <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
           <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
       <div class="rows slim">${books.length ? books.sort(cmp).map(b => slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
       ${books.length > 12 ? indexBar(order, books) : ""}
-      <div class="grow"></div>
-      ${Fb.search.html()}`, "library");
-    Fb.search.wire();
+      <div class="floatspace"></div>`, "library");
+    Fb.float.find(books.length);
     wireIndex();
     // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
     $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
@@ -43,7 +43,7 @@
   // A book in the library: title, then author and one small dot per rating point on one quiet line,
   // and a faint word when the book isn't yours: borrowed, or to get. No arrow: the row is the button.
   const WHISPER = { borrowed: "borrowed", toget: "to get" };
-  const slimRow = (b, key, holding) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}">
+  const slimRow = (b, key, holding) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
       <div class="t">${esc(b.title)}</div>
       <div class="a">${esc(b.author || "")}${WHISPER[holding] ? ` <span class="whisper">${WHISPER[holding]}</span>` : ""}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div></a>`;
 
@@ -102,6 +102,7 @@
       <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
         <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
       ${n.gone ? `<p class="aside">${W.books(n.gone)} more you've read and given back, or never had.</p>` : ""}`, "shelves");
+    Fb.float.attach();
   }
 
   // ---- Tidy up: forgotten books, and books saved just as typed ----
@@ -118,6 +119,7 @@
         <p class="aside">Tap a title if you've started or finished it.</p>` : ""}
       ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
       ${old.length || bare.length ? "" : `<p class="empty">Nothing to tidy. Everything has been looked at.</p>`}`, "tidy");
+    Fb.float.attach();
 
     $$(".tidy-row").forEach(el => {
       const id = el.dataset.id;
@@ -158,6 +160,7 @@
       ${items.length ? [...months].map(([k, list]) => label(k.slice(0, 4) === thisYear ? W.monthName(k + "-01") : W.month(k + "-01"))
         + `<div class="diary">${list.map(a => `<a class="entry" href="#/book/${a.book.id}"><span class="d">${+a.day.slice(8, 10)}</span><span>${sentence(a)}</span></a>`).join("")}</div>`).join("")
         : `<p class="empty">${kind[2] ? "Nothing of this kind yet." : "Nothing yet. What you add, start and finish shows up here."}</p>`}`, "activity");
+    Fb.float.attach();
   }
   function sentence(a) {
     const t = `<em>${esc(a.book.title)}</em>`, on = a.reading ? esc(W.medium(a.reading.medium)) : "";
@@ -199,6 +202,7 @@
           <span class="mo">${W.shortMonth(reading.end)}</span><span class="body"><span class="t">${esc(book.title)}</span>${book.author ? `<span class="a">${esc(book.author)}</span>` : ""}</span>
           <span class="st">${starsText(book.rating)}</span></a>`).join("")}</div>` : `<p class="empty">Nothing finished in ${y} yet.</p>`}
       <div class="foot"></div>`, "stats");
+    Fb.float.attach();
   }
   const fact = (k, v) => `<div class="fact"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 
