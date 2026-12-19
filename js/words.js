@@ -69,6 +69,9 @@
     return "Owned";
   }
 
+  // A loan that's over: "16 October to 2 December · returned"
+  const loan = c => `${c.borrowed ? `${dayThisYear(c.borrowed)} to ` : "Returned "}${dayThisYear(c.returned)}${c.borrowed ? " · returned" : ""}`;
+
   // A moment, in local time: "today at 07:24", "yesterday at 21:10", "17 December at 09:02"
   function when(isoTime) {
     const d = new Date(isoTime);
@@ -87,6 +90,6 @@
   Fb.words = {
     MONTHS, today, yesterday, day, month, monthName, shortMonth, dayThisYear, shortDay, addedWhen,
     MEDIA, medium, FORMATS, format, MEDIA_FOR, ordinal, nthTime, capital, inDays,
-    readingWhen, readingMeta, reading, copyMeta, when, timesRead, books, list, isbn
+    readingWhen, readingMeta, reading, copyMeta, loan, when, timesRead, books, list, isbn
   };
 })(globalThis.Fb = globalThis.Fb || {});

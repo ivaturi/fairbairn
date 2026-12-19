@@ -215,3 +215,4 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .version li { font-size: 13px; line-height: 1.6; color: var(--soft); }
 .version li + li { margin-top: 6px; }
 .version em { font-style: normal; color: var(--ink); }
+.item.past .t-sans { color: var(--soft); }
