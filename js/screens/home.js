@@ -1,8 +1,8 @@
-// Home: the books you are reading now, with room around them. Under the name, four quiet labelled
-// icons lead to the library, the unread shelf, activity and stats; under the books, a red line only
-// when something is due back; at the bottom, only the box to search or add, and the scan button.
+// Home: a title page (a small red book spine, the name, the motto) and under it a contents line
+// to the library, the unread shelf, activity and stats. Then the books you are reading now; under them,
+// a red line only when something is due back; at the bottom, only the box to search or add, and scan.
 (function (Fb) {
-  const { esc, render, $$, bookRow, GEAR, CHEVRON, SHELF, BOOKMARK, HISTORY, BARS } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+  const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
   function home() {
     const data = S.load(), today = W.today();
@@ -24,16 +24,17 @@
         : `<p class="between">Between books. Time for a library visit?</p>
            <p class="empty">Spot something you like? Scan it or type the title below.</p>`;
 
-    // The way out to everything else: four quiet, labelled icons under the name. The bottom is for adding.
+    // The way out to everything else: a contents line under the motto. The bottom is for adding.
     const year = today.slice(0, 4);
-    const ways = [["#/library/all", "Library", SHELF, `Library, ${W.books(total)}`], ["#/library/unread", "Unread", BOOKMARK, `Unread, ${W.books(groups.unread.length)}`],
-      ["#/activity", "Activity", HISTORY, "Activity"], [`#/stats/${year}`, "Stats", BARS, "Stats"]];
-    render(`<header class="masthead home-head">
-        <div class="name">Fairbairn</div>
-        <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
-      </header>
-      <nav class="ways">${ways.map(([href, word, icon, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${icon}<span>${word}</span></a>`).join("")}</nav>
-      <h1 class="heading roomy">Reading now</h1>
+    const contents = [["#/library/all", "Library", `Library, ${W.books(total)}`], ["#/library/unread", "Unread", `Unread, ${W.books(groups.unread.length)}`],
+      ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
+    render(`<header class="masthead"><span></span><a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a></header>
+      <div class="titlepage">
+        <div class="title">${SPINE}<span>Fairbairn</span></div>
+        <div class="motto">keeper of your red book</div>
+        <nav class="contents">${contents.map(([href, word, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${word}</a>`).join("")}</nav>
+      </div>
+      ${now.length ? `<h2 class="label">Reading now</h2>` : ""}
       <div class="rows roomy">${list}</div>
       ${quietLines(data, today, groups)}
       <div class="grow"></div>
@@ -43,6 +44,12 @@
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, W.today()); home(); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); home(); });
   }
+
+  // A little cloth-bound book standing on the shelf, coloured by the theme.
+  const SPINE = `<svg class="spine" viewBox="0 0 16 44" width="16" height="44" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="15" height="43" rx="2" fill="var(--spine)"/>
+    <g fill="var(--spine-band)"><rect x="0.5" y="5" width="15" height="1.4" opacity=".55"/><rect x="0.5" y="8" width="15" height=".8" opacity=".4"/>
+    <rect x="0.5" y="36" width="15" height=".8" opacity=".4"/><rect x="0.5" y="38.6" width="15" height="1.4" opacity=".55"/></g></svg>`;
 
   function quietLines(data, today, groups) {
     const lines = [];
