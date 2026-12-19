@@ -19,10 +19,10 @@
       ? `<button class="btn ink" id="finish">I finished it</button><button class="btn plain" id="abandon">I abandoned it</button>`
       : `<a class="btn ink" href="#/start/${id}">${readings.length ? "Read it again" : "Start reading"}</a>`;
 
-    render(`<div class="topbar">${back(prev.href, prev.text)}<a class="quiet" href="#/edit/${id}">edit</a></div>
+    render(`${back(prev.href, prev.text)}
       <h1 class="title${b.title.length > 30 ? " long" : ""}">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : `<a class="author missing" href="#/fix/${id}">add author</a>`}
-      <div class="status">${esc(statusLine(data, b, st, open, today))}</div>
+      <div class="status">${esc(statusLine(data, b, st, open, today))} · <a class="quiet" href="#/edit/${id}">edit</a></div>
       ${flash ? `<div class="flash">${esc(flash)} <button class="link" id="undo">undo</button></div>` : ""}
       <div class="actions">${actions}</div>
 

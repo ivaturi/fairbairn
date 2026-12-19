@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.6.1 · Home from every screen (2026-12-19)
+
+**What's new for you**
+
+- Every screen's top line reads *‹ Shelves · Home*: back to where you were, or straight home.
+- In the top right of every page, the app's mark: a small muted spine and FAIRBAIRN. Tapping it also goes home.
+- On a book, *edit* has moved to the end of the status line.
+
+**What we're testing**
+
+- Is getting home now a single, obvious tap from anywhere?
+
+**Known gaps**
+
+- The one-question screens (adding a book, starting or finishing a reading, scanning) keep their *never mind* way out instead.
+
 ## 0.6.0 · A slimmer Library, and Shelves (2026-12-19)
 
 **What's new for you**
