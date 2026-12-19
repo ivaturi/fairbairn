@@ -216,3 +216,4 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .version li + li { margin-top: 6px; }
 .version em { font-style: normal; color: var(--ink); }
 .item.past .t-sans { color: var(--soft); }
+.between { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin-top: 18px; }

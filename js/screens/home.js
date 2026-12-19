@@ -2,7 +2,7 @@
 // (something due back, books to tidy, the latest thing that happened, this year's count);
 // at the bottom, the box to search or add, and the way into the library.
 (function (Fb) {
-  const { esc, render, $$, bookRow, GEAR } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+  const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
   function home() {
     const data = S.load(), today = W.today();
@@ -15,7 +15,14 @@
           const meta = [W.capital(W.medium(r.medium)), r.start ? `day ${M.daysBetween(r.start, today) + 1}` : ""].filter(Boolean).join(" · ");
           return bookRow(book, esc(meta));
         }).join("")
-      : `<p class="empty">${total ? "Nothing on the go. Pick something from the library, or add a book below." : "Your books will live here. Type a title below to add your first one."}</p>`;
+      : !total ? `<p class="empty">Your books will live here. Type a title below to add your first one.</p>`
+      // Between books: a warm nudge, and the shelf you'd pick from, one tap away.
+      : groups.unread.length
+        ? `<p class="between">Between books. Time to pick the next one?</p>
+           <a class="item" href="#/library/unread"><div class="body"><div class="t-sans">Your unread shelf</div>
+             <div class="m">${esc(W.books(groups.unread.length))} waiting</div></div>${CHEVRON}</a>`
+        : `<p class="between">Between books. Time for a library visit?</p>
+           <p class="empty">Spot something you like? Scan it or type the title below.</p>`;
 
     render(`<header class="masthead">
         <div><div class="name">Fairbairn</div><div class="motto">keeper of your red book</div></div>
