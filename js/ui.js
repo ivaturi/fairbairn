@@ -26,9 +26,10 @@
   // ---- Shared pieces ----
   // The top line of every screen but Home: back to where you came from on the left; on the right
   // the app's mark, a small muted spine and the name, which takes you home.
-  const MARK = `<a class="mark" href="#/" aria-label="Fairbairn, home"><svg viewBox="0 0 16 44" width="7" height="19" aria-hidden="true">
+  const SPINE_SMALL = `<svg viewBox="0 0 16 44" width="7" height="19" aria-hidden="true">
     <rect x="0.5" y="0.5" width="15" height="43" rx="2" fill="var(--spine)"/><g fill="var(--spine-band)"><rect x="0.5" y="5" width="15" height="1.4" opacity=".55"/>
-    <rect x="0.5" y="38.6" width="15" height="1.4" opacity=".55"/></g></svg><span>Fairbairn</span></a>`;
+    <rect x="0.5" y="38.6" width="15" height="1.4" opacity=".55"/></g></svg>`;
+  const MARK = `<a class="mark" href="#/" aria-label="Fairbairn, home">${SPINE_SMALL}<span>Fairbairn</span></a>`;
   const back = (href, text) => `<div class="topline"><nav class="way"><a class="back" href="${href}">‹ ${esc(text)}</a></nav>${MARK}</div>`;
   const label = text => `<div class="label">${esc(text)}</div>`;
   const CHEVRON = `<svg class="chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
@@ -47,5 +48,5 @@
   // ★★★★☆ as text, for lists
   const starsText = n => n > 0 ? "★".repeat(n) : "";
 
-  Fb.ui = { app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
+  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});
