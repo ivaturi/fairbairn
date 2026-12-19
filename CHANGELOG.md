@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.6.2 · One way home (2026-12-19)
+
+**What's new for you**
+
+- The top line is just *‹ Back* on the left; the FAIRBAIRN mark on the right is the way home. The extra *· Home* is gone.
+- The mark is stronger: a slightly larger red spine and FAIRBAIRN in ink, so it reads as a logo you can tap.
+
+**What we're testing**
+
+- Is the mark enough of a home button on its own?
+
+**Known gaps**
+
+- None new.
+
 ## 0.6.1 · Home from every screen (2026-12-19)
 
 **What's new for you**

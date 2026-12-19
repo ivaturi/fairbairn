@@ -253,6 +253,6 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 /* Top line on every screen but Home: the way back (and home) on the left, the app's mark on the right */
 .topline { display: flex; justify-content: space-between; align-items: center; }
 .topline .way { display: flex; gap: 8px; align-items: center; }
-.topline .sep { color: var(--faint); font-size: 14px; }
-.mark { display: flex; align-items: center; gap: 7px; opacity: .55; padding: 4px 0 4px 12px; }
-.mark span { font-family: var(--display); font-size: 11px; letter-spacing: .1em; color: var(--soft); text-transform: uppercase; }
+.mark { display: flex; align-items: center; gap: 7px; padding: 4px 0 4px 12px; }
+.mark svg { width: 9px; height: 24px; }
+.mark span { font-family: var(--display); font-size: 13px; letter-spacing: .1em; color: var(--ink); text-transform: uppercase; }
