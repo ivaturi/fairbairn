@@ -46,8 +46,8 @@
   const bookRow = (b, metaHtml, href = `#/book/${b.id}`) => `<a class="book-row" href="${href}">
       <div class="body"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}${metaHtml ? `<div class="m">${metaHtml}</div>` : ""}</div>${CHEVRON}</a>`;
 
-  // ★★★★☆ as text, for lists
-  const starsText = n => n > 0 ? "★".repeat(n) : "";
+  // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
+  const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
 
   Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});
