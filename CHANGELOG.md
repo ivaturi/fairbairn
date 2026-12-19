@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.5.1 · A title page for Home (2026-12-19)
+
+**What's new for you**
+
+- Home opens like a book's title page: *Fairbairn* large in the serif, beside a small red book spine, with *keeper of your red book* under it.
+- Under the motto, a contents line in italics: *Library · Unread · Activity · Stats*. It replaces the row of icons.
+- *Reading now* is a small label, so your books are the first big thing. Between books it steps aside.
+
+**What we're testing**
+
+- Does the contents line feel easier to find and nicer than the icons?
+
+**Known gaps**
+
+- Home no longer shows how many books are in the Library or Unread; the counts are inside.
+
 ## 0.5.0 · A Home that breathes (2026-12-19)
 
 **What's new for you**
