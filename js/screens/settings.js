@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.6.2";
+  const VERSION = "0.7.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -32,6 +32,10 @@
           <input class="field secret" id="token" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
           <div class="row-actions"><button class="btn ink" id="connect">Connect</button></div>`}
       ${message ? `<p class="flash">${esc(message)}</p>` : ""}
+
+      ${label("Sharing")}
+      <a class="item" href="#/sharing"><div class="body"><div class="t-sans">${S.share.prefs().on && S.share.id() ? "Sharing what you're reading" : "Share what you're reading"}</div>
+        <div class="m">A page at a link only the people you give it to know</div></div><span class="chev">›</span></a>
 
       ${label("Your books")}
       <button class="item" id="download"><div class="body"><div class="t-sans">Download a copy</div>
