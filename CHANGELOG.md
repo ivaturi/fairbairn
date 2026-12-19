@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.6.0 · A slimmer Library, and Shelves (2026-12-19)
+
+**What's new for you**
+
+- The Library is slimmer: each book is its title, then the author, with one small red dot per rating point. No arrows; tap the row.
+- An index runs down the right edge and follows the sort: letters by title or by author's surname, years for newest first, 5★ to 1★ for highest rated. Tap it or slide your thumb along it.
+- The filters (*All · Unread · Read · Abandoned*, and Activity's too) are an italic line, like Home's.
+- New *Shelves* on Home: *71 on your shelf*, *2 borrowed* (with the next due date), *13 to get* (unread and not yours yet). Each opens its list.
+- In the Library, a faint *borrowed* or *to get* sits after the author when a book isn't yours.
+- The name on Home is set in Cinzel, in carved Roman capitals.
+
+**What we're testing**
+
+- Does Shelves give you back the overview of what you have, have borrowed and still need?
+- Do the dots and the index make the Library quicker to scan?
+
+**Known gaps**
+
+- A book you've read and given back counts as neither yours nor to get; it's only counted on Shelves.
+
 ## 0.5.1 · A title page for Home (2026-12-19)
 
 **What's new for you**

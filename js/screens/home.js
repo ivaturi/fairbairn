@@ -1,5 +1,5 @@
 // Home: a title page (a small red book spine, the name, the motto) and under it a contents line
-// to the library, the unread shelf, activity and stats. Then the books you are reading now; under them,
+// to the library, the unread shelf, your shelves, activity and stats. Then the books you are reading now; under them,
 // a red line only when something is due back; at the bottom, only the box to search or add, and scan.
 (function (Fb) {
   const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
@@ -27,7 +27,7 @@
     // The way out to everything else: a contents line under the motto. The bottom is for adding.
     const year = today.slice(0, 4);
     const contents = [["#/library/all", "Library", `Library, ${W.books(total)}`], ["#/library/unread", "Unread", `Unread, ${W.books(groups.unread.length)}`],
-      ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
+      ["#/shelves", "Shelves", "Shelves"], ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
     render(`<header class="masthead"><span></span><a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a></header>
       <div class="titlepage">
         <div class="title">${SPINE}<span>Fairbairn</span></div>

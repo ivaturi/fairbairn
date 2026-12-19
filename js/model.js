@@ -46,6 +46,14 @@
     return out;
   }
 
+  // Where a book stands with you: "mine" (you own a copy), "borrowed" (a loan not yet returned),
+  // "toget" (unread and no copy: still to buy or borrow), or "gone" (read, and none on hand).
+  function holding(data, book) {
+    const c = copiesOf(data, book.id)[0];
+    if (c) return c.own === "borrowed" ? "borrowed" : "mine";
+    return status(data, book) === "unread" ? "toget" : "gone";
+  }
+
   // Books being read, the most recently started first, each with its open reading.
   function readingNow(data) {
     return liveBooks(data).map(book => ({ book, r: openReading(data, book.id) })).filter(x => x.r)
@@ -222,7 +230,7 @@
   }
 
   Fb.model = {
-    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, groupByStatus, readingNow,
+    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, groupByStatus, readingNow,
     merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };

@@ -226,6 +226,7 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .titlepage { margin-top: 28px; }
 .titlepage .title { display: flex; align-items: flex-end; gap: 12px; font-family: var(--serif); font-size: 44px; line-height: 1.05; }
 .titlepage .spine { flex: none; margin-bottom: 6px; }
+.titlepage .title span { font-family: var(--display); font-size: 34px; letter-spacing: .04em; line-height: 1.2; }
 .titlepage .motto { font-size: 17px; margin-top: 6px; }
 .contents { display: flex; gap: 18px; margin-top: 26px; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--soft); }
 .contents a { padding: 6px 0; }
@@ -244,3 +245,7 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .index a.none { color: var(--ghost); }
 .index a.on { color: var(--ink); }
 .index.newest a, .index.rating a { padding: 7px 6px; font-size: 11px; }
+.slim-row .whisper { font-family: var(--sans); font-size: 11px; color: var(--faint); margin-left: 8px; letter-spacing: .02em; }
+/* Shelves: three sentences that lead with the number */
+.rows.slim.shelves { margin-top: 26px; gap: 22px; padding-right: 0; }
+.shelves .slim-row .t { font-size: 22px; }

@@ -1,4 +1,4 @@
-// The screens that are lists: the library, tidy up, activity, and the year in stats.
+// The screens that are lists: the library and its shelves, tidy up, activity, and the year in stats.
 (function (Fb) {
   const { esc, render, go, $, $$, back, label, bookRow, starsText } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -6,13 +6,17 @@
   const FILTERS = [["all", "All"], ["unread", "Unread"], ["read", "Read"], ["abandoned", "Abandoned"]];
   const ORDERS = [["newest", "Newest first"], ["title", "Title, A to Z"], ["author", "Author, A to Z"], ["rating", "Highest rated"]];
   const ORDER_KEY = "fairbairn.library.order";
+  // The shelves: what you have, what you've borrowed, what you still need to get.
+  const SHELVES = [["mine", "on your shelf", "On your shelf"], ["borrowed", "borrowed", "Borrowed"], ["toget", "to get", "To get"]];
 
   function library(filter = "all") {
-    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    const shelf = SHELVES.find(([k]) => k === filter);
+    if (!shelf && !FILTERS.some(([k]) => k === filter)) filter = "all";
     const data = S.load(), today = W.today();
     const order = localStorage.getItem(ORDER_KEY) || "newest";
-    const tidyCount = M.forgotten(data, today).length + M.missingDetails(data).length;
-    const books = filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter];
+    const tidyCount = shelf ? 0 : M.forgotten(data, today).length + M.missingDetails(data).length;
+    const books = shelf ? M.liveBooks(data).filter(b => M.holding(data, b) === filter)
+      : filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter];
     const cmp = {
       newest: (x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""),
       title: (x, y) => x.title.localeCompare(y.title),
@@ -20,14 +24,14 @@
       rating: (x, y) => (y.rating || 0) - (x.rating || 0) || x.title.localeCompare(y.title)
     }[order];
 
-    render(`${back("#/", "Home")}
-      <h1 class="heading">Library</h1>
+    render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
+      <h1 class="heading">${shelf ? shelf[2] : "Library"}</h1>
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
-      <nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>
+      ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>`}
       <div class="sortline"><span>${W.books(books.length)}</span>
         <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
           <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-      <div class="rows slim">${books.length ? books.sort(cmp).map(b => slimRow(b, indexKey(order, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      <div class="rows slim">${books.length ? books.sort(cmp).map(b => slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
       ${books.length > 12 ? indexBar(order, books) : ""}
       <div class="grow"></div>
       ${Fb.search.html()}`, "library");
@@ -36,10 +40,12 @@
     // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
     $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
   }
-  // A book in the library: title, then author and one small dot per rating point on one quiet line. No arrow: the row is the button.
-  const slimRow = (b, key) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}">
+  // A book in the library: title, then author and one small dot per rating point on one quiet line,
+  // and a faint word when the book isn't yours: borrowed, or to get. No arrow: the row is the button.
+  const WHISPER = { borrowed: "borrowed", toget: "to get" };
+  const slimRow = (b, key, holding) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}">
       <div class="t">${esc(b.title)}</div>
-      <div class="a">${esc(b.author || "")}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div></a>`;
+      <div class="a">${esc(b.author || "")}${WHISPER[holding] ? ` <span class="whisper">${WHISPER[holding]}</span>` : ""}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div></a>`;
 
   // The index down the right edge follows the sort: letters of the title or the author's surname,
   // years added for newest first, stars for highest rated. Tap or slide a thumb along it to jump.
@@ -81,6 +87,21 @@
     if (c) parts.push(c.own === "borrowed" && c.due ? `borrowed, <span class="due">due ${esc(W.shortDay(c.due))}</span>` : c.own === "borrowed" ? "borrowed" : "owned");
     if (b.rating) parts.push(`<span class="st">${starsText(b.rating)}</span>`);
     return parts.join(" · ");
+  }
+
+  // ---- Shelves: the overview of what you have, what you've borrowed, what you still need ----
+  function shelves() {
+    const data = S.load(), all = M.liveBooks(data);
+    const n = { mine: 0, borrowed: 0, toget: 0, gone: 0 };
+    all.forEach(b => n[M.holding(data, b)]++);
+    const due = all.map(b => M.copiesOf(data, b.id)[0]).filter(c => c && c.own === "borrowed" && c.due)
+      .sort((x, y) => x.due.localeCompare(y.due))[0];
+    const sub = { borrowed: due ? `next due back ${esc(W.shortDay(due.due))}` : "", toget: "unread, and not yours yet" };
+    render(`${back("#/", "Home")}
+      <h1 class="heading">Shelves</h1>
+      <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
+        <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
+      ${n.gone ? `<p class="aside">${W.books(n.gone)} more you've read and given back, or never had.</p>` : ""}`, "shelves");
   }
 
   // ---- Tidy up: forgotten books, and books saved just as typed ----
@@ -180,5 +201,5 @@
   }
   const fact = (k, v) => `<div class="fact"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 
-  Fb.screens = Object.assign(Fb.screens || {}, { library, tidy, activity, stats });
+  Fb.screens = Object.assign(Fb.screens || {}, { library, shelves, tidy, activity, stats });
 })(globalThis.Fb = globalThis.Fb || {});
