@@ -179,6 +179,21 @@ t("returning a borrowed copy keeps a record, and drops it from copies and due da
   S.unreturnCopy(c.id);
   assert.equal(S.copiesOf(S.load(), b.id).length, 1);
 });
+t("a past loan: its own dates in Activity, newest first within a day, and listed on the book", () => {
+  const d = data({ m: book("m", { addedAt: "2026-12-18T07:00:00Z" }), o: book("o", { addedAt: "2026-12-18T09:00:00Z" }) },
+    { r: { id: "r", bookId: "m", start: "2026-10-16", end: "2026-11-30", outcome: "finished", updatedAt: "2026-12-18T07:01:00Z" } },
+    { c: copy("c", "m", { own: "borrowed", borrowed: "2026-10-16", due: "2026-12-04", returned: "2026-12-02", addedAt: "2026-12-18T07:02:00Z" }) });
+  const a = S.activity(d).map(e => `${e.day} ${e.kind} ${e.book.id}`);
+  assert.deepEqual(a.slice(0, 4), ["2026-12-18 added o", "2026-12-18 added m", "2026-12-02 returned m", "2026-11-30 finished m"]);
+  assert.deepEqual(a.slice(4).sort(), ["2026-10-16 borrowed m", "2026-10-16 started m"]);
+  assert.deepEqual(S.pastLoans(d, "m", "2026-12-19").map(c => c.id), ["c"]);
+  assert.equal(S.pastLoans(d, "m", "2026-12-02").length, 0);          // returned today: shown with its undo instead
+  assert.equal(S.borrowedOn({ addedAt: "2026-12-18T07:02:00Z" }), "2026-12-18");
+});
+t("same-day events: one without a time doesn't sink below ones with a time", () => {
+  const d = data({ x: book("x", { addedAt: "2026-12-18T07:00:00Z" }) }, {}, { c: copy("c", "x", { own: "borrowed", returned: "2026-12-18", addedAt: "2026-12-18T07:00:00Z", updatedAt: "2026-12-18T08:00:00Z" }) });
+  assert.equal(S.activity(d)[0].kind, "returned");
+});
 t("isbn: barcodes, typed numbers, ISBN-10 to 13, bad check digits", () => {
   assert.equal(I.isBookBarcode("9780141182636"), true);
   assert.equal(I.isBookBarcode("9780141182637"), false);       // wrong check digit
