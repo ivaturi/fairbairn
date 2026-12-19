@@ -194,6 +194,14 @@ t("same-day events: one without a time doesn't sink below ones with a time", () 
   const d = data({ x: book("x", { addedAt: "2026-12-18T07:00:00Z" }) }, {}, { c: copy("c", "x", { own: "borrowed", returned: "2026-12-18", addedAt: "2026-12-18T07:00:00Z", updatedAt: "2026-12-18T08:00:00Z" }) });
   assert.equal(S.activity(d)[0].kind, "returned");
 });
+t("holding: yours, borrowed, to get, or gone", () => {
+  const d = data({ o: book("o"), b: book("b"), u: book("u"), r: book("r"), x: book("x") },
+    { rr: { id: "rr", bookId: "r", start: "2026-01-01", end: "2026-01-09", outcome: "finished" } },
+    { co: copy("co", "o", { own: "owned" }), cb: copy("cb", "b", { own: "borrowed" }), cx: copy("cx", "x", { own: "borrowed", returned: "2026-02-01" }) });
+  const h = id => M.holding(d, d.books[id]);
+  assert.deepEqual(["o", "b", "u", "r", "x"].map(h), ["mine", "borrowed", "toget", "gone", "toget"]);
+});
+
 t("lenders: the library first, then people by most recent loan; words say who", () => {
   const d = data({ x: book("x") }, {}, {
     a: copy("a", "x", { own: "borrowed", lender: "Anna", borrowed: "2026-10-01" }),

@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.5.1";
+  const VERSION = "0.6.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -72,8 +72,8 @@
     render(`${back("#/settings", "Settings")}
       <h1 class="heading">Licenses</h1>
       ${label("Fairbairn")}<p class="aside">MIT License. The code is at <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">github.com/ivaturi/fairbairn</a>.</p>
-      ${label("Typefaces")}<p class="aside">Newsreader, by Production Type, and Inter, by Rasmus Andersson. Both under the SIL Open Font License 1.1:
-        <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>.</p>
+      ${label("Typefaces")}<p class="aside">Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors, for the name. All under the SIL Open Font License 1.1:
+        <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
       ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
         and for scanned books it doesn't know, Google Books (Powered by Google).</p>
       ${label("Barcode reader")}<p class="aside"><a href="https://github.com/Sec-ant/zxing-wasm" target="_blank" rel="noopener">zxing-wasm</a>, by Ze-Zheng Wu, under the

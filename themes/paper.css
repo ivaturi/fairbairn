@@ -18,5 +18,6 @@
 
   /* Typefaces: serif for content (titles, authors, headings), sans for the interface */
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --display: "Cinzel", "Newsreader", Georgia, serif;   /* the app's name on Home only */
   --sans: "Inter", -apple-system, "Helvetica Neue", sans-serif;
 }
