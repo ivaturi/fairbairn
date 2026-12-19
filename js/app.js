@@ -58,6 +58,7 @@
     if (trail.length > 30) trail.shift();
     const [, name = "", ...args] = hash.split("/");
     (routes[name] || routes[""])(...args.map(decodeURIComponent));
+    Fb.margin.show(hash, Fb.nav.prev().href);
   }
 
   Fb.theme.apply();
