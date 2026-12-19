@@ -34,14 +34,52 @@
       return res.ok ? await res.json() : null;
     } catch (e) { return null; }
   }
+  // A scanned ISBN names one edition. Open Library's search answers with the *work* (all editions together),
+  // whose title is often the original-language one: a Murakami in English came back in Japanese.
+  // So the edition's own title comes first, and the work only fills what the edition lacks.
+  // Author records have the same trouble (Murakami's name is stored as 村上春樹), so when the title is in
+  // Latin letters and the name isn't, the name is taken from the record's other spellings.
+  const OL = "https://openlibrary.org";
+  const latin = t => /^[\p{Script=Latin}\p{P}\p{Zs}\d]+$/u.test(t || "");
+  const flip = t => t.includes(",") ? t.split(",").map(x => x.trim()).reverse().join(" ") : t;   // "Murakami, Haruki" -> "Haruki Murakami"
+  function nameFor(rec, title) {
+    if (!rec || !rec.name) return "";
+    if (latin(rec.name) || !latin(title)) return rec.name;
+    const others = [rec.personal_name && flip(rec.personal_name), ...(rec.alternate_names || [])]
+      .filter(n => n && latin(n) && n !== n.toUpperCase() && n.trim().includes(" "));
+    return others[0] || rec.name;
+  }
   async function byIsbn(isbn) {
-    const ol = await getJson(`${BASE}?isbn=${isbn}&fields=${FIELDS}&limit=1`);
-    const d = ol && ol.docs && ol.docs[0];
-    if (d && d.title) {
-      return { title: d.title, author: (d.author_name || []).slice(0, 2).join(" & "), year: d.first_publish_year || "", olKey: d.key || "", isbn, via: "Open Library" };
-    }
-    const g = await getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
+    const [e, ol, g] = await Promise.all([
+      getJson(`${OL}/isbn/${isbn}.json`),
+      getJson(`${BASE}?isbn=${isbn}&fields=${FIELDS},author_key&limit=1`),
+      getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`)
+    ]);
+    const d = (ol && ol.docs && ol.docs[0]) || {};
+    const ed = e && e.title ? e : null;
     const v = g && g.items && g.items[0] && g.items[0].volumeInfo;
+    if (ed || d.title) {
+      let title = ed ? (ed.subtitle && ed.title.length < 40 ? `${ed.title}: ${ed.subtitle}` : ed.title) : d.title;
+      // Some Open Library records are cut off mid-word ("…About Runn"). Mend it from Google Books, or else from
+      // another edition of the same work, but only where the longer title carries on the same word.
+      const workKey = d.key || ((ed && ed.works && ed.works[0] && ed.works[0].key) || "");
+      const mends = t => t && t.length > title.length && t.toLowerCase().startsWith(title.toLowerCase()) && /\p{L}/u.test(t[title.length]);
+      if (v && mends(v.title)) title = v.title;
+      else if (ed && workKey) {
+        const eds = await getJson(`${OL}${workKey}/editions.json?limit=50`);
+        const longer = ((eds && eds.entries) || []).map(x => x.title).filter(mends).sort((x, y) => x.length - y.length)[0];
+        if (longer) title = longer;
+      }
+      const keys = ((ed && ed.authors) || []).map(a => a && a.key).filter(Boolean);
+      if (!keys.length) keys.push(...(d.author_key || []).map(k => `/authors/${k}`));
+      const recs = await Promise.all(keys.slice(0, 2).map(k => getJson(`${OL}${k}.json`)));
+      const names = recs.map(r => nameFor(r, title)).filter(Boolean);
+      return {
+        title,
+        author: names.length ? names.join(" & ") : (d.author_name || []).slice(0, 2).join(" & "),
+        year: d.first_publish_year || "", olKey: workKey, isbn, via: "Open Library"
+      };
+    }
     if (v && v.title) {
       return { title: v.title, author: (v.authors || []).slice(0, 2).join(" & "), year: (v.publishedDate || "").slice(0, 4), olKey: "", isbn, via: "Google Books" };
     }
