@@ -191,7 +191,7 @@
       <div class="big">${s.read}</div>
       <div class="lead">${s.read === 1 ? "book" : "books"} read${s.again ? `, ${s.again} of them again` : ""}</div>
       <div class="bars" aria-hidden="true">${s.months.map((n, k) => `<div class="bar"><i style="height:${Math.round(n / max * 100)}%"></i><span>${W.MONTHS[k][0]}</span></div>`).join("")}</div>
-      ${s.rating ? fact("Your average rating", `★ ${s.rating}`) : ""}
+      ${s.rating ? fact("Your average rating", `${s.rating} of 5`) : ""}
       ${media.length ? fact("Mostly on", W.list(media)) : ""}
       ${from.length ? fact("Mostly from", W.list(from)) : ""}
       ${s.abandoned ? fact("Abandoned", W.books(s.abandoned)) : ""}
