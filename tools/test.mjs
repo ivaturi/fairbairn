@@ -243,11 +243,12 @@ t("a scanned ISBN finds the book you already have", () => {
   new Function(readFileSync(new URL("../js/catalogue.js", import.meta.url), "utf8"))();
   const pages = {
     "https://openlibrary.org/isbn/9780307389831.json": { title: "What I Talk About When I Talk About Running", authors: [{ key: "/authors/OL1A" }], works: [{ key: "/works/OL9W" }] },
-    "https://openlibrary.org/authors/OL1A.json": { name: "Haruki Murakami" },
+    "https://openlibrary.org/authors/OL1A.json": { name: "村上春樹", personal_name: "Murakami, Haruki", alternate_names: ["HARUKI MURAKAMI", "Haruki Murakami"] },
+    "https://openlibrary.org/authors/OL2A.json": { name: "Karin Boye" },
   };
   const real = globalThis.fetch;
   globalThis.fetch = async url => {
-    if (url.startsWith("https://openlibrary.org/search.json")) return { ok: true, json: async () => ({ docs: [{ key: "/works/OL9W", title: "走ることについて語るときに僕の語ること", author_name: ["村上春樹"], first_publish_year: 2007 }] }) };
+    if (url.startsWith("https://openlibrary.org/search.json")) return { ok: true, json: async () => ({ docs: [{ key: "/works/OL9W", title: "走ることについて語るときに僕の語ること", author_name: ["村上春樹"], author_key: ["OL1A"], first_publish_year: 2007 }] }) };
     return pages[url] ? { ok: true, json: async () => pages[url] } : { ok: false };
   };
   try {
@@ -256,8 +257,22 @@ t("a scanned ISBN finds the book you already have", () => {
     assert.equal(b.author, "Haruki Murakami");
     assert.equal(b.year, 2007);
     assert.equal(b.olKey, "/works/OL9W");
-    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "Okänd", works: [] };   // edition without authors: the work's author fills in
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "What I talk about", works: [] };   // edition without authors: the work's author record fills in
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).author, "Haruki Murakami");
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "走ることについて", authors: [{ key: "/authors/OL1A" }] };   // a Japanese edition keeps the Japanese name
     assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).author, "村上春樹");
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "Kallocain", authors: [{ key: "/authors/OL2A" }] };
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).author, "Karin Boye");
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "What I Talk About When I Talk About Runn", authors: [{ key: "/authors/OL1A" }] };   // a record cut short
+    pages["https://www.googleapis.com/books/v1/volumes?q=isbn:9780307389831&maxResults=1"] = { items: [{ volumeInfo: { title: "What I Talk About When I Talk About Running" } }] };
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).title, "What I Talk About When I Talk About Running");
+    delete pages["https://www.googleapis.com/books/v1/volumes?q=isbn:9780307389831&maxResults=1"];   // no Google Books: another edition mends it
+    pages["https://openlibrary.org/isbn/9780307389831.json"].works = [{ key: "/works/OL9W" }];
+    pages["https://openlibrary.org/works/OL9W/editions.json?limit=50"] = { entries: [{ title: "What I Talk About When I Talk About Running: A Memoir" }, { title: "What I Talk About When I Talk About Running" }] };
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).title, "What I Talk About When I Talk About Running");
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "Stoner", authors: [{ key: "/authors/OL2A" }], works: [{ key: "/works/OL9W" }] };
+    pages["https://openlibrary.org/works/OL9W/editions.json?limit=50"] = { entries: [{ title: "Stoner: A Novel" }] };   // a whole word: left alone
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).title, "Stoner");
   } finally { globalThis.fetch = real; }
   n++; console.log("ok scan lookup prefers the edition's title over the work's");
 }

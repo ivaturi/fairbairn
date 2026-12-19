@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.5 · Scans get the author's name and the whole title (2026-12-19)
+
+**What's new for you**
+- A scanned translation also gets the author's name as it's written on an English cover: *Haruki Murakami*, not 村上春樹.
+- Titles that Open Library stores cut off mid-word ("…About Runn") are completed from Google Books or another edition of the same book.
+
+**What we're testing**
+- That scanned books come in looking like their cover, without editing.
+
+**Known gaps**
+- Books you already scanned keep what they came in with; tap edit to fix them.
+
 ## 0.7.4 · Scans use your edition's title (2026-12-19)
 
 **What's new for you**
