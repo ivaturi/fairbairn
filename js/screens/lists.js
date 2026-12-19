@@ -27,12 +27,46 @@
       <div class="sortline"><span>${W.books(books.length)}</span>
         <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
           <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-      <div class="rows">${books.length ? books.sort(cmp).map(b => bookRow(b, meta(data, b, filter, today))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      <div class="rows slim">${books.length ? books.sort(cmp).map(b => slimRow(b, indexKey(order, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      ${books.length > 12 ? indexBar(order, books) : ""}
       <div class="grow"></div>
       ${Fb.search.html()}`, "library");
     Fb.search.wire();
+    wireIndex();
     // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
     $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
+  }
+  // A book in the library: title, then author and stars on one quiet line. No arrow: the row is the button.
+  const slimRow = (b, key) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}">
+      <div class="t">${esc(b.title)}</div>
+      <div class="a">${esc(b.author || "")}${b.rating ? ` <span class="st">${starsText(b.rating)}</span>` : ""}</div></a>`;
+
+  // The index down the right edge follows the sort: letters of the title or the author's surname,
+  // years added for newest first, stars for highest rated. Tap or slide a thumb along it to jump.
+  const initial = s => { const c = (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : "#"; };
+  function indexKey(order, b) {
+    if (order === "title") return initial(b.title.replace(/^(the|a|an)\s+/i, ""));
+    if (order === "author") return initial(lastName(b.author));
+    if (order === "rating") return b.rating ? "★".repeat(b.rating) : "–";
+    return (b.addedAt || "").slice(0, 4) || "–";
+  }
+  function indexBar(order, books) {
+    const have = new Set(books.map(b => indexKey(order, b)));
+    const keys = order === "title" || order === "author" ? ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"] : [...have];
+    const show = k => order === "rating" ? (k === "–" ? "–" : `${k.length}★`) : order === "newest" ? `’${k.slice(2)}` : k;
+    return `<nav class="index ${order}" aria-label="Jump to">${keys.map(k =>
+      `<a data-jump="${esc(k)}" class="${have.has(k) ? "" : "none"}" aria-label="${esc(k)}">${esc(show(k))}</a>`).join("")}</nav>`;
+  }
+  function wireIndex() {
+    const bar = $(".index"); if (!bar) return;
+    const jump = el => {
+      if (!el || !el.dataset || el.dataset.jump === undefined || el.classList.contains("none")) return;
+      const row = document.querySelector(`.slim-row[data-key="${CSS.escape(el.dataset.jump)}"]`);
+      if (row) row.scrollIntoView({ block: "start" });
+      $$(".index a.on").forEach(a => a.classList.remove("on")); el.classList.add("on");
+    };
+    bar.onclick = e => jump(e.target);
+    bar.addEventListener("touchmove", e => { e.preventDefault(); const t = e.touches[0]; jump(document.elementFromPoint(t.clientX, t.clientY)); }, { passive: false });
   }
   const lastName = a => (a || "").split("&")[0].trim().split(/\s+/).pop() || "~";
 
