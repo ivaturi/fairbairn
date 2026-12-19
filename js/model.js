@@ -3,7 +3,7 @@
 // Data shape: {
 //   books:    { id: { id, title, author, year?, olKey?, isbn?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
-//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", due?, returned?, addedAt, updatedAt, deleted? } }
+//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", borrowed?, due?, returned?, addedAt, updatedAt, deleted? } }
 // }
 // Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
 // A book's status is never stored: it follows from its readings, so the two can never disagree.
@@ -84,6 +84,13 @@
   const returnedOn = (data, day, bookId) => Object.values(data.copies)
     .filter(c => !c.deleted && c.returned === day && (!bookId || c.bookId === bookId) && data.books[c.bookId] && !data.books[c.bookId].deleted);
 
+  // Loans that are over: borrowed copies with a return date, newest first. (Returned today shows with its undo instead.)
+  const pastLoans = (data, bookId, today) => live(data, "copies", bookId)
+    .filter(c => c.own === "borrowed" && c.returned && c.returned !== today)
+    .sort((a, b) => (b.returned > a.returned) - (b.returned < a.returned));
+  // When a copy was borrowed: the date you gave, or else the day you logged it.
+  const borrowedOn = c => c.borrowed || (c.addedAt || "").slice(0, 10);
+
   // ---- Tidy up ----
   // Unread books nobody has touched for `months`: no reading, no copy, not kept or edited since.
   function forgotten(data, today, months = 6) {
@@ -128,18 +135,19 @@
   function activity(data) {
     const out = [];
     for (const b of liveBooks(data)) {
-      if (b.addedAt) out.push({ day: b.addedAt.slice(0, 10), at: b.addedAt, kind: "added", book: b });
+      // Sort key: the day first, then when it was recorded, so that within a day the newest is on top.
+      if (b.addedAt) out.push({ day: b.addedAt.slice(0, 10), at: b.addedAt.slice(0, 10) + "~" + b.addedAt, kind: "added", book: b });
       for (const r of readingsOf(data, b.id)) {
         const nth = readingsOf(data, b.id).filter(x => (x.start || x.end || "") <= (r.start || r.end || "")).length;
         if (r.start) out.push({ day: r.start, at: r.start + "~" + r.updatedAt, kind: "started", book: b, reading: r, nth });
         if (r.outcome && r.end) out.push({ day: r.end, at: r.end + "~~" + r.updatedAt, kind: r.outcome, book: b, reading: r, nth });
       }
       for (const c of live(data, "copies", b.id)) {
-        if (c.own === "borrowed" && c.addedAt) out.push({ day: c.addedAt.slice(0, 10), at: c.addedAt, kind: "borrowed", book: b, copy: c });
+        if (c.own === "borrowed" && borrowedOn(c)) out.push({ day: borrowedOn(c), at: borrowedOn(c) + "~" + (c.addedAt || ""), kind: "borrowed", book: b, copy: c });
         if (c.returned) out.push({ day: c.returned, at: c.returned + "~~~" + c.updatedAt, kind: "returned", book: b, copy: c });
       }
     }
-    return out.sort((x, y) => y.at.localeCompare(x.at));
+    return out.sort((x, y) => (y.at > x.at) - (y.at < x.at));   // plain code-point order: localeCompare ranks "~" below letters
   }
 
   // ---- Stats for one year ----
@@ -204,7 +212,7 @@
 
   Fb.model = {
     KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, groupByStatus, readingNow,
-    merge, daysBetween, addDays, dueSoon, returnedOn, forgotten, missingDetails, fold, search, findSame, activity, stats,
+    merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };
 })(globalThis.Fb = globalThis.Fb || {});

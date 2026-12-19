@@ -12,6 +12,7 @@
     const open = readings.find(r => !r.outcome);
     const copies = M.copiesOf(data, id);
     const givenBack = M.returnedOn(data, today, id);
+    const loans = M.pastLoans(data, id, today);
     const prev = Fb.nav.prev();
 
     const actions = open
@@ -40,6 +41,9 @@
         <div class="m">Returned today · <button class="undo" data-unreturn="${c.id}">undo</button></div></div></div>`).join("")}
       ${copies.length || givenBack.length ? "" : `<div class="m none">You don't have it.</div>`}
       <a class="addline" href="#/copy/${id}/new">+ Add a copy</a>
+
+      ${loans.length ? label("Past loans") + loans.map(c => `<a class="item past" href="#/copy/${id}/${c.id}"><div class="body">
+        <div class="t-sans">${esc(W.format(c.format))}${c.format ? ", borrowed" : "Borrowed"}</div><div class="m">${esc(W.loan(c))}</div></div>${CHEVRON}</a>`).join("") : ""}
 
       ${readings.length ? label("Readings") + readings.map(r => {
         const nth = readings.length - readings.indexOf(r);

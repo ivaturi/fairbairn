@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.4.1 · Past loans, on their real dates (2026-12-19)
+
+**What's new for you**
+
+- A borrowed copy has three dates: *Borrowed on*, *Due back* and *Returned on*. Set them to log a loan after the fact; Returned on stays empty while you still have the book.
+- Loans you've given back stay on the book's page under *Past loans* ("16 October to 2 December · returned"). Tap one to fix its dates.
+- Activity puts each loan on its real dates, and within a day the newest is on top (a return no longer sinks below unrelated books).
+
+**What we're testing**
+
+- Can you log a book you read and returned weeks ago, and does Activity then tell the story right?
+
+**Known gaps**
+
+- Loans logged before this version use the day you logged them as the borrowed date until you set it.
+
 ## 0.4.0 · Sync by itself, and a release log (2026-12-18)
 
 **What's new for you**

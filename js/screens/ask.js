@@ -50,23 +50,29 @@
     const data = S.load(), b = data.books[bookId];
     if (!b || b.deleted) return go("#/");
     const isNew = copyId === "new";
-    const c = isNew ? { format: "", own: "owned", due: "" } : data.copies[copyId];
+    const c = isNew ? { format: "", own: "owned", due: "", borrowed: "", returned: "" } : data.copies[copyId];
     if (!c || c.deleted) return go(`#/book/${bookId}`);
-    const st = { format: c.format, own: c.own, due: c.due || M.addDays(W.today(), 21) };
+    const borrowed = c.borrowed || (isNew ? W.today() : M.borrowedOn(c));
+    const st = { format: c.format, own: c.own, borrowed, due: c.due || M.addDays(borrowed, 21), returned: c.returned || "" };
 
     render(`<div class="context">${esc(b.title)}</div>
       <h1 class="ask">${isNew ? "Which copy do you have?" : W.format(c.format)}</h1>
       ${label("What it is")}${chips("format", W.FORMATS, st.format)}
       ${label("Is it yours?")}${chips("own", [["owned", "I own it"], ["borrowed", "Borrowed"]], st.own)}
       <div id="due" ${st.own === "borrowed" ? "" : "hidden"}>
+        ${label("Borrowed on")}
+        <input class="field date" id="borrowedDate" type="date" value="${st.borrowed}" aria-label="Borrowed on">
         ${label("Due back")}
         <input class="field date" id="dueDate" type="date" value="${st.due}" aria-label="Due back">
-        <a class="addline" id="cal" href="#">+ Add to calendar, with a reminder 3 days before</a>
+        <a class="addline" id="cal" href="#" ${st.returned ? "hidden" : ""}>+ Add to calendar, with a reminder 3 days before</a>
+        ${label("Returned on")}
+        <input class="field date" id="returnedDate" type="date" value="${st.returned}" aria-label="Returned on">
+        <div class="m">Leave empty while you still have it.</div>
       </div>
       <div class="grow"></div>
       <div class="bottom">
         <span class="row-actions"><button class="btn ink" id="save">${isNew ? "Add" : "Done"}</button>
-        ${isNew ? "" : `<button class="link${c.own === "borrowed" ? "" : " danger"}" id="remove">${c.own === "borrowed" ? "Returned" : "remove this copy"}</button>`}</span>
+        ${isNew ? "" : `<button class="link danger" id="remove">remove this copy</button>`}</span>
         ${leave(`#/book/${bookId}`)}</div>`, "ask");
 
     const cal = $("#cal");
@@ -74,14 +80,16 @@
     wireChips("format", v => { st.format = v || ""; }, true);
     wireChips("own", v => { st.own = v; $("#due").hidden = v !== "borrowed"; });
     $("#dueDate").onchange = e => { st.due = e.target.value; refreshCal(); };
+    $("#borrowedDate").onchange = e => { st.borrowed = e.target.value; };
+    $("#returnedDate").onchange = e => { st.returned = e.target.value; cal.hidden = !!st.returned; };
     refreshCal();
     $("#save").onclick = () => {
-      const rec = { format: st.format, own: st.own, due: st.own === "borrowed" ? st.due : "" };
+      const loan = st.own === "borrowed";
+      const rec = { format: st.format, own: st.own, due: loan ? st.due : "", borrowed: loan ? st.borrowed : "", returned: loan ? st.returned : "" };
       if (isNew) S.addCopy(Object.assign({ bookId }, rec)); else S.updateCopy(copyId, rec);
       go(`#/book/${bookId}`);
     };
-    if (!isNew && c.own === "borrowed") $("#remove").onclick = () => { S.returnCopy(copyId, W.today()); go(`#/book/${bookId}`); };
-    if (!isNew && c.own !== "borrowed") armTwice($("#remove"), "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
+    if (!isNew) armTwice($("#remove"), "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
   }
 
   // ---- A reading: what it was on, when it started and ended ----
@@ -200,7 +208,7 @@
       if (Fb.ui.app.dataset.view !== "added") return;   // left already
       if (st.status === "reading") S.addReading({ bookId: id, start: W.today() });
       if (st.status === "read") S.addReading({ bookId: id, outcome: "finished" });
-      if (st.copy) S.addCopy({ bookId: id, own: st.copy, due: st.copy === "borrowed" ? M.addDays(W.today(), 21) : "" });
+      if (st.copy) S.addCopy(st.copy === "borrowed" ? { bookId: id, own: "borrowed", borrowed: W.today(), due: M.addDays(W.today(), 21) } : { bookId: id, own: "owned" });
       if (st.from) S.updateBook(id, { from: st.from });
       go(next || Fb.nav.prev().href);   // back to where you were adding from
     }
