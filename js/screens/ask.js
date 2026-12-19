@@ -50,21 +50,30 @@
     const data = S.load(), b = data.books[bookId];
     if (!b || b.deleted) return go("#/");
     const isNew = copyId === "new";
-    const c = isNew ? { format: "", own: "owned", due: "", borrowed: "", returned: "" } : data.copies[copyId];
+    const c = isNew ? { format: "", own: "owned", lender: M.LIBRARY, due: "", borrowed: "", returned: "" } : data.copies[copyId];
     if (!c || c.deleted) return go(`#/book/${bookId}`);
     const borrowed = c.borrowed || (isNew ? W.today() : M.borrowedOn(c));
-    const st = { format: c.format, own: c.own, borrowed, due: c.due || M.addDays(borrowed, 21), returned: c.returned || "" };
+    const st = { format: c.format, own: c.own, lender: c.lender || "", borrowed, due: c.due || (isNew ? M.addDays(borrowed, 21) : ""), returned: c.returned || "" };
+    const known = M.lenders(data).slice(0, 4);
+    if (st.lender && !known.includes(st.lender)) known.push(st.lender);
 
     render(`<div class="context">${esc(b.title)}</div>
       <h1 class="ask">${isNew ? "Which copy do you have?" : W.format(c.format)}</h1>
       ${label("What it is")}${chips("format", W.FORMATS, st.format)}
       ${label("Is it yours?")}${chips("own", [["owned", "I own it"], ["borrowed", "Borrowed"]], st.own)}
       <div id="due" ${st.own === "borrowed" ? "" : "hidden"}>
+        ${label("From")}
+        ${chips("lender", known.map(n => [n, n]), st.lender)}
+        <input class="field" id="lenderName" type="text" autocomplete="off" placeholder="Someone else…" aria-label="Borrowed from">
         ${label("Borrowed on")}
         <input class="field date" id="borrowedDate" type="date" value="${st.borrowed}" aria-label="Borrowed on">
         ${label("Due back")}
-        <input class="field date" id="dueDate" type="date" value="${st.due}" aria-label="Due back">
-        <a class="addline" id="cal" href="#" ${st.returned ? "hidden" : ""}>+ Add to calendar, with a reminder 3 days before</a>
+        <div id="dueSet" ${st.due ? "" : "hidden"}>
+          <input class="field date" id="dueDate" type="date" value="${st.due}" aria-label="Due back">
+          <button class="link" id="noDue">no due date</button>
+          <a class="addline" id="cal" href="#" ${st.returned ? "hidden" : ""}>+ Add to calendar, with a reminder 3 days before</a>
+        </div>
+        <button class="addline" id="setDue" ${st.due ? "hidden" : ""}>No due date · + set one</button>
         ${label("Returned on")}
         <input class="field date" id="returnedDate" type="date" value="${st.returned}" aria-label="Returned on">
         <div class="m">Leave empty while you still have it.</div>
@@ -76,16 +85,29 @@
         ${leave(`#/book/${bookId}`)}</div>`, "ask");
 
     const cal = $("#cal");
-    const refreshCal = () => { cal.href = Fb.calendar.href(b, st.due); cal.setAttribute("download", "fairbairn-due.ics"); };
+    const refreshCal = () => { if (!st.due) return; cal.href = Fb.calendar.href(b, st.due); cal.setAttribute("download", "fairbairn-due.ics"); };
     wireChips("format", v => { st.format = v || ""; }, true);
     wireChips("own", v => { st.own = v; $("#due").hidden = v !== "borrowed"; });
     $("#dueDate").onchange = e => { st.due = e.target.value; refreshCal(); };
+    const showDue = on => { $("#dueSet").hidden = !on; $("#setDue").hidden = on; };
+    $("#noDue").onclick = () => { st.due = ""; showDue(false); };
+    $("#setDue").onclick = () => { st.due = M.addDays(st.borrowed || W.today(), 21); $("#dueDate").value = st.due; refreshCal(); showDue(true); };
+    wireChips("lender", v => {
+      st.lender = v || ""; $("#lenderName").value = "";
+      // A library sets a due date; a friend usually doesn't.
+      if (isNew) { st.due = v === M.LIBRARY ? M.addDays(st.borrowed || W.today(), 21) : ""; $("#dueDate").value = st.due; refreshCal(); showDue(!!st.due); }
+    }, true);
+    $("#lenderName").oninput = e => {
+      st.lender = e.target.value.trim();
+      $$('.chips[data-name="lender"] .chip').forEach(x => x.classList.remove("on"));
+      if (isNew && st.lender && st.due) { st.due = ""; showDue(false); }
+    };
     $("#borrowedDate").onchange = e => { st.borrowed = e.target.value; };
     $("#returnedDate").onchange = e => { st.returned = e.target.value; cal.hidden = !!st.returned; };
     refreshCal();
     $("#save").onclick = () => {
       const loan = st.own === "borrowed";
-      const rec = { format: st.format, own: st.own, due: loan ? st.due : "", borrowed: loan ? st.borrowed : "", returned: loan ? st.returned : "" };
+      const rec = { format: st.format, own: st.own, lender: loan ? st.lender : "", due: loan ? st.due : "", borrowed: loan ? st.borrowed : "", returned: loan ? st.returned : "" };
       if (isNew) S.addCopy(Object.assign({ bookId }, rec)); else S.updateCopy(copyId, rec);
       go(`#/book/${bookId}`);
     };

@@ -93,9 +93,10 @@
 
   function copyMeta(c, today) {
     if (c.own !== "borrowed") return "Owned";
-    if (!c.due) return "Borrowed";
+    const who = `Borrowed${c.lender ? ` from ${esc(c.lender)}` : ""}`;
+    if (!c.due) return who;
     const n = M.daysBetween(today, c.due);
-    return `Borrowed · due back <span class="due">${esc(W.dayThisYear(c.due))}</span>${n <= 3 ? ` (${esc(W.inDays(n))})` : ""}`;
+    return `${who} · due back <span class="due">${esc(W.dayThisYear(c.due))}</span>${n <= 3 ? ` (${esc(W.inDays(n))})` : ""}`;
   }
 
   Fb.screens = Object.assign(Fb.screens || {}, { book });

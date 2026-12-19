@@ -194,6 +194,15 @@ t("same-day events: one without a time doesn't sink below ones with a time", () 
   const d = data({ x: book("x", { addedAt: "2026-12-18T07:00:00Z" }) }, {}, { c: copy("c", "x", { own: "borrowed", returned: "2026-12-18", addedAt: "2026-12-18T07:00:00Z", updatedAt: "2026-12-18T08:00:00Z" }) });
   assert.equal(S.activity(d)[0].kind, "returned");
 });
+t("lenders: the library first, then people by most recent loan; words say who", () => {
+  const d = data({ x: book("x") }, {}, {
+    a: copy("a", "x", { own: "borrowed", lender: "Anna", borrowed: "2026-10-01" }),
+    b: copy("b", "x", { own: "borrowed", lender: "Erik", borrowed: "2026-11-01" }),
+    c: copy("c", "x", { own: "borrowed", lender: "the library", borrowed: "2026-12-01" }) });
+  assert.deepEqual(S.lenders(d), ["the library", "Erik", "Anna"]);
+  assert.equal(W.copyMeta({ own: "borrowed", lender: "Anna", due: "" }), "Borrowed from Anna");
+  assert.equal(W.loan({ lender: "Anna", borrowed: "2026-10-16", returned: "2026-12-02" }), "From Anna · 16 October to 2 December");
+});
 t("isbn: barcodes, typed numbers, ISBN-10 to 13, bad check digits", () => {
   assert.equal(I.isBookBarcode("9780141182636"), true);
   assert.equal(I.isBookBarcode("9780141182637"), false);       // wrong check digit
