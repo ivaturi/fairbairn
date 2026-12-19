@@ -216,3 +216,12 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .version li + li { margin-top: 6px; }
 .version em { font-style: normal; color: var(--ink); }
 .item.past .t-sans { color: var(--soft); }
+.between { font-family: var(--serif); font-size: 22px; line-height: 1.3; margin-top: 18px; }
+.tidyline { margin-top: 10px; }
+/* Home: room to breathe */
+.home-head { align-items: center; }
+.ways { display: flex; justify-content: space-between; margin-top: 34px; padding: 0 6px; color: var(--faint); }
+.ways a { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .04em; min-width: 56px; }
+.ways svg { stroke-width: 1.2; }
+.heading.roomy { margin-top: 48px; }
+.rows.roomy { gap: 28px; margin-top: 24px; }

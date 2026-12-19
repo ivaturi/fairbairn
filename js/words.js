@@ -65,12 +65,16 @@
 
   // A copy as a quiet line: "Owned · on the iPad", "Borrowed · due back 8 January"
   function copyMeta(c) {
-    if (c.own === "borrowed") return c.due ? `Borrowed · due back ${dayThisYear(c.due)}` : "Borrowed";
+    if (c.own === "borrowed") return [`Borrowed${c.lender ? ` from ${c.lender}` : ""}`, c.due ? `due back ${dayThisYear(c.due)}` : ""].filter(Boolean).join(" · ");
     return "Owned";
   }
 
   // A loan that's over: "16 October to 2 December · returned"
-  const loan = c => `${c.borrowed ? `${dayThisYear(c.borrowed)} to ` : "Returned "}${dayThisYear(c.returned)}${c.borrowed ? " · returned" : ""}`;
+  const loan = c => {
+    const when = c.borrowed ? `${dayThisYear(c.borrowed)} to ${dayThisYear(c.returned)}` : `returned ${dayThisYear(c.returned)}`;
+    const line = c.lender ? `from ${c.lender} · ${when}` : when;
+    return line.charAt(0).toUpperCase() + line.slice(1);
+  };
 
   // A moment, in local time: "today at 07:24", "yesterday at 21:10", "17 December at 09:02"
   function when(isoTime) {
