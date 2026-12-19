@@ -7,6 +7,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the P
 **What's new for you**
 
 - The top line is just *‹ Back* on the left; the FAIRBAIRN mark on the right is the way home. The extra *· Home* is gone.
+- The mark is stronger: a slightly larger red spine and FAIRBAIRN in ink, so it reads as a logo you can tap.
 
 **What we're testing**
 
