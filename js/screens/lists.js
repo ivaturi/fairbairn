@@ -185,12 +185,13 @@
     const from = s.sources.slice(0, 2).map(([f, n]) => `${esc(f)} (${n})`);
 
     render(`${back("#/", "Home")}
-      <div class="yearline"><h1 class="heading">${y}</h1>
+      <h1 class="heading">Stats</h1>
+      <div class="yearline"><span class="year">${y}</span>
         ${hasPrev ? `<a class="quiet" href="#/stats/${prev}">‹ ${prev}</a>` : ""}${hasNext ? `<a class="quiet" href="#/stats/${next}">${next} ›</a>` : ""}</div>
       <div class="big">${s.read}</div>
       <div class="lead">${s.read === 1 ? "book" : "books"} read${s.again ? `, ${s.again} of them again` : ""}</div>
       <div class="bars" aria-hidden="true">${s.months.map((n, k) => `<div class="bar"><i style="height:${Math.round(n / max * 100)}%"></i><span>${W.MONTHS[k][0]}</span></div>`).join("")}</div>
-      ${s.rating ? fact("Your average rating", `★ ${s.rating}`) : ""}
+      ${s.rating ? fact("Your average rating", `${s.rating} of 5`) : ""}
       ${media.length ? fact("Mostly on", W.list(media)) : ""}
       ${from.length ? fact("Mostly from", W.list(from)) : ""}
       ${s.abandoned ? fact("Abandoned", W.books(s.abandoned)) : ""}

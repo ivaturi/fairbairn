@@ -187,7 +187,8 @@ em { font-style: normal; }
 .entry em { font-family: var(--serif); font-size: 15px; color: var(--ink); }
 
 /* ---- Stats ---- */
-.yearline { display: flex; align-items: baseline; gap: 14px; }
+.yearline { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.yearline .year { font-family: var(--serif); font-size: 21px; }
 .big { font-family: var(--serif); font-size: 72px; line-height: 1; margin-top: 26px; }
 .bars { display: flex; gap: 6px; height: 64px; margin-top: 34px; align-items: flex-end; }
 .bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
@@ -237,8 +238,9 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .slim-row { display: block; scroll-margin-top: 16px; }
 .slim-row .t { font-family: var(--serif); font-size: 18px; line-height: 1.25; }
 .slim-row .a { font-family: var(--serif); font-size: 14px; color: var(--soft); margin-top: 2px; }
-.slim-row .dots { display: inline-flex; gap: 4px; margin-left: 9px; vertical-align: middle; }
-.slim-row .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--spine); opacity: .75; }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.slim-row .dots { margin-left: 9px; }
+.dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--spine); opacity: .75; }
 .index { position: fixed; right: max(6px, calc(50vw - 240px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center;
   font-family: var(--sans); font-size: 10px; line-height: 1; color: var(--soft); touch-action: none; user-select: none; -webkit-user-select: none; z-index: 5; }
 .index a { padding: 2.5px 6px; }

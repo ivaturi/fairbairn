@@ -30,7 +30,8 @@
     <rect x="0.5" y="0.5" width="15" height="43" rx="2" fill="var(--spine)"/><g fill="var(--spine-band)"><rect x="0.5" y="5" width="15" height="1.4" opacity=".55"/>
     <rect x="0.5" y="38.6" width="15" height="1.4" opacity=".55"/></g></svg>`;
   const MARK = `<a class="mark" href="#/" aria-label="Fairbairn, home">${SPINE_SMALL}<span>Fairbairn</span></a>`;
-  const back = (href, text) => `<div class="topline"><nav class="way"><a class="back" href="${href}">‹ ${esc(text)}</a></nav>${MARK}</div>`;
+  // The mark (top right) always goes home, so a back link to Home would say the same thing twice.
+  const back = (href, text) => `<div class="topline"><nav class="way">${href === "#/" ? "" : `<a class="back" href="${href}">‹ ${esc(text)}</a>`}</nav>${MARK}</div>`;
   const label = text => `<div class="label">${esc(text)}</div>`;
   const CHEVRON = `<svg class="chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
   const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
@@ -45,8 +46,8 @@
   const bookRow = (b, metaHtml, href = `#/book/${b.id}`) => `<a class="book-row" href="${href}">
       <div class="body"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}${metaHtml ? `<div class="m">${metaHtml}</div>` : ""}</div>${CHEVRON}</a>`;
 
-  // ★★★★☆ as text, for lists
-  const starsText = n => n > 0 ? "★".repeat(n) : "";
+  // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
+  const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
 
   Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});

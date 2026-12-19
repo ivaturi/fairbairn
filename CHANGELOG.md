@@ -2,6 +2,29 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.3 · Dots everywhere (2026-12-19)
+
+**What's new for you**
+- Stats and Activity show ratings as small red dots, like the Library. Your average reads "4.1 of 5".
+
+**What we're testing**
+- That ratings read the same on every screen.
+
+**Known gaps**
+- Rating a book on its page still uses star buttons.
+
+## 0.7.2 · One way home (2026-12-19)
+
+**What's new for you**
+- Screens one step from Home no longer show "‹ Home": the FAIRBAIRN mark in the top right takes you there.
+- Stats has a title, with the year under it.
+
+**What we're testing**
+- That the mark alone is a clear enough way home.
+
+**Known gaps**
+- None known.
+
 ## 0.7.1 · Look opens a new tab (2026-12-19)
 
 **What's new for you**
