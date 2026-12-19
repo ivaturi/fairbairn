@@ -54,6 +54,7 @@
       ${b.from ? `<a class="item" href="#/edit/${id}/from"><div class="body"><div class="t">${esc(b.from)}</div></div></a>`
                : `<a class="addline" href="#/edit/${id}/from">+ Where did it come from?</a>`}
       <div class="foot"></div>`, "book");
+    Fb.float.attach();
 
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, today); book(id); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); book(id); });

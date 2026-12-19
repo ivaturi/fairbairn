@@ -1,4 +1,4 @@
-// The one box for finding and adding books, at the bottom of Home and the Library.
+// The one box for finding and adding books: at the bottom of Home, and following you on other pages (js/float.js).
 // Tapping it turns the screen it sits on into search: the box moves to the top (by CSS only,
 // so the keyboard stays up), everything else hides, and results appear under it.
 // Results: your authors, your titles, then books from Open Library to add with one tap,
@@ -74,6 +74,9 @@
 
     q.addEventListener("input", () => { online = []; draw(); lookup(); });
     q.addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
+    // Words carried over from a find in the Library ("+ Add … as a new book"): search for them here.
+    const carried = sessionStorage.getItem("fb.search");
+    if (carried) { sessionStorage.removeItem("fb.search"); q.value = carried; open(); draw(); lookup(); }
   }
 
   function statusLine(data, b) {
@@ -82,5 +85,5 @@
       + (b.from ? " · " + b.from.trim() : "");
   }
 
-  Fb.search = { html, wire, statusLine };
+  Fb.search = { html, wire, statusLine, BARCODE };
 })(globalThis.Fb = globalThis.Fb || {});

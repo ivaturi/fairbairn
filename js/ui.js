@@ -7,6 +7,7 @@
     app.className = "";
     app.innerHTML = `<div class="fade page">${html}</div>`;
     app.dataset.view = view;
+    window.onscroll = null;   // a page that follows the scroll (js/float.js) sets its own
     window.scrollTo(0, 0);
     return app;
   }
