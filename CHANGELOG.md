@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.2 · One way home (2026-12-19)
+
+**What's new for you**
+- Screens one step from Home no longer show "‹ Home": the FAIRBAIRN mark in the top right takes you there.
+- Stats has a title, with the year under it.
+
+**What we're testing**
+- That the mark alone is a clear enough way home.
+
+**Known gaps**
+- Stats still shows ratings as stars.
+
 ## 0.7.1 · Look opens a new tab (2026-12-19)
 
 **What's new for you**

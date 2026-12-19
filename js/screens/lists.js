@@ -185,7 +185,8 @@
     const from = s.sources.slice(0, 2).map(([f, n]) => `${esc(f)} (${n})`);
 
     render(`${back("#/", "Home")}
-      <div class="yearline"><h1 class="heading">${y}</h1>
+      <h1 class="heading">Stats</h1>
+      <div class="yearline"><span class="year">${y}</span>
         ${hasPrev ? `<a class="quiet" href="#/stats/${prev}">‹ ${prev}</a>` : ""}${hasNext ? `<a class="quiet" href="#/stats/${next}">${next} ›</a>` : ""}</div>
       <div class="big">${s.read}</div>
       <div class="lead">${s.read === 1 ? "book" : "books"} read${s.again ? `, ${s.again} of them again` : ""}</div>

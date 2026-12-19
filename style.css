@@ -187,7 +187,8 @@ em { font-style: normal; }
 .entry em { font-family: var(--serif); font-size: 15px; color: var(--ink); }
 
 /* ---- Stats ---- */
-.yearline { display: flex; align-items: baseline; gap: 14px; }
+.yearline { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.yearline .year { font-family: var(--serif); font-size: 21px; }
 .big { font-family: var(--serif); font-size: 72px; line-height: 1; margin-top: 26px; }
 .bars { display: flex; gap: 6px; height: 64px; margin-top: 34px; align-items: flex-end; }
 .bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
