@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.1 · Look opens a new tab (2026-12-19)
+
+**What's new for you**
+- In Settings › Sharing, *Look* opens your shared page in a new tab, so Settings stays where you left it.
+
+**What we're testing**
+- That checking your page is quicker when you don't lose your place.
+
+**Known gaps**
+- In the home-screen app, iOS may open the page in Safari rather than a tab.
+
 ## 0.7.0 · Share what you're reading (2026-12-19)
 
 **What's new for you**

@@ -24,7 +24,7 @@
         <input class="field" id="name" type="text" autocomplete="given-name" placeholder="e.g. Abhi" value="${esc(p.name)}">
         ${label("Your link")}
         <div class="linkbox" id="link">${esc(linkFor(id))}</div>
-        <div class="row-actions"><button class="btn ink" id="send">Share link</button><button class="btn plain" id="copy">Copy</button><a class="btn plain" href="#/shared/${esc(id)}">Look</a></div>
+        <div class="row-actions"><button class="btn ink" id="send">Share link</button><button class="btn plain" id="copy">Copy</button><a class="btn plain" href="${esc(linkFor(id))}" target="_blank" rel="noopener">Look</a></div>
         <p class="aside">Turn it off any time: the page is deleted and the link stops working. Your loans, where books came from and anything else stay private.</p>`
       : ""}
       ${message ? `<p class="flash">${esc(message)}</p>` : ""}`, "sharing");
