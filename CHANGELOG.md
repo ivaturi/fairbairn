@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.8.0 · The box follows you (2026-12-19)
+
+**What's new for you**
+- The Library opens with a "Find in your library" box under the filters. Typing narrows the list as you go ("2 of 102"), and a line under the matches adds what you typed as a new book.
+- On every page except Home and Settings, the box hides while you scroll down and slides back in at the bottom, under your thumb, at the first flick up. On the Library it finds; elsewhere it's the same search-or-add box as Home.
+
+**What we're testing**
+- That with 100+ books you can always reach search and add, without it getting in the way of browsing.
+
+**Known gaps**
+- On an iPad the app is still a phone-width column.
+
 ## 0.7.5 · Scans get the author's name and the whole title (2026-12-19)
 
 **What's new for you**
