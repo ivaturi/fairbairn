@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.7.4 · Scans use your edition's title (2026-12-19)
+
+**What's new for you**
+- A scanned book takes the title and author of the edition in your hands. A Murakami in English now comes in as *What I Talk About When I Talk About Running*, not its Japanese original.
+
+**What we're testing**
+- That scanned translations come in under the name on their cover.
+
+**Known gaps**
+- Books you already scanned keep their old title; tap edit to fix them.
+- Searching by typing still shows each book's main title, which can be the original language.
+
 ## 0.7.3 · Dots everywhere (2026-12-19)
 
 **What's new for you**

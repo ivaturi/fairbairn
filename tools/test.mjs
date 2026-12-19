@@ -238,6 +238,30 @@ t("a scanned ISBN finds the book you already have", () => {
   assert.equal(S.findSame(d, { isbn: "9780141182636", title: "\u0000", author: "\u0000" }).id, "Stoner");
   assert.equal(S.findSame(d, { isbn: "9780804429573", title: "\u0000", author: "\u0000" }), undefined);
 });
+// Async: a scanned ISBN takes the edition's title, not the work's (which may be the original language).
+{
+  new Function(readFileSync(new URL("../js/catalogue.js", import.meta.url), "utf8"))();
+  const pages = {
+    "https://openlibrary.org/isbn/9780307389831.json": { title: "What I Talk About When I Talk About Running", authors: [{ key: "/authors/OL1A" }], works: [{ key: "/works/OL9W" }] },
+    "https://openlibrary.org/authors/OL1A.json": { name: "Haruki Murakami" },
+  };
+  const real = globalThis.fetch;
+  globalThis.fetch = async url => {
+    if (url.startsWith("https://openlibrary.org/search.json")) return { ok: true, json: async () => ({ docs: [{ key: "/works/OL9W", title: "走ることについて語るときに僕の語ること", author_name: ["村上春樹"], first_publish_year: 2007 }] }) };
+    return pages[url] ? { ok: true, json: async () => pages[url] } : { ok: false };
+  };
+  try {
+    const b = await globalThis.Fb.catalogue.byIsbn("9780307389831");
+    assert.equal(b.title, "What I Talk About When I Talk About Running");
+    assert.equal(b.author, "Haruki Murakami");
+    assert.equal(b.year, 2007);
+    assert.equal(b.olKey, "/works/OL9W");
+    pages["https://openlibrary.org/isbn/9780307389831.json"] = { title: "Okänd", works: [] };   // edition without authors: the work's author fills in
+    assert.equal((await globalThis.Fb.catalogue.byIsbn("9780307389831")).author, "村上春樹");
+  } finally { globalThis.fetch = real; }
+  n++; console.log("ok scan lookup prefers the edition's title over the work's");
+}
+
 // Async: sync against a stand-in GitHub. A change made while a sync is in flight must survive.
 {
   const gist = { content: null };
