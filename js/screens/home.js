@@ -1,6 +1,6 @@
-// Home: the books you're reading now. Above them only the name; under them a few quiet lines
-// only when something is due back; at the bottom, the box to search or add, and the ways
-// into the library, the unread shelf, activity and stats.
+// Home: the books you are reading now, with room around them. Under the name, four quiet labelled
+// icons lead to the library, the unread shelf, activity and stats; under the books, a red line only
+// when something is due back; at the bottom, only the box to search or add, and the scan button.
 (function (Fb) {
   const { esc, render, $$, bookRow, GEAR, CHEVRON, SHELF, BOOKMARK, HISTORY, BARS } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -24,18 +24,17 @@
         : `<p class="between">Between books. Time for a library visit?</p>
            <p class="empty">Spot something you like? Scan it or type the title below.</p>`;
 
-    render(`<header class="masthead">
-        <div><div class="name">Fairbairn</div><div class="motto">keeper of your red book</div></div>
-        <nav class="icons">
-          <a class="icon" href="#/library/all" aria-label="Library, ${total} books">${SHELF}</a>
-          <a class="icon" href="#/library/unread" aria-label="Unread, ${groups.unread.length} books">${BOOKMARK}</a>
-          <a class="icon" href="#/activity" aria-label="Activity">${HISTORY}</a>
-          <a class="icon" href="#/stats/${today.slice(0, 4)}" aria-label="Stats">${BARS}</a>
-          <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
-        </nav>
+    // The way out to everything else: four quiet, labelled icons under the name. The bottom is for adding.
+    const year = today.slice(0, 4);
+    const ways = [["#/library/all", "Library", SHELF, `Library, ${W.books(total)}`], ["#/library/unread", "Unread", BOOKMARK, `Unread, ${W.books(groups.unread.length)}`],
+      ["#/activity", "Activity", HISTORY, "Activity"], [`#/stats/${year}`, "Stats", BARS, "Stats"]];
+    render(`<header class="masthead home-head">
+        <div class="name">Fairbairn</div>
+        <a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a>
       </header>
-      <h1 class="heading">Reading now</h1>
-      <div class="rows">${list}</div>
+      <nav class="ways">${ways.map(([href, word, icon, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${icon}<span>${word}</span></a>`).join("")}</nav>
+      <h1 class="heading roomy">Reading now</h1>
+      <div class="rows roomy">${list}</div>
       ${quietLines(data, today, groups)}
       <div class="grow"></div>
       ${Fb.search.html()}

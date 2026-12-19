@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.5.0 · A Home that breathes (2026-12-19)
+
+**What's new for you**
+
+- Home is calmer: just your reading, with room around it. Under the name, four quiet icons with labels lead to *Library*, *Unread*, *Activity* and *Stats*; the bottom is only for adding a book (search and scan).
+- Between books, Home says *Time to pick the next one?* and opens your unread shelf in one tap. With nothing unread: *Time for a library visit?*
+- Only a book due back shows under your reading, in red, with *Returned*. Tidy up moved to the top of the Library, shown only when there's something to tidy.
+- Loans say who you borrowed from: *the library*, people you've borrowed from before, or someone new. A book from the library gets a due date three weeks out; one from a friend has none unless you set it, and the due date can be cleared.
+
+**What we're testing**
+
+- Does Home feel calm enough to open many times a day, and is everything else still easy to find?
+
+**Known gaps**
+
+- Home no longer shows how many books are in the Library and Unread; the counts are inside.
+
 ## 0.4.2 · Activity by kind (2026-12-19)
 
 **What's new for you**
