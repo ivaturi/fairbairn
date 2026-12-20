@@ -314,6 +314,14 @@ t("store: shelve puts many books on a shelf in one go, and takes them off", () =
   assert.equal(M.shelvesList(S.load()).length, 0);
   assert.ok(S.load().books[b.id], "the books stay");
 });
+t("store: an automatic shelf can take your own name, and go back to the usual one", () => {
+  assert.equal(M.autoName(S.load(), "mine"), "");
+  S.nameAuto("mine", "At home");
+  assert.equal(M.autoName(S.load(), "mine"), "At home");
+  S.nameAuto("mine", "");
+  assert.equal(M.autoName(S.load(), "mine"), "");
+  assert.equal(M.autoName({ books: {} }, "mine"), "");                 // older data has no names yet
+});
 t("sharing: a chosen shelf shows its titles; others and deleted shelves don't", () => {
   const d = Object.assign(M.empty(), { books: { a: book("a", { title: "Kallocain", author: "Karin Boye", from: "Anna" }) } });
   d.shelves = { s1: { id: "s1", name: "Swedish", addedAt: "1" }, s2: { id: "s2", name: "Private", addedAt: "2" } };
