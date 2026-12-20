@@ -2,6 +2,19 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.5 · Home on one screen (2026-12-20)
+
+**What's new for you**
+- Home fits on one phone screen with four books on the go. The title page is smaller and starts higher, with the settings gear on the same line as the name, centred on it. The gaps are tighter.
+- Each book's shelves now share its meta line ("On paper · day 67 · *Places and history*"), so a book takes three lines.
+- No arrows on Home's rows: the whole row is the button, as in the Library.
+
+**What we're testing**
+- That everything on Home is visible at a glance, without scrolling.
+
+**Known gaps**
+- With six or more books on the go, Home still scrolls.
+
 ## 0.10.4 · Home's search stays in reach (2026-12-20)
 
 **What's new for you**
