@@ -10,16 +10,37 @@
 
   // Scrolling down tucks the bar away; scrolling up brings it back. `inline` bars sit in the page
   // near the top and only float once you're past them.
+  // While you're typing in the box (or it holds words), it stays exactly where it is: the keyboard
+  // and a list that shrinks as you type both scroll the page, and that mustn't move the box away.
   function follow(bar, inline) {
     let lastY = scrollY;
+    const input = bar.querySelector("input");
+    const busy = () => document.activeElement === input || !!input.value.trim();
     const place = () => {
       const y = scrollY, d = y - lastY;
+      if (busy()) { bar.classList.remove("tucked"); lastY = y; return; }
       if (inline) bar.classList.toggle("floating", y > SHOW_BELOW);
       if (Math.abs(d) > 4) { bar.classList.toggle("tucked", d > 0 && y > SHOW_BELOW); lastY = y; }
       if (y <= SHOW_BELOW) bar.classList.remove("tucked");
     };
     window.onscroll = place;
+    input.addEventListener("blur", place);
     place();
+    keepAboveKeyboard(bar);
+  }
+
+  // iPhone Safari keeps a fixed box at the bottom of the page, behind the keyboard. The visual
+  // viewport says how much of the screen the keyboard covers, so the box sits just above it.
+  function keepAboveKeyboard(bar) {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const lift = () => {
+      const covered = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+      bar.style.bottom = covered > 1 && bar.classList.contains("floating") ? covered + "px" : "";
+    };
+    vv.onresize = lift;
+    vv.onscroll = lift;
+    lift();
   }
 
   function attach() {
