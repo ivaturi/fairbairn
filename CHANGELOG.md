@@ -2,6 +2,29 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.17 · Find jumps to the top (2026-12-20)
+
+**What's new for you**
+- On the Library and every shelf, tapping the find box brings it to the top, under the page's name, with the list right below. That's the same as the search box on Activity. It stays there while it holds words.
+
+**What we're testing**
+- Whether one behaviour for every box at the bottom feels right.
+
+**Known gaps**
+- Checked in a simulated iPhone only.
+
+## 0.10.16 · The search box stays put while you type (2026-12-20)
+
+**What's new for you**
+- On the Library, shelves, Activity and other pages, the box at the bottom no longer jumps away or hides while you type. Before, the shrinking list or the keyboard scrolled the page and the box tucked away or went back to the top.
+- On iPhone, the floating box sits just above the keyboard instead of behind it.
+
+**What we're testing**
+- Whether typing in the bottom box now feels steady on the phone.
+
+**Known gaps**
+- Checked in a simulated iPhone only; the real keyboard needs your phone.
+
 ## 0.10.15 · Name the automatic shelves (2026-12-20)
 
 **What's new for you**
