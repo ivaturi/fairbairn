@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.7 · A calmer reading list (2026-12-20)
+
+**What's new for you**
+- Home's Reading now list is set a size smaller (titles, authors and the meta line), so it reads calmer.
+
+**What we're testing**
+- Whether smaller type is enough to take the clutter out of Home.
+
+**Known gaps**
+- None new.
+
 ## 0.10.6 · A shelf's name stays with you (2026-12-20)
 
 **What's new for you**
