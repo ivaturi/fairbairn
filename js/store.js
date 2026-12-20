@@ -153,14 +153,15 @@
     return again;
   }
 
-  // Writes one record (a patch over what's there), stamps it, saves, and syncs in the background.
-  function put(kind, rec) {
-    const data = load();
-    data[kind][rec.id] = Object.assign({}, data[kind][rec.id], rec, { updatedAt: now() });
+  // Writes records (each a patch over what's there), stamps them, saves once, and syncs in the background.
+  function putAll(kind, recs) {
+    const data = load(), at = now();
+    for (const rec of recs) data[kind][rec.id] = Object.assign({}, data[kind][rec.id], rec, { updatedAt: at });
     save(data);
     sync().catch(() => {});
-    return data[kind][rec.id];
+    return recs.map(r => data[kind][r.id]);
   }
+  const put = (kind, rec) => putAll(kind, [rec])[0];
 
   Fb.store = {
     ENV, load, sync,
@@ -211,6 +212,15 @@
     updateCopy: (id, patch) => put("copies", Object.assign({ id }, patch)),
     deleteCopy: id => put("copies", { id, deleted: true }),
     returnCopy: (id, day) => put("copies", { id, returned: day }),
-    unreturnCopy: id => put("copies", { id, returned: "" })
+    unreturnCopy: id => put("copies", { id, returned: "" }),
+
+    addShelf: name => put("shelves", { id: newId(), name, addedAt: now() }),
+    renameShelf: (id, name) => put("shelves", { id, name }),
+    // The shelf goes; the books stay in your library.
+    deleteShelf: id => put("shelves", { id, deleted: true }),
+    undeleteShelf: id => put("shelves", { id, deleted: false }),
+    // Puts the books on the shelf (on = true) or takes them off, in one save.
+    shelve: (shelfId, bookIds, on) => putAll("placements",
+      bookIds.map(bookId => ({ id: M.placementId(shelfId, bookId), shelfId, bookId, deleted: !on })))
   };
 })(globalThis.Fb = globalThis.Fb || {});

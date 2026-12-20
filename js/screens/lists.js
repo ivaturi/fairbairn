@@ -9,43 +9,157 @@
   // The shelves: what you have, what you've borrowed, what you still need to get.
   const SHELVES = [["mine", "on your shelf", "On your shelf"], ["borrowed", "borrowed", "Borrowed"], ["toget", "to get", "To get"]];
 
-  function library(filter = "all") {
+  // Books ticked in select mode. Kept across redraws (a sync can redraw the page mid-pick) and
+  // across filters, so you can tick in Unread, then in Read; cleared when you leave select mode.
+  const picked = new Set();
+  const sortBooks = (books, order) => books.sort({
+    newest: (x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""),
+    title: (x, y) => x.title.localeCompare(y.title),
+    author: (x, y) => lastName(x.author).localeCompare(lastName(y.author)) || x.title.localeCompare(y.title),
+    rating: (x, y) => (y.rating || 0) - (x.rating || 0) || x.title.localeCompare(y.title)
+  }[order]);
+  const currentOrder = () => localStorage.getItem(ORDER_KEY) || "newest";
+  const sortPicker = order => `<label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
+      <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  const wireSort = redraw => { const o = $("#order"); if (o) o.onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); redraw(); }; };
+
+  // The Library, one filter at a time. mode "select": tick boxes, and what to do with the ticked books.
+  function library(filter = "all", mode = "") {
     const shelf = SHELVES.find(([k]) => k === filter);
     if (!shelf && !FILTERS.some(([k]) => k === filter)) filter = "all";
-    const data = S.load(), today = W.today();
-    const order = localStorage.getItem(ORDER_KEY) || "newest";
-    const tidyCount = shelf ? 0 : M.forgotten(data, today).length + M.missingDetails(data).length;
-    const books = shelf ? M.liveBooks(data).filter(b => M.holding(data, b) === filter)
-      : filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter];
-    const cmp = {
-      newest: (x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""),
-      title: (x, y) => x.title.localeCompare(y.title),
-      author: (x, y) => lastName(x.author).localeCompare(lastName(y.author)) || x.title.localeCompare(y.title),
-      rating: (x, y) => (y.rating || 0) - (x.rating || 0) || x.title.localeCompare(y.title)
-    }[order];
+    const selecting = mode === "select";
+    if (!selecting) picked.clear();
+    const data = S.load(), today = W.today(), order = currentOrder();
+    const tidyCount = shelf || selecting ? 0 : M.forgotten(data, today).length + M.missingDetails(data).length;
+    const books = sortBooks(shelf ? M.liveBooks(data).filter(b => M.holding(data, b) === filter)
+      : filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter], order);
+    const here = `#/library/${filter}`;
+    const row = b => selecting ? pickRow(b, indexKey(order, b), picked.has(b.id), shelf ? "" : M.holding(data, b))
+      : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b));
 
     render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
       <h1 class="heading">${shelf ? shelf[2] : "Library"}</h1>
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
-      ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}">${t}</a>`).join("")}</nav>`}
+      ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}${selecting ? "/select" : ""}">${t}</a>`).join("")}</nav>`}
       ${Fb.float.findHtml()}
-      <div class="sortline"><span>${W.books(books.length)}</span>
-        <label class="sort">Sort <span class="chosen">${ORDERS.find(([k]) => k === order)[1]} ⌄</span>
-          <select id="order" aria-label="Sort by">${ORDERS.map(([k, t]) => `<option value="${k}"${k === order ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-      <div class="rows slim">${books.length ? books.sort(cmp).map(b => slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      ${selecting ? `<div class="sortline"><span class="picked">${pickedText()}</span><a class="done" href="${here}">Done</a></div>`
+        : `<div class="sortline"><span data-count>${W.books(books.length)}</span>
+          <span class="sortside">${sortPicker(order)}${books.length ? `<a class="selectlink" href="${here}/select">Select</a>` : ""}</span></div>`}
+      <div class="rows slim">${books.length ? books.map(row).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
       ${books.length > 12 ? indexBar(order, books) : ""}
-      <div class="floatspace"></div>`, "library");
-    Fb.float.find(books.length);
+      ${selecting ? `<div class="actionspace"></div><div class="actionbar"><button id="toshelf">Put on a shelf</button></div>` : `<div class="floatspace"></div>`}`, "library");
+    Fb.float.find(books.length, { float: !selecting });
     wireIndex();
-    // A real dropdown (the phone's own picker), shown as one quiet line: "Sort  Newest first ⌄".
-    $("#order").onchange = e => { localStorage.setItem(ORDER_KEY, e.target.value); library(filter); };
+    wireSort(() => library(filter, mode));
+    if (!selecting) return;
+    const update = () => { $(".picked").textContent = pickedText(); $("#toshelf").disabled = !picked.size; };
+    $$(".pick-row").forEach(r => r.onclick = () => {
+      const on = !picked.has(r.dataset.id);
+      if (on) picked.add(r.dataset.id); else picked.delete(r.dataset.id);
+      r.classList.toggle("on", on); r.setAttribute("aria-checked", on);
+      update();
+    });
+    $("#toshelf").onclick = () => shelfSheet([...picked]);
+    update();
   }
+  const pickedText = () => picked.size ? `${picked.size} selected` : "Tap books to select them";
+
+  // A book with a tick box in front: a toggle, not a link.
+  const pickRow = (b, key, on, holding) => `<button class="slim-row pick-row${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-id="${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
+      <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body">${slimBody(b, holding)}</span></button>`;
+
+  // ---- Put on a shelf: a sheet over the list, one tick box per shelf ----
+  // A filled tick: all the chosen books are on it (tap takes them off). A dash: some are (tap puts
+  // the rest on). Empty: none are. Several shelves can be ticked; each tap saves straight away.
+  function shelfSheet(bookIds) {
+    const wrap = Fb.ui.openSheet(), close = Fb.ui.closeSheet;
+    const draw = (naming = false) => {
+      const data = S.load(), list = M.shelvesList(data), n = bookIds.length;
+      wrap.innerHTML = `<div class="sheetshade"></div>
+        <div class="sheet" role="dialog" aria-label="Put on a shelf">
+          <h2 class="sheet-title">Put on a shelf</h2>
+          <p class="sheet-sub">${W.books(n)} · tick a shelf to put ${n === 1 ? "it" : "them all"} on it</p>
+          <div class="picks">${list.map(sh => { const { n: k, state } = M.onShelfState(data, sh.id, bookIds);
+            return `<button class="pick-row ${state}" role="checkbox" aria-checked="${state === "all" ? "true" : state === "some" ? "mixed" : "false"}" data-shelf="${sh.id}" data-state="${state}">
+              <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body"><span class="t">${esc(sh.name)}</span>${state === "some" ? `<span class="a">${k} of the ${n} ${k === 1 ? "is" : "are"} on it</span>` : ""}</span></button>`; }).join("")}</div>
+          ${naming || !list.length ? `<input class="field newshelf" id="shelfname" type="text" placeholder="${list.length ? "Name the new shelf" : "Name your first shelf"}" enterkeyhint="done" autocomplete="off">`
+            : `<button class="addline indent" id="newshelf">+ New shelf…</button>`}
+          <button class="sheet-done" id="sheetdone">Done</button>
+        </div>`;
+      wrap.querySelectorAll("[data-shelf]").forEach(el => el.onclick = () => { S.shelve(el.dataset.shelf, bookIds, el.dataset.state !== "all"); draw(); });
+      wrap.querySelector("#newshelf")?.addEventListener("click", () => draw(true));
+      const name = wrap.querySelector("#shelfname");
+      if (name) {
+        if (naming) name.focus();
+        name.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); name.blur(); } };
+        name.onchange = () => { const t = name.value.trim(); if (!t) return; const sh = S.addShelf(t); S.shelve(sh.id, bookIds, true); draw(); };
+      }
+      wrap.querySelector(".sheetshade").onclick = close;
+      wrap.querySelector("#sheetdone").onclick = close;
+    };
+    draw();
+  }
+
+  // ---- One of your own shelves: its books; "Choose books" ticks books on and off ----
+  function shelf(id, mode = "", filter = "all") {
+    const data = S.load(), sh = data.shelves[id];
+    if (!sh || sh.deleted) return go("#/shelves");
+    if (mode === "choose") return chooseBooks(sh, filter);
+    const order = currentOrder(), books = sortBooks(M.booksOn(data, id), order);
+    render(`${back("#/shelves", "Shelves")}
+      <h1 class="heading">${esc(sh.name)}</h1>
+      ${books.length ? Fb.float.findHtml() : ""}
+      <div class="sortline"><span data-count>${W.books(books.length)}</span>
+        <span class="sortside">${books.length ? sortPicker(order) : ""}<a class="selectlink" href="#/shelf/${id}/choose">Choose books</a></span></div>
+      <div class="rows slim">${books.length ? books.map(b => slimRow(b, indexKey(order, b), M.holding(data, b))).join("")
+        : `<p class="empty">Nothing on this shelf yet. <a class="inklink" href="#/shelf/${id}/choose">Choose books</a> to put on it.</p>`}</div>
+      ${books.length > 12 ? indexBar(order, books) : ""}
+      <p class="shelftools" id="tools"><button id="rename">Rename</button> · <button id="remove">Remove this shelf</button></p>
+      <div class="floatspace"></div>`, "shelf");
+    if (books.length) Fb.float.find(books.length);
+    else Fb.float.attach();
+    wireIndex();
+    wireSort(() => shelf(id));
+    $("#rename").onclick = () => {
+      $("#tools").outerHTML = `<input class="field" id="shelfname" type="text" value="${esc(sh.name)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">`;
+      const f = $("#shelfname"); f.focus(); f.select();
+      f.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); f.blur(); } };
+      f.onblur = () => { const t = f.value.trim(); if (t && t !== sh.name) S.renameShelf(id, t); shelf(id); };
+    };
+    Fb.ui.armTwice($("#remove"), "Tap again to remove it. The books stay in your library.", () => { S.deleteShelf(id); go("#/shelves"); });
+  }
+
+  // Your whole library with tick boxes; the shelf's books start ticked. Each tap saves.
+  function chooseBooks(sh, filter) {
+    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    const data = S.load(), order = currentOrder();
+    const books = sortBooks(filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter], order);
+    const countText = () => `${M.booksOn(S.load(), sh.id).length} on this shelf · tap to put on or take off`;
+    render(`${back("#/")}
+      <h1 class="heading">${esc(sh.name)}</h1>
+      <nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/shelf/${sh.id}/choose/${k}">${t}</a>`).join("")}</nav>
+      ${Fb.float.findHtml()}
+      <div class="sortline"><span class="picked">${countText()}</span><a class="done" href="#/shelf/${sh.id}">Done</a></div>
+      <div class="rows slim">${books.length ? books.map(b => pickRow(b, indexKey(order, b), M.isOn(data, sh.id, b.id), M.holding(data, b))).join("") : `<p class="empty">Nothing here yet.</p>`}</div>
+      ${books.length > 12 ? indexBar(order, books) : ""}
+      <div class="floatspace"></div>`, "shelf");
+    Fb.float.find(books.length, { float: false });
+    wireIndex();
+    $$(".pick-row").forEach(r => r.onclick = () => {
+      const on = !r.classList.contains("on");
+      S.shelve(sh.id, [r.dataset.id], on);
+      r.classList.toggle("on", on); r.setAttribute("aria-checked", on);
+      $(".picked").textContent = countText();
+    });
+  }
+
   // A book in the library: title, then author and one small dot per rating point on one quiet line,
   // and a faint word when the book isn't yours: borrowed, or to get. No arrow: the row is the button.
   const WHISPER = { borrowed: "borrowed", toget: "to get" };
+  const slimBody = (b, holding) => `<div class="t">${esc(b.title)}</div>
+      <div class="a">${esc(b.author || "")}${WHISPER[holding] ? ` <span class="whisper">${WHISPER[holding]}</span>` : ""}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div>`;
   const slimRow = (b, key, holding) => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
-      <div class="t">${esc(b.title)}</div>
-      <div class="a">${esc(b.author || "")}${WHISPER[holding] ? ` <span class="whisper">${WHISPER[holding]}</span>` : ""}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div></a>`;
+      ${slimBody(b, holding)}</a>`;
 
   // The index down the right edge follows the sort: letters of the title or the author's surname,
   // years added for newest first, stars for highest rated. Tap or slide a thumb along it to jump.
@@ -97,12 +211,25 @@
     const due = all.map(b => M.copiesOf(data, b.id)[0]).filter(c => c && c.own === "borrowed" && c.due)
       .sort((x, y) => x.due.localeCompare(y.due))[0];
     const sub = { borrowed: due ? `next due back ${esc(W.shortDay(due.due))}` : "", toget: "unread, and not yours yet" };
+    const own = M.shelvesList(data);
     render(`${back("#/", "Home")}
       <h1 class="heading">Shelves</h1>
       <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
         <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
+      ${label("Your shelves")}
+      <div class="rows slim ownshelves">${own.map(sh => `<a class="slim-row" href="#/shelf/${sh.id}">
+        <div class="t">${esc(sh.name)}</div><div class="a">${W.books(M.booksOn(data, sh.id).length)}</div></a>`).join("")}</div>
+      <div id="newholder">${own.length ? `<button class="addline" id="newshelf">+ New shelf</button>`
+        : `<p class="aside">Make shelves of your own, like <em>Next up</em> or <em>Swedish classics</em>. A book can be on as many as you like.</p><button class="addline" id="newshelf">+ New shelf</button>`}</div>
       ${n.gone ? `<p class="aside">${W.books(n.gone)} more you've read and given back, or never had.</p>` : ""}`, "shelves");
     Fb.float.attach();
+    $("#newshelf").onclick = () => {
+      $("#newholder").innerHTML = `<input class="field newshelf" id="shelfname" type="text" placeholder="Name the new shelf" enterkeyhint="done" autocomplete="off">`;
+      const f = $("#shelfname"); f.focus();
+      f.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); f.blur(); } };
+      // A new shelf opens straight on choosing its books.
+      f.onblur = () => { const t = f.value.trim(); if (t) go(`#/shelf/${S.addShelf(t).id}/choose`); else shelves(); };
+    };
   }
 
   // ---- Tidy up: forgotten books, and books saved just as typed ----
@@ -206,5 +333,5 @@
   }
   const fact = (k, v) => `<div class="fact"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 
-  Fb.screens = Object.assign(Fb.screens || {}, { library, shelves, tidy, activity, stats });
+  Fb.screens = Object.assign(Fb.screens || {}, { library, shelves, shelf, tidy, activity, stats });
 })(globalThis.Fb = globalThis.Fb || {});

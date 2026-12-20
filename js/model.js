@@ -3,16 +3,21 @@
 // Data shape: {
 //   books:    { id: { id, title, author, year?, olKey?, isbn?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
-//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } }
+//   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } },
+//   shelves:  { id: { id, name, addedAt, updatedAt, deleted? } },
+//   placements: { "<shelfId>~<bookId>": { id, shelfId, bookId, updatedAt, deleted? } }
 // }
+// Shelves are your own named collections; a book can be on any number of them. Each book on a
+// shelf is its own record (taking it off is a tombstone), so two devices can change the same
+// shelf and a sync keeps both changes.
 // Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
 // A book's status is never stored: it follows from its readings, so the two can never disagree.
 // returned is the day a borrowed copy went back: kept as a record, no longer one of your copies.
 // rating is 1–5, or 0/absent for none. asTyped marks a book saved without a catalogue match.
 (function (Fb) {
-  const KINDS = ["books", "readings", "copies"];
-  const empty = () => ({ books: {}, readings: {}, copies: {} });
-  const normal = d => ({ books: (d && d.books) || {}, readings: (d && d.readings) || {}, copies: (d && d.copies) || {} });
+  const KINDS = ["books", "readings", "copies", "shelves", "placements"];
+  const empty = () => Object.fromEntries(KINDS.map(k => [k, {}]));
+  const normal = d => Object.fromEntries(KINDS.map(k => [k, (d && d[k]) || {}]));
 
   const liveBooks = data => Object.values(data.books).filter(b => !b.deleted);
   const live = (data, kind, bookId) => Object.values(data[kind]).filter(x => x.bookId === bookId && !x.deleted);
@@ -70,7 +75,24 @@
       out.finished = done.sort((a, b) => b.end.localeCompare(a.end));
     }
     if (show.unread) out.unread = groupByStatus(data).unread.map(item).sort((a, b) => a.title.localeCompare(b.title));
+    const chosen = (show.shelves || []).filter(id => data.shelves[id] && !data.shelves[id].deleted);
+    if (chosen.length) out.shelves = shelvesList(data).filter(s => chosen.includes(s.id))
+      .map(s => ({ name: s.name, books: booksOn(data, s.id).map(item).sort((a, b) => a.title.localeCompare(b.title)) }));
     return out;
+  }
+
+  // ---- Your own shelves ----
+  const placementId = (shelfId, bookId) => `${shelfId}~${bookId}`;
+  // Shelves in the order you made them.
+  const shelvesList = data => Object.values(data.shelves).filter(s => !s.deleted)
+    .sort((a, b) => (a.addedAt || "").localeCompare(b.addedAt || "") || a.id.localeCompare(b.id));
+  const isOn = (data, shelfId, bookId) => { const p = data.placements[placementId(shelfId, bookId)]; return !!p && !p.deleted; };
+  const booksOn = (data, shelfId) => liveBooks(data).filter(b => isOn(data, shelfId, b.id));
+  const shelvesFor = (data, bookId) => shelvesList(data).filter(s => isOn(data, s.id, bookId));
+  // How many of the chosen books are on a shelf: "all", "some" or "none" (and the count).
+  function onShelfState(data, shelfId, bookIds) {
+    const n = bookIds.filter(id => isOn(data, shelfId, id)).length;
+    return { n, state: !bookIds.length || !n ? "none" : n === bookIds.length ? "all" : "some" };
   }
 
   // Books being read, the most recently started first, each with its open reading.
@@ -249,7 +271,7 @@
   }
 
   Fb.model = {
-    KINDS, empty, normal, liveBooks, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
+    KINDS, empty, normal, liveBooks, placementId, shelvesList, isOn, booksOn, shelvesFor, onShelfState, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
     merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };

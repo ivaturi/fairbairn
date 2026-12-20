@@ -24,6 +24,22 @@
     };
   }
 
+  // A sheet that slides up over the page (the page behind is dimmed). One at a time; leaving the
+  // screen closes it.
+  function openSheet() {
+    closeSheet();
+    const wrap = document.createElement("div");
+    wrap.className = "sheetwrap";
+    document.body.append(wrap);
+    document.body.classList.add("sheet-open");
+    return wrap;
+  }
+  function closeSheet() {
+    const wrap = document.querySelector(".sheetwrap");
+    if (wrap) wrap.parentNode.removeChild(wrap);
+    document.body.classList.remove("sheet-open");
+  }
+
   // ---- Shared pieces ----
   // The top line of every screen but Home: back to where you came from on the left; on the right
   // the app's mark, a small muted spine and the name, which takes you home.
@@ -50,5 +66,5 @@
   // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
   const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
 
-  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
+  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, openSheet, closeSheet, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});

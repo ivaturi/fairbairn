@@ -1,6 +1,6 @@
 // Routes:
 //   #/                       Home: reading now
-//   #/library/<filter>       all | unread | read | abandoned
+//   #/library/<filter>[/select]  all | unread | read | abandoned; select: tick books, then act on them
 //   #/book/<id>              a book
 //   #/start/<id>             start a reading: what it's on
 //   #/copy/<bookId>/<id|new> a copy you own or borrowed
@@ -10,13 +10,15 @@
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
 //   #/sharing  #/shared/<gist id>   (your shared page's switch; the page a friend sees)
-//   #/shelves  (then #/library/mine|borrowed|toget)
+//   #/shelves  (then #/library/mine|borrowed|toget, or #/shelf/<id> for one of your own)
+//   #/shelf/<id>/choose[/<filter>]   tick books on and off a shelf of yours
 //   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
     "": () => sc.home(),
-    library: f => sc.library(f),
+    library: (f, m) => sc.library(f, m),
+    shelf: (id, m, f) => sc.shelf(id, m, f),
     shelves: () => sc.shelves(),
     book: id => sc.book(id),
     start: id => sc.start(id),
@@ -38,7 +40,7 @@
   };
 
   // Where "‹ back" goes: the screen you came from, named, or Home.
-  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", sharing: "Sharing", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
+  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", shelf: "Shelf", sharing: "Sharing", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
   const trail = [];
   const nameOf = hash => (hash.split("/")[1] || "");
   Fb.nav = {
@@ -56,6 +58,7 @@
     if (trail.length > 1 && trail[trail.length - 2] === hash) trail.pop();
     else if (trail[trail.length - 1] !== hash) trail.push(hash);
     if (trail.length > 30) trail.shift();
+    Fb.ui.closeSheet();
     const [, name = "", ...args] = hash.split("/");
     (routes[name] || routes[""])(...args.map(decodeURIComponent));
     Fb.margin.show(hash, Fb.nav.prev().href);
@@ -73,7 +76,7 @@
     if (!Fb.store.hasToken()) return;
     Fb.store.sync().then(() => {
       const app = Fb.ui.app;
-      if (["home", "library", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
+      if (["home", "library", "shelves", "shelf", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
           && !app.classList.contains("searching") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) route();
     }).catch(() => {});
   }

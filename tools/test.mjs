@@ -277,6 +277,52 @@ t("a scanned ISBN finds the book you already have", () => {
   n++; console.log("ok scan lookup prefers the edition's title over the work's");
 }
 
+// Your own shelves
+t("shelves: a book can be on several, taking it off is a tombstone, and counts follow", () => {
+  const d = Object.assign(M.empty(), { books: { a: book("a"), b: book("b"), c: book("c", { deleted: true }) } });
+  d.shelves = { s1: { id: "s1", name: "Next up", addedAt: "2026-12-01T00:00:00Z" }, s2: { id: "s2", name: "Swedish", addedAt: "2026-12-02T00:00:00Z" },
+    s3: { id: "s3", name: "Gone", addedAt: "2026-12-03T00:00:00Z", deleted: true } };
+  const on = (s, b, extra = {}) => { d.placements[M.placementId(s, b)] = { id: M.placementId(s, b), shelfId: s, bookId: b, updatedAt: "2026-12-05T00:00:00Z", ...extra }; };
+  on("s1", "a"); on("s2", "a"); on("s2", "b", { deleted: true }); on("s1", "c");
+  assert.deepEqual(M.shelvesList(d).map(s => s.name), ["Next up", "Swedish"]);
+  assert.deepEqual(M.shelvesFor(d, "a").map(s => s.id), ["s1", "s2"]);
+  assert.deepEqual(M.booksOn(d, "s1").map(b => b.id), ["a"]);         // a deleted book doesn't count
+  assert.deepEqual(M.onShelfState(d, "s1", ["a", "b"]), { n: 1, state: "some" });
+  assert.deepEqual(M.onShelfState(d, "s1", ["a"]), { n: 1, state: "all" });
+  assert.deepEqual(M.onShelfState(d, "s2", ["b"]), { n: 0, state: "none" });
+});
+t("shelves: two devices changing the same shelf both keep their change", () => {
+  const p = (s, b, at, deleted = false) => ({ [M.placementId(s, b)]: { id: M.placementId(s, b), shelfId: s, bookId: b, updatedAt: at, deleted } });
+  const phone = { books: {}, shelves: { s1: { id: "s1", name: "Next up", updatedAt: "2026-12-01T00:00:00Z" } }, placements: { ...p("s1", "a", "2026-12-02T00:00:00Z"), ...p("s1", "b", "2026-12-04T00:00:00Z", true) } };
+  const ipad = { books: {}, shelves: { s1: { id: "s1", name: "Next up", updatedAt: "2026-12-01T00:00:00Z" } }, placements: { ...p("s1", "b", "2026-12-03T00:00:00Z"), ...p("s1", "c", "2026-12-03T00:00:00Z") } };
+  const m = M.merge(phone, ipad);
+  assert.equal(m.placements[M.placementId("s1", "a")].deleted, false);
+  assert.equal(m.placements[M.placementId("s1", "b")].deleted, true);   // taken off later on the phone
+  assert.ok(m.placements[M.placementId("s1", "c")]);
+  assert.deepEqual(M.normal({ books: {} }).placements, {});              // older data has no shelves yet
+});
+t("store: shelve puts many books on a shelf in one go, and takes them off", () => {
+  const a = S.addBook({ title: "Kallocain" }), b = S.addBook({ title: "Doktor Glas" });
+  const sh = S.addShelf("Swedish classics");
+  S.shelve(sh.id, [a.id, b.id], true);
+  assert.equal(M.booksOn(S.load(), sh.id).length, 2);
+  S.shelve(sh.id, [a.id], false);
+  assert.deepEqual(M.booksOn(S.load(), sh.id).map(x => x.id), [b.id]);
+  S.renameShelf(sh.id, "Svenska klassiker");
+  assert.equal(S.load().shelves[sh.id].name, "Svenska klassiker");
+  S.deleteShelf(sh.id);
+  assert.equal(M.shelvesList(S.load()).length, 0);
+  assert.ok(S.load().books[b.id], "the books stay");
+});
+t("sharing: a chosen shelf shows its titles; others and deleted shelves don't", () => {
+  const d = Object.assign(M.empty(), { books: { a: book("a", { title: "Kallocain", author: "Karin Boye", from: "Anna" }) } });
+  d.shelves = { s1: { id: "s1", name: "Swedish", addedAt: "1" }, s2: { id: "s2", name: "Private", addedAt: "2" } };
+  d.placements = { [M.placementId("s1", "a")]: { id: M.placementId("s1", "a"), shelfId: "s1", bookId: "a" }, [M.placementId("s2", "a")]: { id: M.placementId("s2", "a"), shelfId: "s2", bookId: "a" } };
+  const snap = M.shareSnapshot(d, { shelves: ["s1", "gone"] }, "2026-12-20");
+  assert.deepEqual(snap.shelves, [{ name: "Swedish", books: [{ title: "Kallocain", author: "Karin Boye" }] }]);
+  assert.equal(M.shareSnapshot(d, {}, "2026-12-20").shelves, undefined);
+});
+
 // Async: sync against a stand-in GitHub. A change made while a sync is in flight must survive.
 {
   const gist = { content: null };
