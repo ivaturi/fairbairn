@@ -214,6 +214,9 @@
     returnCopy: (id, day) => put("copies", { id, returned: day }),
     unreturnCopy: id => put("copies", { id, returned: "" }),
 
+    // Many records of one kind in one save (dev's sample books use it).
+    putRecords: putAll,
+
     addShelf: name => put("shelves", { id: newId(), name, addedAt: now() }),
     renameShelf: (id, name) => put("shelves", { id, name }),
     // The shelf goes; the books stay in your library.

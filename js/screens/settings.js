@@ -40,6 +40,9 @@
       ${label("Your books")}
       <button class="item" id="download"><div class="body"><div class="t-sans">Download a copy</div>
         <div class="m">All ${Fb.words.books(n)} and their readings, as a file</div></div></button>
+      ${S.ENV === "dev" ? (Fb.samples.count()
+        ? `<button class="item" id="samples"><div class="body"><div class="t-sans">Remove the sample books</div><div class="m">Dev only. Your own test books stay.</div></div></button>`
+        : `<button class="item" id="samples"><div class="body"><div class="t-sans">Add 30 sample books</div><div class="m">Dev only: books, readings, loans and shelves to try things on</div></div></button>`) : ""}
 
       ${label("About")}
       <a class="item" href="#/versions"><div class="body"><div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div></div><span class="chev">release log ›</span></a>
@@ -64,6 +67,10 @@
           .catch(err => settings(why(err)));
       };
     }
+    if ($("#samples")) $("#samples").onclick = () => {
+      if (Fb.samples.count()) { Fb.samples.remove(); settings("Sample books removed."); }
+      else { Fb.samples.add(); settings("30 sample books added. Have a look in the Library."); }
+    };
     $("#download").onclick = () => {
       const blob = new Blob([JSON.stringify(S.load(), null, 2)], { type: "application/json" });
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `fairbairn-${Fb.words.today()}.json` });
