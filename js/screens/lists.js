@@ -267,19 +267,20 @@
     const row = b => `<div class="tidy-row" data-id="${b.id}">
         <a class="body" href="#/book/${b.id}"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}
           <div class="m">Added ${esc(W.addedWhen((b.addedAt || "").slice(0, 10), today))}</div></a>
-        <button class="keep">keep</button><button class="letgo">let go</button></div>`;
+        <button class="keep">keep</button><button class="letgo">remove</button></div>`;
     render(`${back("#/", "Home")}
-      <h1 class="heading">Tidy up</h1>
-      ${old.length ? `<p class="lead">Unread, and untouched for 6 months or more</p><div class="rows">${old.map(row).join("")}</div>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Tidy up</h1></div>
+      ${old.length ? label("Unread, untouched for 6 months") + `<div class="rows tidyrows">${old.map(row).join("")}</div>
         <p class="aside">Tap a title if you've started or finished it.</p>` : ""}
-      ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
+      ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows tidyrows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
       ${old.length || bare.length ? "" : `<p class="empty">Nothing to tidy. Everything has been looked at.</p>`}`, "tidy");
     Fb.float.attach();
+    stickHead();
 
     $$(".tidy-row").forEach(el => {
       const id = el.dataset.id;
       el.querySelector(".keep").onclick = () => { S.updateBook(id, { keptAt: new Date().toISOString() }); done(el, "Kept", null); };
-      el.querySelector(".letgo").onclick = () => done(el, "Let go", S.deleteBook(id));
+      el.querySelector(".letgo").onclick = () => done(el, "Removed from your library", S.deleteBook(id));
     });
     // The row stays in place, quietly, with an undo, so nothing jumps under your thumb.
     function done(el, text, gone) {

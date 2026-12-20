@@ -168,8 +168,11 @@ em { font-style: normal; }
 /* ---- Tidy up ---- */
 .tidy-row { display: flex; align-items: center; gap: 1.125rem; }
 .tidy-row .body { flex: 1; min-width: 0; }
-.tidy-row .keep { font-size: .875rem; padding: .5rem 0; }
-.tidy-row .letgo, .tidy-row .undo { font-size: .875rem; color: var(--soft); padding: .5rem 0; }
+.tidy-row .keep { font-size: .8125rem; padding: .5rem 0; }
+.tidy-row .letgo, .tidy-row .undo { font-size: .8125rem; color: var(--soft); padding: .5rem 0; }
+/* Tidy up in Activity's rhythm (Abhi, 2026-12-20): close rows under a section label. */
+.rows.tidyrows { gap: .875rem; margin-top: .875rem; }
+#app[data-view="tidy"] .aside { margin-top: 1rem; }
 .tidy-row.done .t, .tidy-row.done .a { color: var(--faint); }
 
 /* ---- Library ---- */

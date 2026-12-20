@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.12 · Tidy up in the same style (2026-12-20)
+
+**What's new for you**
+- Tidy up uses the list size and Activity's spacing, with section labels and a sticky, muted name.
+- "let go" is now called "remove", because that's what it does: it takes the book out of your library (with undo).
+
+**What we're testing**
+- Whether "remove" reads clearer than "let go".
+
+**Known gaps**
+- None new.
+
 ## 0.10.11 · Shelves page in the same style (2026-12-20)
 
 **What's new for you**
