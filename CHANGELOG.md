@@ -2,6 +2,86 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.14 · Activity's name stays put (2026-12-20)
+
+**What's new for you**
+- Activity's name stays at the top while you scroll, muted, like the Library and shelves.
+
+**What we're testing**
+- Whether every long page now feels the same.
+
+**Known gaps**
+- None new.
+
+## 0.10.13 · Remove asks first (2026-12-20)
+
+**What's new for you**
+- In Tidy up, "remove" turns red and says "tap again" before it takes a book out of your library.
+
+**What we're testing**
+- Whether the second tap stops accidental removals without slowing tidying.
+
+**Known gaps**
+- None new.
+
+## 0.10.12 · Tidy up in the same style (2026-12-20)
+
+**What's new for you**
+- Tidy up uses the list size and Activity's spacing, with section labels and a sticky, muted name.
+- "let go" is now called "remove", because that's what it does: it takes the book out of your library (with undo).
+
+**What we're testing**
+- Whether "remove" reads clearer than "let go".
+
+**Known gaps**
+- None new.
+
+## 0.10.11 · Shelves page in the same style (2026-12-20)
+
+**What's new for you**
+- The Shelves page uses the list size and Activity's spacing: smaller names, rows close together, a wide pause before Your shelves.
+- Its name stays at the top while you scroll, muted, for when the list of shelves grows.
+
+**What we're testing**
+- Whether a long list of shelves stays easy to scan.
+
+**Known gaps**
+- None new.
+
+## 0.10.10 · Library's name stays put (2026-12-20)
+
+**What's new for you**
+- The Library's name stays at the top while you scroll, muted, like the shelves.
+
+**What we're testing**
+- Whether a sticky name helps you keep your place in long lists.
+
+**Known gaps**
+- None new.
+
+## 0.10.9 · Home with Activity's spacing (2026-12-20)
+
+**What's new for you**
+- Home takes Activity's rhythm: the title sits a little lower, there's a wide pause before Reading now, and the books sit closer together.
+
+**What we're testing**
+- Whether the calmer rhythm takes away the flat, cluttered feel.
+
+**Known gaps**
+- With six or more books on the go, Home needs a scroll.
+
+## 0.10.8 · One size for every list (2026-12-20)
+
+**What's new for you**
+- Every list of books (Library, shelves, the tick lists, Tidy up, search) now uses Home's smaller type.
+- On your shelf, Borrowed, To get and Read, not on your shelf keep their name at the top while you scroll, muted, like your own shelves.
+
+**What we're testing**
+- Whether the smaller type reads well in long lists like the Library.
+
+**Known gaps**
+- The automatic shelves can't be renamed yet.
+
 ## 0.10.7 · A calmer reading list (2026-12-20)
 
 **What's new for you**

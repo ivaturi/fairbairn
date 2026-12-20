@@ -40,7 +40,7 @@
       : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b), onShelves(data, b));
 
     render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
-      <h1 class="heading">${shelf ? shelf[2] : "Library"}</h1>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">${shelf ? shelf[2] : "Library"}</h1></div>
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
       ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}${selecting ? "/select" : ""}">${t}</a>`).join("")}</nav>`}
       ${Fb.float.findHtml()}
@@ -53,6 +53,7 @@
     Fb.float.find(books.length, { float: !selecting });
     wireIndex();
     wireSort(() => library(filter, mode));
+    stickHead();
     if (!selecting) return;
     const update = () => { $(".picked").textContent = pickedText(); $("#toshelf").disabled = !picked.size; };
     $$(".pick-row").forEach(r => r.onclick = () => {
@@ -103,6 +104,12 @@
   }
 
   // ---- One of your own shelves: its books; "Choose books" ticks books on and off ----
+  // A list's name (Library or a shelf) stays at the top while you scroll its books, muted so the books keep the focus.
+  function stickHead() {
+    const head = $(".shelfhead");
+    new IntersectionObserver(([e]) => head.classList.toggle("stuck", !e.isIntersecting)).observe($(".stickhere"));
+  }
+
   function shelf(id, mode = "", filter = "all") {
     const data = S.load(), sh = data.shelves[id];
     if (!sh || sh.deleted) return go("#/shelves");
@@ -123,9 +130,7 @@
     else Fb.float.attach();
     wireIndex();
     wireSort(() => shelf(id));
-    // The name stays at the top while you scroll the books, muted so the books keep the focus.
-    const head = $(".shelfhead");
-    new IntersectionObserver(([e]) => head.classList.toggle("stuck", !e.isIntersecting)).observe($(".stickhere"));
+    stickHead();
     $("#shelfgear").onclick = () => shelfSettings(sh);
   }
 
@@ -235,7 +240,7 @@
     const sub = { borrowed: due ? `next due back ${esc(W.shortDay(due.due))}` : "", toget: "unread, and not yours yet" };
     const own = M.shelvesList(data);
     render(`${back("#/", "Home")}
-      <h1 class="heading">Shelves</h1>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Shelves</h1></div>
       <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
         <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
       ${n.gone ? `<a class="aside golink" href="#/library/gone">${W.books(n.gone)} more you've read and given back, or never had ›</a>` : ""}
@@ -245,6 +250,7 @@
       <div id="newholder">${own.length ? `<button class="addline" id="newshelf">+ New shelf</button>`
         : `<p class="aside">Make shelves of your own, like <em>Next up</em> or <em>Swedish classics</em>. A book can be on as many as you like.</p><button class="addline" id="newshelf">+ New shelf</button>`}</div>`, "shelves");
     Fb.float.attach();
+    stickHead();
     $("#newshelf").onclick = () => {
       $("#newholder").innerHTML = `<input class="field newshelf" id="shelfname" type="text" placeholder="Name the new shelf" enterkeyhint="done" autocomplete="off">`;
       const f = $("#shelfname"); f.focus();
@@ -261,19 +267,21 @@
     const row = b => `<div class="tidy-row" data-id="${b.id}">
         <a class="body" href="#/book/${b.id}"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}
           <div class="m">Added ${esc(W.addedWhen((b.addedAt || "").slice(0, 10), today))}</div></a>
-        <button class="keep">keep</button><button class="letgo">let go</button></div>`;
+        <button class="keep">keep</button><button class="letgo">remove</button></div>`;
     render(`${back("#/", "Home")}
-      <h1 class="heading">Tidy up</h1>
-      ${old.length ? `<p class="lead">Unread, and untouched for 6 months or more</p><div class="rows">${old.map(row).join("")}</div>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Tidy up</h1></div>
+      ${old.length ? label("Unread, untouched for 6 months") + `<div class="rows tidyrows">${old.map(row).join("")}</div>
         <p class="aside">Tap a title if you've started or finished it.</p>` : ""}
-      ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
+      ${bare.length ? label("Saved as typed, no author yet") + `<div class="rows tidyrows">${bare.map(b => bookRow(b, "Find it in Open Library, or type the author", `#/fix/${b.id}`)).join("")}</div>` : ""}
       ${old.length || bare.length ? "" : `<p class="empty">Nothing to tidy. Everything has been looked at.</p>`}`, "tidy");
     Fb.float.attach();
+    stickHead();
 
     $$(".tidy-row").forEach(el => {
       const id = el.dataset.id;
       el.querySelector(".keep").onclick = () => { S.updateBook(id, { keptAt: new Date().toISOString() }); done(el, "Kept", null); };
-      el.querySelector(".letgo").onclick = () => done(el, "Let go", S.deleteBook(id));
+      // Removing takes the book out of your library, so it asks for a second tap (Abhi, 2026-12-20).
+      Fb.ui.armTwice(el.querySelector(".letgo"), "tap again", () => done(el, "Removed from your library", S.deleteBook(id)));
     });
     // The row stays in place, quietly, with an undo, so nothing jumps under your thumb.
     function done(el, text, gone) {
@@ -304,12 +312,13 @@
     }
     const thisYear = W.today().slice(0, 4);
     render(`${back("#/", "Home")}
-      <h1 class="heading">Activity</h1>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Activity</h1></div>
       <nav class="tabs">${KINDS.map(([k, t]) => `<a class="${k === kind[0] ? "on" : ""}" href="#/activity/${k}">${t}</a>`).join("")}</nav>
       ${items.length ? [...months].map(([k, list]) => label(k.slice(0, 4) === thisYear ? W.monthName(k + "-01") : W.month(k + "-01"))
         + `<div class="diary">${list.map(a => `<a class="entry" href="#/book/${a.book.id}"><span class="d">${+a.day.slice(8, 10)}</span><span>${sentence(a)}</span></a>`).join("")}</div>`).join("")
         : `<p class="empty">${kind[2] ? "Nothing of this kind yet." : "Nothing yet. What you add, start and finish shows up here."}</p>`}`, "activity");
     Fb.float.attach();
+    stickHead();
   }
   function sentence(a) {
     const t = `<em>${esc(a.book.title)}</em>`, on = a.reading ? esc(W.medium(a.reading.medium)) : "";
