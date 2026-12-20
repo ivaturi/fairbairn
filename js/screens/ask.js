@@ -151,6 +151,7 @@
     if (!b || b.deleted) return go("#/");
     render(`<div class="context">Edit</div>
       <textarea class="field title-field" id="title" rows="1" placeholder="Title" aria-label="Title">${esc(b.title)}</textarea>
+      ${b.seriesId ? "" : `<div class="m hint-under">A volume of a series? End the title with “Vol. 1” and the book offers to make it one.</div>`}
       <input class="field author-field" id="author" placeholder="Author" value="${esc(b.author || "")}" aria-label="Author">
       ${label("Came from")}
       <input class="field" id="from" placeholder="In your own words, like “Anna recommended it”" value="${esc(b.from || "")}" aria-label="Where it came from">

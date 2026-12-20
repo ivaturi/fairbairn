@@ -101,6 +101,7 @@ em { font-style: normal; }
   background: var(--accent); color: var(--on-accent); font-size: 1.25rem; line-height: 1;
 }
 .hit.typed { margin-top: .875rem; }
+.hint-under { margin: .375rem 0 .25rem; }
 .hit.typed .plus { background: none; color: var(--accent); border: 1px solid var(--line); }
 
 /* ---- Book ---- */
