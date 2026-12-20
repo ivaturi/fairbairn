@@ -18,7 +18,7 @@
     const busy = () => document.activeElement === input || !!input.value.trim();
     const place = () => {
       const y = scrollY, d = y - lastY;
-      if (busy()) { bar.classList.remove("tucked"); lastY = y; return; }
+      if (busy()) { bar.classList.remove("tucked"); if (inline) bar.classList.remove("floating"); lastY = y; return; }
       if (inline) bar.classList.toggle("floating", y > SHOW_BELOW);
       if (Math.abs(d) > 4) { bar.classList.toggle("tucked", d > 0 && y > SHOW_BELOW); lastY = y; }
       if (y <= SHOW_BELOW) bar.classList.remove("tucked");
@@ -75,6 +75,17 @@
       app.querySelector("#addnew")?.remove();
       if (t) list.insertAdjacentHTML("beforeend", `<a id="addnew" class="addline" href="#/">+ Add “${esc(typed)}” as a new book</a>`);
       app.querySelector("#addnew")?.addEventListener("click", ev => { ev.preventDefault(); sessionStorage.setItem("fb.search", typed); go("#/"); });
+    });
+    // Tapping the box brings it to the top, under the page's name, with the list right below it:
+    // the same as the search box on Activity and the other pages (Abhi, 2026-12-20).
+    const holder = bar.closest(".findholder");
+    box.addEventListener("focus", () => {
+      bar.classList.remove("floating", "tucked");
+      bar.style.bottom = "";
+      const head = app.querySelector(".shelfhead");
+      const from = app.querySelector(".tabs") || holder;   // the Library keeps its filters in view
+      const top = from.getBoundingClientRect().top + scrollY - (head ? head.offsetHeight : 0) - 8;
+      setTimeout(() => window.scrollTo(0, Math.max(0, top)), 60);
     });
     if (float) follow(bar, true);
   }
