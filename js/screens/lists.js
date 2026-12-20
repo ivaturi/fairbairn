@@ -240,7 +240,7 @@
     const sub = { borrowed: due ? `next due back ${esc(W.shortDay(due.due))}` : "", toget: "unread, and not yours yet" };
     const own = M.shelvesList(data);
     render(`${back("#/", "Home")}
-      <h1 class="heading">Shelves</h1>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Shelves</h1></div>
       <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
         <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
       ${n.gone ? `<a class="aside golink" href="#/library/gone">${W.books(n.gone)} more you've read and given back, or never had ›</a>` : ""}
@@ -250,6 +250,7 @@
       <div id="newholder">${own.length ? `<button class="addline" id="newshelf">+ New shelf</button>`
         : `<p class="aside">Make shelves of your own, like <em>Next up</em> or <em>Swedish classics</em>. A book can be on as many as you like.</p><button class="addline" id="newshelf">+ New shelf</button>`}</div>`, "shelves");
     Fb.float.attach();
+    stickHead();
     $("#newshelf").onclick = () => {
       $("#newholder").innerHTML = `<input class="field newshelf" id="shelfname" type="text" placeholder="Name the new shelf" enterkeyhint="done" autocomplete="off">`;
       const f = $("#shelfname"); f.focus();

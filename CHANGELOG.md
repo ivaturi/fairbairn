@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.11 · Shelves page in the same style (2026-12-20)
+
+**What's new for you**
+- The Shelves page uses the list size and Activity's spacing: smaller names, rows close together, a wide pause before Your shelves.
+- Its name stays at the top while you scroll, muted, for when the list of shelves grows.
+
+**What we're testing**
+- Whether a long list of shelves stays easy to scan.
+
+**Known gaps**
+- None new.
+
 ## 0.10.10 · Library's name stays put (2026-12-20)
 
 **What's new for you**
