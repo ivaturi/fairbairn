@@ -357,4 +357,52 @@ t("sharing: a chosen shelf shows its titles; others and deleted shelves don't", 
   assert.ok(Store.lastSync(), "last sync time recorded");
   n++; console.log("ok a change made while syncing is kept, on the device and in the gist");
 }
+// ---- Series ----
+t("a volume is read from its title", () => {
+  assert.deepEqual(S.parseVolume("One Piece, Vol. 25"), { name: "One Piece", volume: 25, strong: true });
+  assert.deepEqual(S.parseVolume("Demon Slayer: Kimetsu no Yaiba, Vol. 1"), { name: "Demon Slayer: Kimetsu no Yaiba", volume: 1, strong: true });
+  assert.equal(S.parseVolume("Naruto Volume 7").volume, 7);
+  assert.equal(S.parseVolume("One Piece 25").name, "One Piece");
+  assert.equal(S.parseVolume("One Piece 25").strong, false);
+  assert.equal(S.parseVolume("1984"), null);
+  assert.equal(S.parseVolume("Stoner"), null);
+  assert.equal(S.parseVolume("Catch-22"), null);
+});
+t("ranges of volume numbers", () => {
+  assert.equal(S.ranges([3, 1, 2, 5, 7, 8]), "1–3, 5, 7–8");
+  assert.equal(S.ranges([]), "");
+});
+t("a series: read up to, what you have, what you still need", () => {
+  const d = Object.assign(S.empty(), {
+    series: { s: { id: "s", name: "One Piece", total: 6, updatedAt: "x" } },
+    books: { v1: book("v1", { seriesId: "s", volume: 1 }), v2: book("v2", { seriesId: "s", volume: 2 }), v3: book("v3", { seriesId: "s", volume: 3 }), x: book("x") },
+    readings: { r1: reading("r1", "v1", { end: "2026-01-01", outcome: "finished" }), r2: reading("r2", "v2", { end: "2026-01-02", outcome: "finished" }), r3: reading("r3", "v3", { start: "2026-01-03" }) },
+    copies: { c1: copy("c1", "v1"), c3: copy("c3", "v3", { own: "borrowed", due: "2026-02-01" }) }
+  });
+  const st = S.seriesState(d, d.series.s);
+  assert.deepEqual([st.read, st.reading, st.mine, st.borrowed, st.toget], [[1, 2], [3], [1], [3], [4, 5, 6]]);
+  assert.equal(st.upTo, 2);
+  assert.equal(st.due, "2026-02-01");
+  assert.equal(S.seriesStatus(d, d.series.s), "reading");
+  assert.deepEqual(S.volumesOf(d, "s").map(b => b.id), ["v1", "v2", "v3"]);
+});
+t("a scanned volume files itself in a series you keep; Make it one gathers the rest", () => {
+  globalThis.localStorage.removeItem("fairbairn.data.v1");
+  const a = Store.addBook({ title: "One Piece, Vol. 1", author: "Eiichiro Oda", from: "" });
+  const b = Store.addBook({ title: "One Piece 2", author: "Eiichiro Oda", from: "" });
+  assert.equal(Store.autoFile(a.id), null, "no series yet");
+  const s = Store.makeSeries(a.id);
+  let d = Store.load();
+  assert.equal(d.books[a.id].seriesId, s.id);
+  assert.equal(d.books[b.id].volume, 2, "the other volume came along");
+  const c = Store.addBook({ title: "One Piece, Vol. 3", author: "Eiichiro Oda", from: "" });
+  assert.equal(Store.autoFile(c.id).id, s.id);
+  Store.leaveSeries(c.id);
+  d = Store.load();
+  assert.equal(d.books[c.id].seriesId, "");
+  assert.equal(Store.autoFile(c.id), null, "not filed again once you said no");
+  Store.deleteSeries(s.id);
+  assert.equal(Store.load().books[a.id].seriesId, "");
+});
+
 console.log(`${n} passed`);

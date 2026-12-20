@@ -224,6 +224,40 @@
     // The shelf goes; the books stay in your library.
     deleteShelf: id => put("shelves", { id, deleted: true }),
     undeleteShelf: id => put("shelves", { id, deleted: false }),
+    // ---- Series ----
+    addSeries: (name, author = "") => put("series", { id: newId(), name, author, addedAt: now() }),
+    updateSeries: (id, patch) => put("series", Object.assign({ id }, patch)),
+    // The series goes; its volumes stay in your library as books.
+    deleteSeries(id) {
+      const data = load();
+      putAll("books", M.volumesOf(data, id).map(b => ({ id: b.id, seriesId: "", notSeries: true })));
+      put("series", { id, deleted: true });
+    },
+    // A new book whose title names a series you already have is filed in it. Returns the series, or null.
+    autoFile(bookId) {
+      const data = load(), b = data.books[bookId], p = b && M.parseVolume(b.title);
+      if (!p || b.seriesId || b.notSeries) return null;
+      const s = M.seriesNamed(data, p.name);
+      if (!s) return null;
+      put("books", { id: bookId, seriesId: s.id, volume: p.volume });
+      return s;
+    },
+    // Starts a series from a book's title, and files every other book that looks like one of its volumes.
+    makeSeries(bookId) {
+      const data = load(), b = data.books[bookId], p = M.parseVolume(b.title);
+      const s = M.seriesNamed(data, p.name) || put("series", { id: newId(), name: p.name, author: b.author || "", addedAt: now() });
+      const books = [b, ...M.strays(load(), s).filter(x => x.id !== bookId)];
+      putAll("books", books.map(x => ({ id: x.id, seriesId: s.id, volume: M.parseVolume(x.title).volume, notSeries: false })));
+      return s;
+    },
+    // "Not part of it": out of the series, and never filed again by itself.
+    leaveSeries: bookId => put("books", { id: bookId, seriesId: "", notSeries: true }),
+    // A volume you don't have a book for yet, e.g. one you read on an app: made when you start it.
+    addVolume(seriesId, n) {
+      const s = load().series[seriesId];
+      return put("books", { id: newId(), addedAt: now(), title: `${s.name}, Vol. ${n}`, author: s.author || "", from: "", seriesId, volume: n });
+    },
+
     // Puts the books on the shelf (on = true) or takes them off, in one save.
     shelve: (shelfId, bookIds, on) => putAll("placements",
       bookIds.map(bookId => ({ id: M.placementId(shelfId, bookId), shelfId, bookId, deleted: !on })))

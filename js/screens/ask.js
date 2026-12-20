@@ -1,6 +1,7 @@
 // The small screens that ask or change one thing: the format a reading is on, a copy,
 // a reading's dates, a book's details, a book saved as typed, and "added" after adding.
-// Each has one obvious next step, and "never mind" at the bottom right.
+// Each has one obvious next step bottom left (an ink button, or a tap that answers), and the way
+// out bottom right: "never mind", or "undo" on Added. Removing anything says "remove this …" and asks twice.
 (function (Fb) {
   const { esc, render, go, $, $$, armTwice, label, CHECK } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -25,24 +26,31 @@
     if (!b || b.deleted) return go("#/");
     if (M.openReading(data, id)) return go(`#/book/${id}`);
     const nth = M.readingsOf(data, id).length + 1;
+    const { media, first, hint } = mediaChoices(data, id);
+
+    render(`<div class="context">${esc(b.title)}${nth > 1 ? ` · ${W.ordinal(nth).toLowerCase()} reading` : ""}</div>
+      <h1 class="ask">What are you reading it on?</h1>
+      <div class="chips start">${media.map(([value, text]) => `<button type="button" class="chip${value === first ? " first" : ""}" data-value="${value}">${esc(text)}${hint(value) ? ` <span class="hint">${esc(hint(value))}</span>` : ""}</button>`).join("")}</div>
+      <p class="aside">It starts today. You can change either later from the book.</p>
+      <div class="grow"></div>
+      <div class="bottom">${leave(`#/book/${id}`)}</div>`, "ask");
+
+    $$(".chips.start .chip").forEach(el => el.onclick = () => {
+      S.addReading({ bookId: id, start: W.today(), medium: el.dataset.value });
+      go("#/");
+    });
+  }
+
+  // What a book is likely read on: the media its copies suit come first, then the one you used last.
+  // hint(value) says why it's first: "your paperback", or "last time".
+  function mediaChoices(data, id) {
     const mine = new Map();   // medium → "your paperback"
     for (const c of M.copiesOf(data, id)) for (const m of (W.MEDIA_FOR[c.format] || [])) if (!mine.has(m)) mine.set(m, `your ${W.format(c.format).toLowerCase()}`);
     const lastUsed = Object.values(data.readings).filter(r => !r.deleted && r.medium).sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
     const media = [...W.MEDIA].sort((x, y) => (mine.has(y[0]) - mine.has(x[0])));
     const first = mine.size ? media[0][0] : lastUsed && lastUsed.medium;
-
-    render(`<div class="context">${esc(b.title)}${nth > 1 ? ` · ${W.ordinal(nth).toLowerCase()} reading` : ""}</div>
-      <h1 class="ask">What are you reading it on?</h1>
-      <div class="options">${media.map(([value, text]) => `<button class="option${value === first ? " first" : ""}" data-value="${value}">
-        <span>${esc(text)}</span>${mine.has(value) ? `<span class="hint">${esc(mine.get(value))}</span>` : value === first ? `<span class="hint">last time</span>` : ""}</button>`).join("")}</div>
-      <p class="aside">It starts today. You can change either later from the book.</p>
-      <div class="grow"></div>
-      <div class="bottom">${leave(`#/book/${id}`)}</div>`, "ask");
-
-    $$(".option").forEach(el => el.onclick = () => {
-      S.addReading({ bookId: id, start: W.today(), medium: el.dataset.value });
-      go("#/");
-    });
+    const hint = v => mine.get(v) || (v === first ? "last time" : "");
+    return { media, first, hint };
   }
 
   // ---- A copy: format, owned or borrowed, and when it's due back ----
@@ -111,7 +119,7 @@
       if (isNew) S.addCopy(Object.assign({ bookId }, rec)); else S.updateCopy(copyId, rec);
       go(`#/book/${bookId}`);
     };
-    if (!isNew) armTwice($("#remove"), "tap again to remove", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
+    if (!isNew) armTwice($("#remove"), "tap again to remove it", () => { S.deleteCopy(copyId); go(`#/book/${bookId}`); });
   }
 
   // ---- A reading: what it was on, when it started and ended ----
@@ -127,14 +135,14 @@
         + label("Ended") + `<input class="field date" id="end" type="date" value="${st.end}" max="${W.today()}" aria-label="Ended">` : ""}
       <div class="grow"></div>
       <div class="bottom"><span class="row-actions"><button class="btn ink" id="save">Done</button>
-        <button class="link danger" id="forget">forget this reading</button></span>${leave(`#/book/${b.id}`)}</div>`, "ask");
+        <button class="link danger" id="forget">remove this reading</button></span>${leave(`#/book/${b.id}`)}</div>`, "ask");
     wireChips("medium", v => { st.medium = v || ""; }, true);
     wireChips("outcome", v => { st.outcome = v; });
     $("#save").onclick = () => {
       S.updateReading(rid, { medium: st.medium, start: $("#start").value, end: r.outcome ? $("#end").value : "", outcome: st.outcome });
       go(`#/book/${b.id}`);
     };
-    armTwice($("#forget"), "tap again to forget it", () => { S.deleteReading(rid); go(`#/book/${b.id}`); });
+    armTwice($("#forget"), "tap again to remove it", () => { S.deleteReading(rid); go(`#/book/${b.id}`); });
   }
 
   // ---- A book's details: title, author, where it came from ----
@@ -143,13 +151,14 @@
     if (!b || b.deleted) return go("#/");
     render(`<div class="context">Edit</div>
       <textarea class="field title-field" id="title" rows="1" placeholder="Title" aria-label="Title">${esc(b.title)}</textarea>
+      ${b.seriesId ? "" : `<div class="m hint-under">A volume of a series? End the title with its number, like “Vol. 25”, and the book offers to make it one.</div>`}
       <input class="field author-field" id="author" placeholder="Author" value="${esc(b.author || "")}" aria-label="Author">
       ${label("Came from")}
       <input class="field" id="from" placeholder="In your own words, like “Anna recommended it”" value="${esc(b.from || "")}" aria-label="Where it came from">
       <div id="fromChips"></div>
       <div class="grow"></div>
       <div class="bottom"><span class="row-actions"><button class="btn ink" id="save">Done</button>
-        <button class="link danger" id="delete">delete this book</button></span>${leave(`#/book/${id}`)}</div>`, "ask");
+        <button class="link danger" id="delete">remove this book</button></span>${leave(`#/book/${id}`)}</div>`, "ask");
     const t = $("#title"), from = $("#from");
     const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
     t.oninput = fit; fit();
@@ -168,7 +177,7 @@
       S.updateBook(id, { title, author, from: M.canonicalSource(S.load(), from.value, W.today()), asTyped: b.asTyped && !author });
       go(`#/book/${id}`);
     };
-    armTwice($("#delete"), "tap again to delete it", () => { S.deleteBook(id); go("#/"); });
+    armTwice($("#delete"), "tap again to remove it", () => { S.deleteBook(id); go("#/"); });
   }
 
   // ---- A book saved as typed: "Is it one of these?" ----
@@ -206,30 +215,45 @@
     const data = S.load(), b = data.books[id], scanning = from === "scan";
     if (!b || b.deleted) return go("#/");
     const sources = M.sourceChoices(data, "", W.today(), 3);
-    render(`<div class="context ok">${CHECK} Added to Unread</div>
+    // A volume of a series you keep files itself; "Not part of it?" under the author undoes that.
+    const filed = S.autoFile(id) || (b.seriesId && data.series[b.seriesId]);
+    render(`<div class="context ok">${CHECK} Added to ${filed ? esc(filed.name) : "Unread"}</div>
       <h1 class="title">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
+      <div id="volline">${Fb.series.volumeLine(id)}</div>
       ${b.via === "Google Books" ? `<div class="m">Details from Google Books · Powered by Google</div>` : ""}
       <p class="aside">Anything else? Skip if you like.</p>
       ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
+      <div id="more" class="more" hidden></div>
       ${chips("copy", [["owned", "I own it"], ["borrowed", "Borrowed"]], "")}
       ${chips("from", sources.map(s => [s, s]), "")}
       <div class="grow"></div>
-      <div class="bottom"><button class="link" id="undo">undo</button><div class="row-actions">${scanning ? `<button class="btn plain" id="again">Scan another</button>` : ""}<button class="btn ink" id="done">Done</button></div></div>
+      <div class="bottom"><div class="row-actions"><button class="btn ink" id="done">Done</button>${scanning ? `<button class="btn plain" id="again">Scan another</button>` : ""}</div><button class="exit" id="undo">undo</button></div>
       <div class="closing" id="closing">closes by itself in a few seconds</div>`, "added");
 
-    const st = { status: null, copy: null, from: null };
+    // Reading it: on what (your copy's medium or the last one used, already picked). Read it: when,
+    // if it was just now; otherwise it has no date, as before. Both stay optional.
+    const { media, first } = mediaChoices(data, id);
+    const st = { status: null, copy: null, from: null, medium: first || "", when: "" };
     let timer = setTimeout(finish, 6000);
     const touched = () => { clearTimeout(timer); const c = $("#closing"); if (c) c.remove(); };
-    wireChips("status", v => { st.status = v; touched(); }, true);
+    wireChips("status", v => { st.status = v; touched(); showMore(); }, true);
+    function showMore() {
+      const more = $("#more");
+      more.hidden = !st.status;
+      if (st.status === "reading") { more.innerHTML = chips("medium", W.MEDIA, st.medium); wireChips("medium", v => { st.medium = v || ""; }, true); }
+      if (st.status === "read") { more.innerHTML = chips("when", [["today", "Just finished"], ["", "A while ago"]], st.when); wireChips("when", v => { st.when = v || ""; }); }
+    }
     wireChips("copy", v => { st.copy = v; touched(); }, true);
     wireChips("from", v => { st.from = v; touched(); }, true);
+    const volLine = () => Fb.series.wireVolumeLine(id, () => { touched(); $("#volline").innerHTML = Fb.series.volumeLine(id); volLine(); });
+    volLine();
 
     function finish(next) {
       clearTimeout(timer);
       if (Fb.ui.app.dataset.view !== "added") return;   // left already
-      if (st.status === "reading") S.addReading({ bookId: id, start: W.today() });
-      if (st.status === "read") S.addReading({ bookId: id, outcome: "finished" });
+      if (st.status === "reading") S.addReading({ bookId: id, start: W.today(), medium: st.medium });
+      if (st.status === "read") S.addReading(st.when === "today" ? { bookId: id, end: W.today(), outcome: "finished" } : { bookId: id, outcome: "finished" });
       if (st.copy) S.addCopy(st.copy === "borrowed" ? { bookId: id, own: "borrowed", borrowed: W.today(), due: M.addDays(W.today(), 21) } : { bookId: id, own: "owned" });
       if (st.from) S.updateBook(id, { from: st.from });
       go(next || Fb.nav.prev().href);   // back to where you were adding from

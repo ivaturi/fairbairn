@@ -101,6 +101,7 @@ em { font-style: normal; }
   background: var(--accent); color: var(--on-accent); font-size: 1.25rem; line-height: 1;
 }
 .hit.typed { margin-top: .875rem; }
+.hint-under { margin: .375rem 0 .25rem; }
 .hit.typed .plus { background: none; color: var(--accent); border: 1px solid var(--line); }
 
 /* ---- Book ---- */
@@ -111,9 +112,12 @@ em { font-style: normal; }
 .flash { font-size: .8125rem; color: var(--soft); margin-top: .875rem; }
 .link { color: var(--soft); font-size: .875rem; padding: .5rem 0; }
 .link.danger.armed, .link.armed { color: var(--accent); }
-.stars { display: flex; gap: .25rem; }
-.star { font-size: 1.625rem; line-height: 1; color: var(--ghost); padding: .125rem .25rem .125rem 0; }
-.star.on { color: var(--ink); }
+/* Your rating: the same small muted-red dots as in every list, bigger so a thumb can set them; the
+   points not given are ghost dots, shown only here where you pick. */
+.rate { display: flex; }
+.rate .star { padding: .625rem .75rem .625rem 0; line-height: 0; }
+.rate .star i { display: block; width: .6875rem; height: .6875rem; border-radius: 50%; background: var(--ghost); }
+.rate .star.on i { background: var(--spine); opacity: .75; }
 .pill { flex: none; font-size: .875rem; padding: .375rem .8125rem; border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink); white-space: nowrap; }
 .undo { font: inherit; color: var(--ink); padding: 0; }
 .item.gone .t-sans { color: var(--faint); }
@@ -124,16 +128,13 @@ em { font-style: normal; }
 .context.ok { display: flex; align-items: center; gap: .375rem; }
 .ask { font-family: var(--serif); font-weight: 400; font-size: 1.6875rem; line-height: 1.2; margin-top: 1.125rem; }
 .ask.small { font-size: 1.3125rem; margin-top: 1.75rem; }
-.options { display: flex; flex-direction: column; gap: .5625rem; margin-top: 1.625rem; }
-.option {
-  display: flex; justify-content: space-between; align-items: baseline; padding: .875rem .9375rem; font-size: 1rem;
-  background: var(--field); border: 1px solid var(--line); border-radius: .625rem;
-}
-.option.first { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-.option .hint { font-size: .75rem; opacity: .7; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .chip { font-size: .875rem; color: var(--soft); padding: .4375rem .75rem; border: 1px solid var(--line); border-radius: 999px; }
 .chip.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+/* A question answered by one tap (what you're reading it on): the likely answer has an ink edge and says why. */
+.chips.start { margin-top: 1.625rem; }
+.chip.first { border-color: var(--ink); color: var(--ink); }
+.chip .hint { font-size: .75rem; color: var(--faint); margin-left: .25rem; }
 .field {
   display: block; width: 100%; font-size: 1rem; padding: .6875rem .875rem; margin-top: .25rem;
   background: var(--field); border: 1px solid var(--line); border-radius: .625rem; -webkit-appearance: none; appearance: none;
@@ -251,6 +252,8 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
 .index a { padding: .1562rem .375rem; }
 .index a.none { color: var(--ghost); }
 .index a.on { color: var(--ink); }
+.index .dots { gap: .125rem; }
+.fact .of { color: var(--soft); margin-left: .375rem; }
 .index.newest a, .index.rating a { padding: .4375rem .375rem; font-size: .6875rem; }
 .slim-row .whisper { font-family: var(--sans); font-size: .6875rem; color: var(--faint); margin-left: .5rem; letter-spacing: .02em; }
 /* Shelves: three sentences that lead with the number */
@@ -338,7 +341,7 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
   .index { right: max(.375rem, calc((100vw - var(--margin-w) - var(--page-w)) / 2)); }
 
   /* Answers and the camera stay a comfortable width instead of stretching across the screen */
-  .options, .viewfinder { max-width: 26rem; }
+  .viewfinder { max-width: 26rem; }
 }
 
 /* ---- Select mode and your own shelves ---- */
@@ -377,7 +380,7 @@ body.sheet-open { overflow: hidden; }
 .picks:empty { display: none; }
 .addline.indent { margin-top: .75rem; padding-left: 1.75rem; font-size: .875rem; }
 .sheet .newshelf { margin-top: 1rem; }
-.sheet-done { display: block; margin-top: 1.5rem; font-size: .9375rem; color: var(--ink); padding: .25rem 0; }
+.sheet-done { margin-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 /* One of your shelves */
 .rows.slim.ownshelves { margin-top: .875rem; gap: .875rem; padding-right: 0; }
@@ -428,3 +431,27 @@ body.sheet-open { overflow: hidden; }
 .book-row .m, .slim-row .m, .pick-row .m, .tidy-row .m, .hit .m { font-size: .6875rem; }
 .slim-row .on-shelves, .pick-row .on-shelves { font-size: .75rem; }
 .tidy-row .letgo.armed { color: var(--accent); }
+
+/* ---- A series (One Piece): where you are, then your volumes as sentences or a numbered grid ---- */
+.where { font-family: var(--serif); font-size: 1.25rem; margin-top: 1.5rem; }
+.nexthave { font-size: .8125rem; color: var(--faint); margin-top: .75rem; }
+.status .link.quiet { font: inherit; color: inherit; padding: 0; }
+.labelline { display: flex; justify-content: space-between; align-items: baseline; }
+.labelline .switch { display: flex; gap: .375rem; font-family: var(--serif); font-style: italic; font-size: .9375rem; color: var(--faint); }
+.labelline .switch button { font: inherit; color: inherit; padding: .25rem 0; }
+.labelline .switch button.on { color: var(--ink); }
+.vgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: .25rem .125rem; font-size: .75rem; }
+.vgrid .v { text-align: center; padding: .25rem 0; color: var(--ghost); border-radius: .25rem; }
+.vgrid .v.read { color: var(--ink); }
+.vgrid .v.own { box-shadow: inset 0 -2px 0 var(--spine); }
+.vgrid .v.borr { color: var(--spine); }
+.vkey { display: flex; flex-wrap: wrap; gap: .875rem; font-size: .75rem; color: var(--faint); margin-top: .75rem; }
+.vkey .k { display: inline-block; width: .625rem; height: .625rem; margin-right: .25rem; vertical-align: -1px; }
+.vkey .k.read { background: var(--ink); border-radius: 2px; }
+.vkey .k.own { box-shadow: inset 0 -2px 0 var(--spine); }
+.vkey .k.borr { background: var(--spine); border-radius: 2px; }
+.serline { font-size: .8125rem; line-height: 1.5; color: var(--soft); margin-top: .75rem; }
+.serline a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .1875rem; }
+.serline .q { font: inherit; color: var(--faint); padding: 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .1875rem; }
+.totalline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .875rem; color: var(--soft); margin-top: .875rem; }
+.totalline .field.total { width: 5rem; text-align: right; }

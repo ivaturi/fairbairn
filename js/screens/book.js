@@ -23,13 +23,14 @@
     render(`${back(prev.href, prev.text)}
       <h1 class="title${b.title.length > 30 ? " long" : ""}">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : `<a class="author missing" href="#/fix/${id}">add author</a>`}
+      ${Fb.series.volumeLine(id)}
       <div class="status">${esc(statusLine(data, b, st, open, today))} · <a class="quiet" href="#/edit/${id}">edit</a></div>
       ${flash ? `<div class="flash">${esc(flash)} <button class="link" id="undo">undo</button></div>` : ""}
       <div class="actions">${actions}</div>
 
       ${label("Your rating")}
-      <div class="stars" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n =>
-        `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+      <div class="rate" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n =>
+        `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} of 5"><i></i></button>`).join("")}</div>
 
       ${label("Shelves")}
       ${onShelves.length ? `<div class="shelfnames">${onShelves.map(sh => `<a href="#/shelf/${sh.id}">${esc(sh.name)}</a>`).join(`<span class="sep"> · </span>`)}</div>` : ""}
@@ -61,6 +62,7 @@
       <div class="foot"></div>`, "book");
     Fb.float.attach();
 
+    Fb.series.wireVolumeLine(id, () => book(id));
     $("#toshelf").onclick = () => Fb.shelfSheet([id], () => book(id));
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, today); book(id); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); book(id); });

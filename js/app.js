@@ -12,6 +12,7 @@
 //   #/sharing  #/shared/<gist id>   (your shared page's switch; the page a friend sees)
 //   #/shelves  (then #/library/mine|borrowed|toget, or #/shelf/<id> for one of your own)
 //   #/shelf/<id>/choose[/<filter>]   tick books on and off a shelf of yours
+//   #/series/<id>[/<kind>]   a series of volumes (One Piece); kind: read | mine | borrowed | toget | all
 //   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
@@ -20,6 +21,7 @@
     library: (f, m) => sc.library(f, m),
     shelf: (id, m, f) => sc.shelf(id, m, f),
     shelves: () => sc.shelves(),
+    series: (id, k) => sc.series(id, k),
     book: id => sc.book(id),
     start: id => sc.start(id),
     copy: (b, c) => sc.copy(b, c || "new"),
@@ -40,7 +42,7 @@
   };
 
   // Where "‹ back" goes: the screen you came from, named, or Home.
-  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", shelf: "Shelf", sharing: "Sharing", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
+  const NAMES = { "": "Reading now", library: "Library", shelves: "Shelves", shelf: "Shelf", series: "Series", sharing: "Sharing", tidy: "Tidy up", activity: "Activity", stats: "Stats", book: "Back", settings: "Settings" };
   const trail = [];
   const nameOf = hash => (hash.split("/")[1] || "");
   Fb.nav = {
@@ -76,7 +78,7 @@
     if (!Fb.store.hasToken()) return;
     Fb.store.sync().then(() => {
       const app = Fb.ui.app;
-      if (["home", "library", "shelves", "shelf", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
+      if (["home", "library", "shelves", "shelf", "series", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
           && !app.classList.contains("searching") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) route();
     }).catch(() => {});
   }
