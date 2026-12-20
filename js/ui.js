@@ -60,8 +60,9 @@
 
   // A book in a list: title and author in the serif, one quiet sans line under them.
   // meta may hold trusted HTML (e.g. a red due date); everything else is escaped.
-  const bookRow = (b, metaHtml, href = `#/book/${b.id}`) => `<a class="book-row" href="${href}">
-      <div class="body"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}${metaHtml ? `<div class="m">${metaHtml}</div>` : ""}</div>${CHEVRON}</a>`;
+  // shelfNames: the shelves of your own it's on, as a faint last line (as in the Library)
+  const bookRow = (b, metaHtml, href = `#/book/${b.id}`, shelfNames = "") => `<a class="book-row" href="${href}">
+      <div class="body"><div class="t">${esc(b.title)}</div>${b.author ? `<div class="a">${esc(b.author)}</div>` : ""}${metaHtml ? `<div class="m">${metaHtml}</div>` : ""}${shelfNames ? `<div class="on-shelves">${esc(shelfNames)}</div>` : ""}</div>${CHEVRON}</a>`;
 
   // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
   const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
