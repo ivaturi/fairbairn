@@ -206,9 +206,12 @@
     const data = S.load(), b = data.books[id], scanning = from === "scan";
     if (!b || b.deleted) return go("#/");
     const sources = M.sourceChoices(data, "", W.today(), 3);
-    render(`<div class="context ok">${CHECK} Added to Unread</div>
+    // A volume of a series you keep files itself; "Not part of it?" under the author undoes that.
+    const filed = S.autoFile(id) || (b.seriesId && data.series[b.seriesId]);
+    render(`<div class="context ok">${CHECK} Added to ${filed ? esc(filed.name) : "Unread"}</div>
       <h1 class="title">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
+      <div id="volline">${Fb.series.volumeLine(id)}</div>
       ${b.via === "Google Books" ? `<div class="m">Details from Google Books · Powered by Google</div>` : ""}
       <p class="aside">Anything else? Skip if you like.</p>
       ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
@@ -224,6 +227,8 @@
     wireChips("status", v => { st.status = v; touched(); }, true);
     wireChips("copy", v => { st.copy = v; touched(); }, true);
     wireChips("from", v => { st.from = v; touched(); }, true);
+    const volLine = () => Fb.series.wireVolumeLine(id, () => { touched(); $("#volline").innerHTML = Fb.series.volumeLine(id); volLine(); });
+    volLine();
 
     function finish(next) {
       clearTimeout(timer);

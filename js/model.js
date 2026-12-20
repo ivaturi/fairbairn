@@ -6,8 +6,13 @@
 //   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } },
 //   shelves:  { id: { id, name, addedAt, updatedAt, deleted? } },
 //   placements: { "<shelfId>~<bookId>": { id, shelfId, bookId, updatedAt, deleted? } },
-//   names:    { "mine" | "borrowed" | "toget" | "gone": { id, name, updatedAt } }
+//   names:    { "mine" | "borrowed" | "toget" | "gone": { id, name, updatedAt } },
+//   series:   { id: { id, name, author, total?, addedAt, updatedAt, deleted? } }
 // }
+// A series (One Piece, Demon Slayer) ties volumes together. Each volume is an ordinary book with
+// seriesId and volume (its number), so it keeps its own readings, copies and rating. total is how
+// many volumes are out so far, when you've said; otherwise the highest volume you know of.
+// notSeries on a book means you said it isn't part of one, so it's never filed again by itself.
 // Shelves are your own named collections; a book can be on any number of them. Each book on a
 // shelf is its own record (taking it off is a tombstone), so two devices can change the same
 // shelf and a sync keeps both changes.
@@ -17,7 +22,7 @@
 // returned is the day a borrowed copy went back: kept as a record, no longer one of your copies.
 // rating is 1–5, or 0/absent for none. asTyped marks a book saved without a catalogue match.
 (function (Fb) {
-  const KINDS = ["books", "readings", "copies", "shelves", "placements", "names"];
+  const KINDS = ["books", "readings", "copies", "shelves", "placements", "names", "series"];
   const empty = () => Object.fromEntries(KINDS.map(k => [k, {}]));
   const normal = d => Object.fromEntries(KINDS.map(k => [k, (d && d[k]) || {}]));
 
@@ -117,6 +122,72 @@
       }
     }
     return out;
+  }
+
+  // ---- Series: volumes of one story, each its own book ----
+  // "One Piece, Vol. 25", "Demon Slayer Volume 3", "Naruto #7" → { name, volume }. strong is true
+  // when the title says "volume" in some form; a bare trailing number ("One Piece 25") is weaker.
+  function parseVolume(title) {
+    const t = String(title || "").trim();
+    let m = t.match(/^(.*?\S)[\s,.:;–—-]*\(?\b(?:vol(?:ume)?|v|bd|band|tome|tomo|nr|no|book)\.?\s*#?\s*(\d{1,3})\)?(?:\s*[:–—-].*)?$/i)
+      || t.match(/^(.*?\S)[\s,]*#\s*(\d{1,3})(?:\s*[:–—-].*)?$/);
+    if (m && +m[2] > 0) return { name: m[1].replace(/[\s,.:;–—-]+$/, ""), volume: +m[2], strong: true };
+    m = t.match(/^(.*?[^\d\s,.:;–—-])[\s,]+(\d{1,3})$/);
+    if (m && +m[2] > 0) return { name: m[1], volume: +m[2], strong: false };
+    return null;
+  }
+  const seriesList = data => Object.values(data.series).filter(s => !s.deleted)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  // The series a title belongs to, by name (case and accents don't matter).
+  const seriesNamed = (data, name) => seriesList(data).find(s => fold(s.name) === fold(name));
+  // A series' volumes, in order.
+  const volumesOf = (data, seriesId) => liveBooks(data).filter(b => b.seriesId === seriesId)
+    .sort((a, b) => (a.volume || 0) - (b.volume || 0) || a.title.localeCompare(b.title));
+  // Books that look like volumes of this series but aren't filed in it yet.
+  const strays = (data, s) => liveBooks(data).filter(b => !b.seriesId && !b.notSeries)
+    .filter(b => { const p = parseVolume(b.title); return p && fold(p.name) === fold(s.name); });
+
+  // [1,2,3,5,7,8] → "1–3, 5, 7–8"
+  function ranges(nums) {
+    const n = [...new Set(nums)].sort((a, b) => a - b), out = [];
+    for (let i = 0; i < n.length; i++) {
+      let j = i;
+      while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++;
+      out.push(j > i ? `${n[i]}–${n[j]}` : `${n[i]}`);
+      i = j;
+    }
+    return out.join(", ");
+  }
+
+  // Where you are with a series: what you've read, what you have, what you still need.
+  // Each list holds volume numbers. A number you have no book for yet counts as to get.
+  function seriesState(data, s) {
+    const vols = volumesOf(data, s.id), by = new Map();
+    for (const b of vols) if (b.volume && !by.has(b.volume)) by.set(b.volume, b);
+    const total = Math.max(s.total || 0, ...vols.map(b => b.volume || 0), 0);
+    const out = { total, books: by, read: [], reading: [], mine: [], borrowed: [], toget: [], due: "" };
+    for (let n = 1; n <= total; n++) {
+      const b = by.get(n);
+      if (!b) { out.toget.push(n); continue; }
+      const st = status(data, b), c = copiesOf(data, b.id)[0];
+      if (st === "reading") out.reading.push(n);
+      if (st === "read" || timesRead(data, b.id)) out.read.push(n);
+      if (c && c.own === "borrowed") { out.borrowed.push(n); if (c.due && (!out.due || c.due < out.due)) out.due = c.due; }
+      else if (c) out.mine.push(n);
+      else if (st === "unread") out.toget.push(n);
+    }
+    out.upTo = out.read.length ? Math.max(...out.read) : 0;
+    out.next = out.upTo + 1;
+    return out;
+  }
+  // A series as a whole: "reading" if a volume is open, "unread" while a volume you know of is
+  // unread, else "read" (or "abandoned" when that's how the last volume you touched ended).
+  function seriesStatus(data, s) {
+    const sts = volumesOf(data, s.id).map(b => status(data, b));
+    if (sts.includes("reading")) return "reading";
+    if (sts.includes("unread")) return "unread";
+    if (sts.includes("read")) return "read";
+    return sts.length ? "abandoned" : "unread";
   }
 
   // ---- Dates ----
@@ -277,6 +348,7 @@
   Fb.model = {
     KINDS, empty, normal, liveBooks, placementId, autoName, shelvesList, isOn, booksOn, shelvesFor, onShelfState, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
     merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
-    SEEDS, sources, sourceChoices, canonicalSource
+    SEEDS, sources, sourceChoices, canonicalSource,
+    parseVolume, seriesList, seriesNamed, volumesOf, strays, ranges, seriesState, seriesStatus
   };
 })(globalThis.Fb = globalThis.Fb || {});
