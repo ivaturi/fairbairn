@@ -39,11 +39,10 @@
       </div>
       ${now.length ? `<h2 class="label only-narrow">Reading now</h2>` : ""}
       <div class="rows roomy">${list}</div>
-      ${quietLines(data, today, groups)}
-      <div class="grow"></div>
-      ${Fb.search.html()}
-      `, "home");
-    Fb.search.wire();
+      ${quietLines(data, today, groups)}`, "home");
+    // Search sits at the bottom like on the list pages: floating above the browser's own bar,
+    // tucked away while you scroll down, back at the first flick up.
+    Fb.float.attach();
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, W.today()); home(); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); home(); });
   }

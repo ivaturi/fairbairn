@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.4 · Home's search stays in reach (2026-12-20)
+
+**What's new for you**
+- On Home, the search box floats at the bottom like on the list pages, so it's never cut off or hidden behind Safari's bar. It tucks away while you scroll down and comes back at the first flick up.
+- Home sits a little higher: the title page starts right under the gear, with less space above Reading now.
+
+**What we're testing**
+- That search and add are always one tap away on Home, however many books you're reading.
+
+**Known gaps**
+- None new.
+
 ## 0.10.3 · Shelves on Home too (2026-12-20)
 
 **What's new for you**
