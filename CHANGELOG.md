@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.15 · Name the automatic shelves (2026-12-20)
+
+**What's new for you**
+- On your shelf, Borrowed, To get and Read, not on your shelf have the same gear beside their name as your own shelves. It lets you give them your own name, and "Use the usual name" brings the old one back.
+- Your names sync to your other devices.
+
+**What we're testing**
+- Whether your own words for these shelves make the Shelves page feel like yours.
+
+**Known gaps**
+- They fill themselves, so there's no Remove.
+
 ## 0.10.14 · Activity's name stays put (2026-12-20)
 
 **What's new for you**

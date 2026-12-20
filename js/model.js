@@ -5,17 +5,19 @@
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
 //   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } },
 //   shelves:  { id: { id, name, addedAt, updatedAt, deleted? } },
-//   placements: { "<shelfId>~<bookId>": { id, shelfId, bookId, updatedAt, deleted? } }
+//   placements: { "<shelfId>~<bookId>": { id, shelfId, bookId, updatedAt, deleted? } },
+//   names:    { "mine" | "borrowed" | "toget" | "gone": { id, name, updatedAt } }
 // }
 // Shelves are your own named collections; a book can be on any number of them. Each book on a
 // shelf is its own record (taking it off is a tombstone), so two devices can change the same
 // shelf and a sync keeps both changes.
+// names holds your own names for the automatic shelves; "" (or none) means the usual name.
 // Dates are "YYYY-MM-DD", or "" when not remembered; addedAt/updatedAt are full ISO times.
 // A book's status is never stored: it follows from its readings, so the two can never disagree.
 // returned is the day a borrowed copy went back: kept as a record, no longer one of your copies.
 // rating is 1–5, or 0/absent for none. asTyped marks a book saved without a catalogue match.
 (function (Fb) {
-  const KINDS = ["books", "readings", "copies", "shelves", "placements"];
+  const KINDS = ["books", "readings", "copies", "shelves", "placements", "names"];
   const empty = () => Object.fromEntries(KINDS.map(k => [k, {}]));
   const normal = d => Object.fromEntries(KINDS.map(k => [k, (d && d[k]) || {}]));
 
@@ -84,6 +86,8 @@
   // ---- Your own shelves ----
   const placementId = (shelfId, bookId) => `${shelfId}~${bookId}`;
   // Shelves in the order you made them.
+  // Your name for an automatic shelf, or "" when you kept the usual one.
+  const autoName = (data, key) => ((data.names || {})[key] || {}).name || "";
   const shelvesList = data => Object.values(data.shelves).filter(s => !s.deleted)
     .sort((a, b) => (a.addedAt || "").localeCompare(b.addedAt || "") || a.id.localeCompare(b.id));
   const isOn = (data, shelfId, bookId) => { const p = data.placements[placementId(shelfId, bookId)]; return !!p && !p.deleted; };
@@ -271,7 +275,7 @@
   }
 
   Fb.model = {
-    KINDS, empty, normal, liveBooks, placementId, shelvesList, isOn, booksOn, shelvesFor, onShelfState, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
+    KINDS, empty, normal, liveBooks, placementId, autoName, shelvesList, isOn, booksOn, shelvesFor, onShelfState, readingsOf, openReading, lastEnded, timesRead, copiesOf, status, holding, shareSnapshot, groupByStatus, readingNow,
     merge, daysBetween, addDays, dueSoon, returnedOn, pastLoans, borrowedOn, LIBRARY, lenders, forgotten, missingDetails, fold, search, findSame, activity, stats,
     SEEDS, sources, sourceChoices, canonicalSource
   };

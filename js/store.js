@@ -219,6 +219,8 @@
 
     addShelf: name => put("shelves", { id: newId(), name, addedAt: now() }),
     renameShelf: (id, name) => put("shelves", { id, name }),
+    // Names an automatic shelf (mine, borrowed, toget, gone); "" goes back to the usual name.
+    nameAuto: (key, name) => put("names", { id: key, name }),
     // The shelf goes; the books stay in your library.
     deleteShelf: id => put("shelves", { id, deleted: true }),
     undeleteShelf: id => put("shelves", { id, deleted: false }),
