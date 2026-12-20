@@ -312,12 +312,13 @@
     }
     const thisYear = W.today().slice(0, 4);
     render(`${back("#/", "Home")}
-      <h1 class="heading">Activity</h1>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Activity</h1></div>
       <nav class="tabs">${KINDS.map(([k, t]) => `<a class="${k === kind[0] ? "on" : ""}" href="#/activity/${k}">${t}</a>`).join("")}</nav>
       ${items.length ? [...months].map(([k, list]) => label(k.slice(0, 4) === thisYear ? W.monthName(k + "-01") : W.month(k + "-01"))
         + `<div class="diary">${list.map(a => `<a class="entry" href="#/book/${a.book.id}"><span class="d">${+a.day.slice(8, 10)}</span><span>${sentence(a)}</span></a>`).join("")}</div>`).join("")
         : `<p class="empty">${kind[2] ? "Nothing of this kind yet." : "Nothing yet. What you add, start and finish shows up here."}</p>`}`, "activity");
     Fb.float.attach();
+    stickHead();
   }
   function sentence(a) {
     const t = `<em>${esc(a.book.title)}</em>`, on = a.reading ? esc(W.medium(a.reading.medium)) : "";

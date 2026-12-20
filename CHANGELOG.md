@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.14 · Activity's name stays put (2026-12-20)
+
+**What's new for you**
+- Activity's name stays at the top while you scroll, muted, like the Library and shelves.
+
+**What we're testing**
+- Whether every long page now feels the same.
+
+**Known gaps**
+- None new.
+
 ## 0.10.13 · Remove asks first (2026-12-20)
 
 **What's new for you**
