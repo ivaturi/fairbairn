@@ -336,3 +336,54 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
   /* Answers and the camera stay a comfortable width instead of stretching across the screen */
   .options, .viewfinder { max-width: 26rem; }
 }
+
+/* ---- Select mode and your own shelves ---- */
+.sortside { display: flex; align-items: center; gap: 1.25rem; }
+.selectlink, .sortline .done { color: var(--ink); font-size: .8125rem; padding: .375rem 0; }
+.sortline .done { font-size: .875rem; }
+.sortline .picked { padding: .375rem 0; }
+/* A tick box sits in front of the title, centred on its capitals (top of the caps to the baseline):
+   the holder is one title line tall, and the box is lifted by half the space under the letters. */
+.pick-row { display: flex; gap: .75rem; align-items: flex-start; width: 100%; text-align: left; }
+.pick-row .tick { flex: none; height: 1.40625rem; display: flex; align-items: center; }
+.pick-row .box { box-sizing: border-box; width: 1rem; height: 1rem; margin-bottom: .25rem; border: 1px solid var(--faint); border-radius: .1875rem;
+  display: inline-flex; align-items: center; justify-content: center; }
+.pick-row.on .box, .pick-row.all .box { background: var(--ink); border-color: var(--ink); }
+.pick-row.on .box::after, .pick-row.all .box::after { content: ""; width: .5rem; height: .28rem; border-left: 1.5px solid var(--on-ink); border-bottom: 1.5px solid var(--on-ink); transform: rotate(-45deg) translate(1px, -1px); }
+.pick-row.some .box { border-color: var(--ink); }
+.pick-row.some .box::after { content: ""; width: .5rem; border-top: 1.5px solid var(--ink); }
+.pick-row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pick-row .t { font-family: var(--serif); font-size: 1.125rem; line-height: 1.25; }
+.pick-row .a { font-family: var(--serif); font-size: .875rem; color: var(--soft); margin-top: .125rem; }
+/* What to do with the ticked books: the one thing at the bottom, under the thumb */
+.actionspace { height: 5rem; flex: none; }
+.actionbar { position: fixed; z-index: 5; bottom: 0; left: 50%; transform: translateX(-50%); width: min(30rem, 100%); background: var(--paper);
+  padding: .875rem 1.5rem calc(1.125rem + env(safe-area-inset-bottom)); }
+.actionbar button { font-family: var(--serif); font-size: 1.1875rem; color: var(--ink); padding: .25rem 0; }
+.actionbar button:disabled { color: var(--ghost); cursor: default; }
+/* The sheet: slides up over the dimmed page */
+body.sheet-open { overflow: hidden; }
+.sheetshade { position: fixed; inset: 0; z-index: 20; background: rgba(40, 36, 30, .28); }
+.sheet { position: fixed; z-index: 21; bottom: 0; left: 50%; transform: translateX(-50%); width: min(30rem, 100%); max-height: 85vh; overflow-y: auto;
+  background: var(--paper); border-radius: .875rem .875rem 0 0; padding: 1.5rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom)); animation: rise .2s ease; }
+@keyframes rise { from { transform: translate(-50%, 30%); opacity: 0; } }
+.sheet-title { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
+.sheet-sub { font-size: .75rem; color: var(--soft); margin-top: .25rem; }
+.picks { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.25rem; }
+.picks:empty { display: none; }
+.addline.indent { margin-top: .75rem; padding-left: 1.75rem; font-size: .875rem; }
+.sheet .newshelf { margin-top: 1rem; }
+.sheet-done { display: block; margin-top: 1.5rem; font-size: .9375rem; color: var(--ink); padding: .25rem 0; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+/* One of your shelves */
+.rows.slim.ownshelves { margin-top: .5rem; gap: 1.375rem; padding-right: 0; }
+.ownshelves .slim-row .t { font-size: 1.375rem; }
+#newholder { margin-top: .75rem; }
+#newholder .aside em { font-family: var(--serif); color: var(--soft); }
+.shelftools { margin-top: 2.5rem; font-size: .8125rem; color: var(--faint); }
+.shelftools button { color: var(--soft); padding: .375rem 0; }
+.shelftools button.armed { color: var(--accent); }
+.inklink { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .1875rem; }
+@media (min-width: 700px) {
+  .actionbar, .sheet { left: calc(50% + var(--margin-w) / 2); width: min(var(--page-w), 100vw - var(--margin-w)); padding-left: 1.5rem; padding-right: 2.25rem; }
+}

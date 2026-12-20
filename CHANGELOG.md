@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.0 · Shelves of your own (2026-12-20)
+
+**What's new for you**
+- Make your own shelves, like *Next up* or *Swedish classics*, from the Shelves page (*+ New shelf*). They sit under the three automatic ones, each with its count. A book can be on as many shelves as you like.
+- In the Library, tap *Select*, tick books, then *Put on a shelf*. A sheet lists your shelves with a tick box each: filled means all the ticked books are on it, a dash means some are. One tap puts them all on or takes them all off, and *+ New shelf…* makes a shelf with them on it.
+- The other way round: on a shelf's page, *Choose books* shows your whole library with that shelf's books already ticked. Tap to put a book on or take it off. Filters and Find work while you tick.
+- A shelf's page can be renamed or removed. Removing a shelf leaves its books in your library.
+- Settings › Sharing lists your shelves too, so you can put a shelf on your shared page.
+
+**What we're testing**
+- That putting books on shelves, and taking them off, takes seconds, without having to keep genres up to date.
+
+**Known gaps**
+- *Mark as…* (changing status or other details for several books at once) isn't built yet. It's the next screen to agree.
+- A book's own page doesn't show its shelves yet.
+- Shelves have no order of their own yet, so *Next up* can't be ranked.
+
 ## 0.9.0 · Made for the iPad (2026-12-19)
 
 **What's new for you**

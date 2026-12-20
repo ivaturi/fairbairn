@@ -18,6 +18,7 @@
     if (name === "") return "now";
     if (name === "library") return arg === "unread" ? "unread" : SHELVES.includes(arg) ? "shelves" : "library";
     if (name === "tidy") return "library";
+    if (name === "shelf") return "shelves";
     if (["shelves", "activity", "stats"].includes(name)) return name;
     if (SETTINGS.includes(name)) return "settings";
     return "";
