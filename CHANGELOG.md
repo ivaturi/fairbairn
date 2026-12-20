@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.1 · The books you've given back (2026-12-20)
+
+**What's new for you**
+- On the Shelves page, the line about books you've read and given back (or never had) now opens a list of them, titled "Read, not on your shelf". It sits right under the three automatic shelves.
+
+**What we're testing**
+- That every count on the Shelves page leads to the books it counts.
+
+**Known gaps**
+- None new.
+
 ## 0.10.0 · Shelves of your own (2026-12-20)
 
 **What's new for you**
