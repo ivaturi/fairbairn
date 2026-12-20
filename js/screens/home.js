@@ -15,7 +15,8 @@
       ? now.map(({ book, r }) => {
           const meta = [W.capital(W.medium(r.medium)), r.start ? `day ${M.daysBetween(r.start, today) + 1}` : ""].filter(Boolean).join(" · ");
           const shelves = M.shelvesFor(data, book.id).map(sh => sh.name).join(" · ");
-          return bookRow(book, esc(meta), undefined, shelves);
+          // The shelves share the meta line, so a book is three lines and four books fit without scrolling.
+          return bookRow(book, esc(meta) + (shelves ? ` · <i class="shelves-inline">${esc(shelves)}</i>` : ""));
         }).join("")
       : !total ? `<p class="empty">Your books will live here. Type a title below to add your first one.</p>`
       // Between books: a warm nudge, and the shelf you'd pick from, one tap away.
@@ -30,10 +31,9 @@
     const year = today.slice(0, 4);
     const contents = [["#/library/all", "Library", `Library, ${W.books(total)}`], ["#/library/unread", "Unread", `Unread, ${W.books(groups.unread.length)}`],
       ["#/shelves", "Shelves", "Shelves"], ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
-    render(`<header class="masthead only-narrow"><span></span><a class="icon" href="#/settings" aria-label="Settings">${GEAR}</a></header>
-      <h1 class="heading only-wide">Reading now</h1>
+    render(`      <h1 class="heading only-wide">Reading now</h1>
       <div class="titlepage only-narrow">
-        <div class="title">${SPINE}<span>Fairbairn</span></div>
+        <div class="titlerow"><div class="title">${SPINE}<span>Fairbairn</span></div><a class="icon gear" href="#/settings" aria-label="Settings">${GEAR}</a></div>
         <div class="motto">keeper of your red book</div>
         <nav class="contents">${contents.map(([href, word, aria]) => `<a href="${href}" aria-label="${esc(aria)}">${word}</a>`).join("")}</nav>
       </div>

@@ -393,5 +393,18 @@ body.sheet-open { overflow: hidden; }
 .shelfnames { font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; }
 .shelfnames .sep { color: var(--faint); }
 /* Home sits a little higher: the title page starts right under the gear */
-#app[data-view="home"] .titlepage { margin-top: .25rem; }
-#app[data-view="home"] .label { margin-top: 2.5rem; }
+/* Home fits on one phone screen: a smaller title page with the gear on its line, tighter gaps */
+#app[data-view="home"] .page { padding-top: calc(.75rem + env(safe-area-inset-top)); }
+#app[data-view="home"] .titlepage { margin-top: .5rem; }
+.titlerow { display: flex; justify-content: space-between; align-items: center; }
+/* The gear is centred on the name's capitals (measured), not on the line box with its spine */
+.titlerow .gear { color: var(--soft); padding: .25rem; margin-right: -.25rem; position: relative; top: .91rem; }
+/* Home's rows are the button: no arrows, as in the Library */
+#app[data-view="home"] .book-row .chev, #app[data-view="home"] .item .chev { display: none; }
+#app[data-view="home"] .titlepage .title span { font-size: 1.625rem; }
+#app[data-view="home"] .titlepage .spine { width: .75rem; height: 2.0625rem; margin-bottom: .25rem; }
+#app[data-view="home"] .titlepage .motto { margin-top: .125rem; font-size: .9375rem; }
+#app[data-view="home"] .contents { margin-top: .875rem; }
+#app[data-view="home"] .label { margin-top: 1.5rem; }
+#app[data-view="home"] .rows.roomy { gap: 1.125rem; margin-top: .75rem; }
+.shelves-inline { font-family: var(--serif); }
