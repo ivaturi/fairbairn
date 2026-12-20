@@ -7,6 +7,7 @@
 
   function sharing(message) {
     const p = S.share.prefs(), id = S.share.id(), on = p.on && id;
+    const own = Fb.model.shelvesList(S.load()), chosen = p.show.shelves || [];
     if (!S.hasToken()) {
       render(`${back("#/settings", "Settings")}
         <h1 class="heading">Sharing</h1>
@@ -20,6 +21,7 @@
       ${on ? `
         ${label("What to show")}
         ${CHOICES.map(([k, t]) => `<label class="check"><input type="checkbox" data-show="${k}"${p.show[k] ? " checked" : ""}><i aria-hidden="true"></i>${t}</label>`).join("")}
+        ${own.length ? label("Your shelves") + own.map(sh => `<label class="check"><input type="checkbox" data-shelf="${sh.id}"${chosen.includes(sh.id) ? " checked" : ""}><i aria-hidden="true"></i>${esc(sh.name)}</label>`).join("") : ""}
         ${label("Your name on the page")}
         <input class="field" id="name" type="text" autocomplete="given-name" placeholder="e.g. Abhi" value="${esc(p.name)}">
         ${label("Your link")}
@@ -40,6 +42,10 @@
       const show = Object.assign({}, p.show, { [el.dataset.show]: el.checked });
       S.share.set({ show }).then(() => sharing("Updated.")).catch(fail);
     });
+    $$("[data-shelf]").forEach(el => el.onchange = () => {
+      const shelves = chosen.filter(x => x !== el.dataset.shelf).concat(el.checked ? [el.dataset.shelf] : []);
+      S.share.set({ show: Object.assign({}, p.show, { shelves }) }).then(() => sharing("Updated.")).catch(fail);
+    });
     $("#name").onchange = e => S.share.set({ name: e.target.value.trim() }).then(() => sharing("Updated.")).catch(fail);
     const url = linkFor(id);
     $("#copy").onclick = () => navigator.clipboard.writeText(url).then(() => sharing("Link copied."), () => sharing("Couldn't copy. Press and hold the link to copy it."));
@@ -54,13 +60,14 @@
       const row = (b, extra) => `<div class="slim-row"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}${dots(b)}${extra ? ` <span class="whisper">${esc(extra)}</span>` : ""}</div></div>`;
       const section = (title, items, extra) => items && items.length ? `<h2 class="label">${title}</h2><div class="rows slim">${items.map(b => row(b, extra && extra(b))).join("")}</div>` : "";
       const year = (page.updatedAt || "").slice(0, 4);
-      const any = (page.now || []).length + (page.finished || []).length + (page.unread || []).length;
+      const any = (page.now || []).length + (page.finished || []).length + (page.unread || []).length + (page.shelves || []).length;
       render(`<div class="viewer"><div class="mark plain">${Fb.ui.SPINE_SMALL}<span>Fairbairn</span></div>
         <div class="whose"><div class="motto">from the red book of</div><div class="who">${esc(page.name || "a reader")}</div>
           ${page.updatedAt ? `<div class="m">updated ${esc(W.when(page.updatedAt))}</div>` : ""}</div>
         ${section("Reading now", page.now, b => b.since ? `since ${W.dayThisYear(b.since)}` : "")}
         ${section(`Finished in ${year}`, page.finished)}
         ${section("Waiting to be read", page.unread)}
+        ${(page.shelves || []).map(sh => section(esc(sh.name), sh.books)).join("")}
         ${any ? "" : `<p class="aside">Nothing to show just now.</p>`}
         <p class="foot-note">Kept with Fairbairn, a quiet reading log.</p></div>`, "shared");
     }).catch(err => {

@@ -38,22 +38,24 @@
         <a class="scan" href="#/scan" aria-label="Scan a barcode">${Fb.search.BARCODE}</a></div>
     </div></div>`;
 
-  // rows: the list's links, each with data-find = its title and author; count: the "102 books" element
-  function find(total) {
+  // rows: the list's rows, each with data-find = its title and author; count: the "102 books" element
+  // (data-count), if the page shows one. float: false keeps the box in place (select mode, where
+  // the bottom of the screen belongs to the action).
+  function find(total, { float = true } = {}) {
     const box = app.querySelector("#find"), bar = box.closest(".findbar");
-    const rows = [...app.querySelectorAll("[data-find]")], count = app.querySelector(".sortline span"), list = app.querySelector(".rows.slim");
-    const index = app.querySelector(".index"), all = count.textContent;
+    const rows = [...app.querySelectorAll("[data-find]")], count = app.querySelector("[data-count]"), list = app.querySelector(".rows.slim");
+    const index = app.querySelector(".index"), all = count ? count.textContent : "";
     box.addEventListener("input", () => {
       const typed = box.value.trim(), t = plain(typed);
       let n = 0;
       rows.forEach(r => { const hit = !t || r.dataset.find.includes(t); r.hidden = !hit; n += hit; });
-      count.textContent = t ? `${n} of ${total}` : all;
+      if (count) count.textContent = t ? `${n} of ${total}` : all;
       if (index) index.hidden = !!t;
       app.querySelector("#addnew")?.remove();
       if (t) list.insertAdjacentHTML("beforeend", `<a id="addnew" class="addline" href="#/">+ Add “${esc(typed)}” as a new book</a>`);
       app.querySelector("#addnew")?.addEventListener("click", ev => { ev.preventDefault(); sessionStorage.setItem("fb.search", typed); go("#/"); });
     });
-    follow(bar, true);
+    if (float) follow(bar, true);
   }
 
   Fb.float = { attach, find, findHtml, plain };
