@@ -388,3 +388,7 @@ body.sheet-open { overflow: hidden; }
   .actionbar, .sheet { left: calc(50% + var(--margin-w) / 2); width: min(var(--page-w), 100vw - var(--margin-w)); padding-left: 1.5rem; padding-right: 2.25rem; }
 }
 .golink { display: block; padding: .375rem 0; color: var(--soft); }
+/* The shelves a book is on: a faint italic line in lists, the names themselves on the book page */
+.on-shelves { font-family: var(--serif); font-style: italic; font-size: .8125rem; color: var(--faint); margin-top: .125rem; }
+.shelfnames { font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; }
+.shelfnames .sep { color: var(--faint); }

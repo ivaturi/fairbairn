@@ -1,5 +1,5 @@
 // A book: title and author are the focus, with one clear action under them.
-// Below, quietly: your rating, your copies, each time you've read it, and where it came from.
+// Below, quietly: your rating, the shelves it's on, your copies, each time you've read it, and where it came from.
 (function (Fb) {
   const { esc, render, go, $, $$, back, label, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
@@ -14,6 +14,7 @@
     const givenBack = M.returnedOn(data, today, id);
     const loans = M.pastLoans(data, id, today);
     const prev = Fb.nav.prev();
+    const onShelves = M.shelvesFor(data, id);
 
     const actions = open
       ? `<button class="btn ink" id="finish">I finished it</button><button class="btn plain" id="abandon">I abandoned it</button>`
@@ -29,6 +30,10 @@
       ${label("Your rating")}
       <div class="stars" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n =>
         `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+
+      ${label("Shelves")}
+      ${onShelves.length ? `<div class="shelfnames">${onShelves.map(sh => `<a href="#/shelf/${sh.id}">${esc(sh.name)}</a>`).join(`<span class="sep"> · </span>`)}</div>` : ""}
+      <button class="addline" id="toshelf">${onShelves.length ? "Change shelves" : "+ Put on a shelf"}</button>
 
       ${label(copies.length > 1 ? "Your copies" : "Your copy")}
       ${copies.map(c => c.own === "borrowed"
@@ -56,6 +61,7 @@
       <div class="foot"></div>`, "book");
     Fb.float.attach();
 
+    $("#toshelf").onclick = () => Fb.shelfSheet([id], () => book(id));
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, today); book(id); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); book(id); });
     $$(".star").forEach(el => el.onclick = () => {

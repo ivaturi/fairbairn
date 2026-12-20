@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.2 · Which shelves a book is on (2026-12-20)
+
+**What's new for you**
+- A book's page has a Shelves section under your rating: the shelves it's on (tap one to open it) and *Change shelves*, or *+ Put on a shelf* when it's on none. It opens the same tick sheet as the Library.
+- Every book list (the Library, its filters, the automatic shelves, your own shelves and the tick lists) shows a faint italic line with the shelves each book is on. Inside a shelf, that shelf isn't repeated.
+
+**What we're testing**
+- That you can see at a glance where a book belongs, without opening it.
+
+**Known gaps**
+- Home's Reading now list doesn't show shelves.
+
 ## 0.10.1 · The books you've given back (2026-12-20)
 
 **What's new for you**
