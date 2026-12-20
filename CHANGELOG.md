@@ -10,7 +10,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the P
 - Removing anything says "remove this copy / reading / book / shelf", in the same quiet words, and asks "tap again to remove it".
 - "What are you reading it on?" is a row of taps like every other choice, not stacked boxes. The likely one has a dark edge and says why ("your paperback", "last time").
 - On Added, "I'm reading it" shows what you're reading it on, already picked, so the reading counts in Stats. "I've read it" asks "Just finished" or "A while ago"; just finished puts it in this year's Stats and Activity.
-- A quiet hint under the title when you edit a book, and under "Add … just as typed": a volume of a series? Add "Vol. 1" to the title, and the book offers to make it a series.
+- A quiet hint under the title when you edit a book, and under "Add … just as typed": a volume of a series? Add its number, like "Vol. 25", and the book offers to make it a series.
 
 **What we're testing**
 - Whether one look per control makes the app feel calmer and easier to learn.

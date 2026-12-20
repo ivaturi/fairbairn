@@ -49,7 +49,7 @@
         out += `<div class="looking">Looking in Open Library…</div>`;
       }
       out += `<button class="hit typed" id="typed"><span class="plus" aria-hidden="true">+</span><div class="body"><div class="t-sans">Add “${esc(text)}” just as typed</div>
-        ${M.parseVolume(text) ? "" : `<div class="m">A volume of a series? Add “Vol. 1” to the title.</div>`}</div></button>`;
+        ${M.parseVolume(text) ? "" : `<div class="m">A volume of a series? Add its number, like “Vol. 25”.</div>`}</div></button>`;
       results.innerHTML = out;
 
       results.querySelectorAll("[data-author]").forEach(el => el.onclick = () => { q.value = el.dataset.author; online = []; asked = ""; lookup(); draw(); q.focus(); });
