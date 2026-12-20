@@ -14,7 +14,8 @@
     const list = now.length
       ? now.map(({ book, r }) => {
           const meta = [W.capital(W.medium(r.medium)), r.start ? `day ${M.daysBetween(r.start, today) + 1}` : ""].filter(Boolean).join(" · ");
-          return bookRow(book, esc(meta));
+          const shelves = M.shelvesFor(data, book.id).map(sh => sh.name).join(" · ");
+          return bookRow(book, esc(meta), undefined, shelves);
         }).join("")
       : !total ? `<p class="empty">Your books will live here. Type a title below to add your first one.</p>`
       // Between books: a warm nudge, and the shelf you'd pick from, one tap away.
