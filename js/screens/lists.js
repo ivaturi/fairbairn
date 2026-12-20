@@ -40,7 +40,8 @@
       : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b), onShelves(data, b));
 
     render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
-      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">${shelf ? shelf[2] : "Library"}</h1></div>
+      <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">${shelf ? esc(M.autoName(data, filter) || shelf[2]) : "Library"}</h1>
+        ${shelf && !selecting ? `<button class="icon shelfgear" id="shelfgear" aria-label="Shelf settings">${Fb.ui.GEAR}</button>` : ""}</div>
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
       ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}${selecting ? "/select" : ""}">${t}</a>`).join("")}</nav>`}
       ${Fb.float.findHtml()}
@@ -54,6 +55,7 @@
     wireIndex();
     wireSort(() => library(filter, mode));
     stickHead();
+    if (shelf && !selecting) $("#shelfgear").onclick = () => autoSettings(shelf, books.length, () => library(filter, mode));
     if (!selecting) return;
     const update = () => { $(".picked").textContent = pickedText(); $("#toshelf").disabled = !picked.size; };
     $$(".pick-row").forEach(r => r.onclick = () => {
@@ -153,6 +155,29 @@
     Fb.ui.armTwice(wrap.querySelector("#remove"), "Tap again to remove it. The books stay in your library.", () => { S.deleteShelf(sh.id); go("#/shelves"); });
   }
 
+  // An automatic shelf fills itself, so its settings are only its name.
+  const FILLS = { mine: "the books you own", borrowed: "the books you've borrowed and not returned",
+    toget: "unread books that aren't yours yet", gone: "books you've read but no longer have" };
+  function autoSettings([key, , usual], count, redraw) {
+    const mine = M.autoName(S.load(), key);
+    const wrap = Fb.ui.openSheet();
+    wrap.innerHTML = `<div class="sheetshade"></div>
+      <div class="sheet" role="dialog" aria-label="Shelf settings">
+        <h2 class="sheet-title">${esc(mine || usual)}</h2>
+        <p class="sheet-sub">${W.books(count)} · fills itself with ${FILLS[key]}</p>
+        <input class="field newshelf" id="shelfname" type="text" value="${esc(mine || usual)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">
+        ${mine ? `<button class="link" id="usual">Use the usual name, ${esc(usual)}</button>` : ""}
+        <button class="sheet-done" id="sheetdone">Done</button>
+      </div>`;
+    const name = wrap.querySelector("#shelfname");
+    const close = () => { Fb.ui.closeSheet(); redraw(); };
+    const done = () => { const t = name.value.trim(); if (t && t !== (mine || usual)) S.nameAuto(key, t === usual ? "" : t); close(); };
+    name.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } };
+    wrap.querySelector(".sheetshade").onclick = done;
+    wrap.querySelector("#sheetdone").onclick = done;
+    if (mine) wrap.querySelector("#usual").onclick = () => { S.nameAuto(key, ""); close(); };
+  }
+
   // Your whole library with tick boxes; the shelf's books start ticked. Each tap saves.
   function chooseBooks(sh, filter) {
     if (!FILTERS.some(([k]) => k === filter)) filter = "all";
@@ -241,9 +266,12 @@
     const own = M.shelvesList(data);
     render(`${back("#/", "Home")}
       <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">Shelves</h1></div>
-      <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
-        <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
-      ${n.gone ? `<a class="aside golink" href="#/library/gone">${W.books(n.gone)} more you've read and given back, or never had ›</a>` : ""}
+      <div class="rows slim shelves">${SHELVES.map(([k, words]) => { const own = M.autoName(data, k);
+        return `<a class="slim-row" href="#/library/${k}">${own
+          ? `<div class="t">${esc(own)}</div><div class="a">${W.books(n[k])}${sub[k] ? ` · ${sub[k]}` : ""}</div>`
+          : `<div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}`}</a>`; }).join("")}</div>
+      ${n.gone ? `<a class="aside golink" href="#/library/gone">${M.autoName(data, "gone") ? `${esc(M.autoName(data, "gone"))}: ${W.books(n.gone)}`
+        : `${W.books(n.gone)} more you've read and given back, or never had`} ›</a>` : ""}
       ${label("Your shelves")}
       <div class="rows slim ownshelves">${own.map(sh => `<a class="slim-row" href="#/shelf/${sh.id}">
         <div class="t">${esc(sh.name)}</div><div class="a">${W.books(M.booksOn(data, sh.id).length)}</div></a>`).join("")}</div>
