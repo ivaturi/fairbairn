@@ -115,8 +115,8 @@
         <p class="sheet-sub">${st.books.size} in your library</p>
         <input class="field newshelf" id="sname" type="text" value="${esc(s.name)}" enterkeyhint="done" autocomplete="off" aria-label="Series name">
         <label class="totalline">Volumes out so far <input class="field total" id="stotal" type="number" inputmode="numeric" min="0" max="999" value="${st.total || ""}"></label>
-        <button class="link danger" id="remove">Stop keeping this as a series</button>
-        <button class="sheet-done" id="sheetdone">Done</button>
+        <button class="link danger" id="remove">stop keeping this as a series</button>
+        <button class="btn ink sheet-done" id="sheetdone">Done</button>
       </div>`;
     const name = wrap.querySelector("#sname"), total = wrap.querySelector("#stotal");
     const done = () => {
@@ -130,7 +130,7 @@
     [name, total].forEach(f => f.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } });
     wrap.querySelector(".sheetshade").onclick = done;
     wrap.querySelector("#sheetdone").onclick = done;
-    Fb.ui.armTwice(wrap.querySelector("#remove"), "Tap again. The volumes stay in your library as books.", () => { S.deleteSeries(s.id); go("#/library/all"); });
+    Fb.ui.armTwice(wrap.querySelector("#remove"), "tap again to stop. The volumes stay in your library as books.", () => { S.deleteSeries(s.id); go("#/library/all"); });
   }
 
   // The quiet line under a volume's author, on its page and when it's just been added:
