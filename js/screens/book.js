@@ -23,6 +23,7 @@
     render(`${back(prev.href, prev.text)}
       <h1 class="title${b.title.length > 30 ? " long" : ""}">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : `<a class="author missing" href="#/fix/${id}">add author</a>`}
+      ${Fb.series.volumeLine(id)}
       <div class="status">${esc(statusLine(data, b, st, open, today))} · <a class="quiet" href="#/edit/${id}">edit</a></div>
       ${flash ? `<div class="flash">${esc(flash)} <button class="link" id="undo">undo</button></div>` : ""}
       <div class="actions">${actions}</div>
@@ -61,6 +62,7 @@
       <div class="foot"></div>`, "book");
     Fb.float.attach();
 
+    Fb.series.wireVolumeLine(id, () => book(id));
     $("#toshelf").onclick = () => Fb.shelfSheet([id], () => book(id));
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, today); book(id); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); book(id); });

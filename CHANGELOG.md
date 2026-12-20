@@ -2,6 +2,24 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.0 · Series: comics and manga by the volume (2026-12-20)
+
+**What's new for you**
+- A series like One Piece is one row in the Library, "series · read 24 of 110", and opens its own page.
+- The series page says where you are ("Read up to volume 24"), has one button to start the next volume, and tells you if you have it to hand, have it borrowed or still need it.
+- Under it, your volumes as sentences (Read 1–24, On your shelf, Borrowed, To get) or as a numbered grid. Switch with "list · grid"; the choice is remembered. Each sentence opens those volumes.
+- Each volume is still a book of its own, with its own loans, rating and readings. A volume you read on Manga Plus is just a reading on Manga Plus.
+- Scan a volume of a series you keep and it files itself ("Added to One Piece"), with "Not part of it?" to undo. Volume 1 of something new offers "Make it one", which also gathers any volumes already in your library.
+- A volume's page says "Volume 25 of One Piece". Books already in your library that look like volumes offer "Make it one" or "Add it" there.
+- "edit" on a series sets its name and how many volumes are out so far, or stops keeping it as a series (the volumes stay as books).
+
+**What we're testing**
+- Whether this answers "where was I?" and "what do I have or need to borrow?" without any extra work when adding.
+
+**Known gaps**
+- The volume number comes from the title ("Vol. 25", "Volume 25", "25"); catalogue series data isn't used yet.
+- "Volumes out so far" is typed by you; nothing looks it up.
+
 ## 0.10.17 · Find jumps to the top (2026-12-20)
 
 **What's new for you**
