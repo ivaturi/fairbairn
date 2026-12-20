@@ -280,7 +280,8 @@
     $$(".tidy-row").forEach(el => {
       const id = el.dataset.id;
       el.querySelector(".keep").onclick = () => { S.updateBook(id, { keptAt: new Date().toISOString() }); done(el, "Kept", null); };
-      el.querySelector(".letgo").onclick = () => done(el, "Removed from your library", S.deleteBook(id));
+      // Removing takes the book out of your library, so it asks for a second tap (Abhi, 2026-12-20).
+      Fb.ui.armTwice(el.querySelector(".letgo"), "tap again", () => done(el, "Removed from your library", S.deleteBook(id)));
     });
     // The row stays in place, quietly, with an undo, so nothing jumps under your thumb.
     function done(el, text, gone) {
