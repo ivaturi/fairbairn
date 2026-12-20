@@ -29,8 +29,8 @@
       <div class="actions">${actions}</div>
 
       ${label("Your rating")}
-      <div class="stars" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n =>
-        `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+      <div class="rate" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n =>
+        `<button class="star${n <= (b.rating || 0) ? " on" : ""}" data-n="${n}" role="radio" aria-checked="${n === b.rating}" aria-label="${n} of 5"><i></i></button>`).join("")}</div>
 
       ${label("Shelves")}
       ${onShelves.length ? `<div class="shelfnames">${onShelves.map(sh => `<a href="#/shelf/${sh.id}">${esc(sh.name)}</a>`).join(`<span class="sep"> · </span>`)}</div>` : ""}

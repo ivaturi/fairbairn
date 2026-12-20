@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.1 · One way for each thing (2026-12-20)
+
+**What's new for you**
+- Your rating is the same small red dots everywhere. On a book's page you tap the dots; the ones not given show faintly, only there. The Library's rating index and Stats use dots too.
+- Done is always an ink button at the bottom left, including on Added and in every sheet. The way out sits bottom right: "never mind", or "undo" on Added.
+- Removing anything says "remove this copy / reading / book / shelf", in the same quiet words, and asks "tap again to remove it".
+- "What are you reading it on?" is a row of taps like every other choice, not stacked boxes. The likely one has a dark edge and says why ("your paperback", "last time").
+- On Added, "I'm reading it" shows what you're reading it on, already picked, so the reading counts in Stats. "I've read it" asks "Just finished" or "A while ago"; just finished puts it in this year's Stats and Activity.
+
+**What we're testing**
+- Whether one look per control makes the app feel calmer and easier to learn.
+
+**Known gaps**
+- Select and Choose books keep Done top right, where you tapped Select, because it ends a mode rather than a form.
+- Tidy up keeps "tap again" short, as the row has no room for more.
+
 ## 0.11.0 · Series: comics and manga by the volume (2026-12-20)
 
 **What's new for you**

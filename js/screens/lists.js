@@ -92,7 +92,7 @@
               <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body"><span class="t">${esc(sh.name)}</span>${state === "some" ? `<span class="a">${k} of the ${n} ${k === 1 ? "is" : "are"} on it</span>` : ""}</span></button>`; }).join("")}</div>
           ${naming || !list.length ? `<input class="field newshelf" id="shelfname" type="text" placeholder="${list.length ? "Name the new shelf" : "Name your first shelf"}" enterkeyhint="done" autocomplete="off">`
             : `<button class="addline indent" id="newshelf">+ New shelf…</button>`}
-          <button class="sheet-done" id="sheetdone">Done</button>
+          <button class="btn ink sheet-done" id="sheetdone">Done</button>
         </div>`;
       wrap.querySelectorAll("[data-shelf]").forEach(el => el.onclick = () => { S.shelve(el.dataset.shelf, bookIds, el.dataset.state !== "all"); draw(); });
       wrap.querySelector("#newshelf")?.addEventListener("click", () => draw(true));
@@ -147,15 +147,15 @@
         <h2 class="sheet-title">${esc(sh.name)}</h2>
         <p class="sheet-sub">${W.books(M.booksOn(S.load(), sh.id).length)}</p>
         <input class="field newshelf" id="shelfname" type="text" value="${esc(sh.name)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">
-        <button class="link danger" id="remove">Remove this shelf</button>
-        <button class="sheet-done" id="sheetdone">Done</button>
+        <button class="link danger" id="remove">remove this shelf</button>
+        <button class="btn ink sheet-done" id="sheetdone">Done</button>
       </div>`;
     const name = wrap.querySelector("#shelfname");
     const done = () => { const t = name.value.trim(); if (t && t !== sh.name) S.renameShelf(sh.id, t); Fb.ui.closeSheet(); shelf(sh.id); };
     name.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } };
     wrap.querySelector(".sheetshade").onclick = done;
     wrap.querySelector("#sheetdone").onclick = done;
-    Fb.ui.armTwice(wrap.querySelector("#remove"), "Tap again to remove it. The books stay in your library.", () => { S.deleteShelf(sh.id); go("#/shelves"); });
+    Fb.ui.armTwice(wrap.querySelector("#remove"), "tap again to remove it. The books stay in your library.", () => { S.deleteShelf(sh.id); go("#/shelves"); });
   }
 
   // An automatic shelf fills itself, so its settings are only its name.
@@ -170,7 +170,7 @@
         <p class="sheet-sub">${W.books(count)} · fills itself with ${FILLS[key]}</p>
         <input class="field newshelf" id="shelfname" type="text" value="${esc(mine || usual)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">
         ${mine ? `<button class="link" id="usual">Use the usual name, ${esc(usual)}</button>` : ""}
-        <button class="sheet-done" id="sheetdone">Done</button>
+        <button class="btn ink sheet-done" id="sheetdone">Done</button>
       </div>`;
     const name = wrap.querySelector("#shelfname");
     const close = () => { Fb.ui.closeSheet(); redraw(); };
@@ -247,9 +247,9 @@
   function indexBar(order, books) {
     const have = new Set(books.map(b => indexKey(order, b)));
     const keys = order === "title" || order === "author" ? ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"] : [...have];
-    const show = k => order === "rating" ? (k === "–" ? "–" : `${k.length}★`) : order === "newest" ? `’${k.slice(2)}` : k;
+    const show = k => order === "newest" ? `’${k.slice(2)}` : k;
     return `<nav class="index ${order}" aria-label="Jump to">${keys.map(k =>
-      `<a data-jump="${esc(k)}" class="${have.has(k) ? "" : "none"}" aria-label="${esc(k)}">${esc(show(k))}</a>`).join("")}</nav>`;
+      `<a data-jump="${esc(k)}" class="${have.has(k) ? "" : "none"}" aria-label="${order === "rating" && k !== "–" ? `${k.length} of 5` : esc(k)}">${order === "rating" && k !== "–" ? starsText(k.length) : esc(show(k))}</a>`).join("")}</nav>`;
   }
   function wireIndex() {
     const bar = $(".index"); if (!bar) return;
@@ -402,7 +402,7 @@
       <div class="big">${s.read}</div>
       <div class="lead">${s.read === 1 ? "book" : "books"} read${s.again ? `, ${s.again} of them again` : ""}</div>
       <div class="bars" aria-hidden="true">${s.months.map((n, k) => `<div class="bar"><i style="height:${Math.round(n / max * 100)}%"></i><span>${W.MONTHS[k][0]}</span></div>`).join("")}</div>
-      ${s.rating ? fact("Your average rating", `${s.rating} of 5`) : ""}
+      ${s.rating ? fact("Your average rating", `${starsText(Math.round(s.rating))} <span class="of">${s.rating} of 5</span>`) : ""}
       ${media.length ? fact("Mostly on", W.list(media)) : ""}
       ${from.length ? fact("Mostly from", W.list(from)) : ""}
       ${s.abandoned ? fact("Abandoned", W.books(s.abandoned)) : ""}
