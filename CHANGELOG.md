@@ -2,6 +2,54 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.7 · A calmer reading list (2026-12-20)
+
+**What's new for you**
+- Home's Reading now list is set a size smaller (titles, authors and the meta line), so it reads calmer.
+
+**What we're testing**
+- Whether smaller type is enough to take the clutter out of Home.
+
+**Known gaps**
+- None new.
+
+## 0.10.6 · A shelf's name stays with you (2026-12-20)
+
+**What's new for you**
+- On a shelf's page, a small gear beside the name opens the shelf's settings: rename it right there, or remove it (its books stay in your library). The Rename · Remove line at the bottom is gone.
+- The shelf's name stays at the top while you scroll its books, and turns muted so the books keep the focus.
+
+**What we're testing**
+- That you always know which shelf you're in, without the name competing with the books.
+
+**Known gaps**
+- None new.
+
+## 0.10.5 · Home on one screen (2026-12-20)
+
+**What's new for you**
+- Home fits on one phone screen with four books on the go. The title page is smaller and starts higher, with the settings gear on the same line as the name, centred on it. The gaps are tighter.
+- Each book's shelves now share its meta line ("On paper · day 67 · *Places and history*"), so a book takes three lines.
+- No arrows on Home's rows: the whole row is the button, as in the Library.
+
+**What we're testing**
+- That everything on Home is visible at a glance, without scrolling.
+
+**Known gaps**
+- With six or more books on the go, Home still scrolls.
+
+## 0.10.4 · Home's search stays in reach (2026-12-20)
+
+**What's new for you**
+- On Home, the search box floats at the bottom like on the list pages, so it's never cut off or hidden behind Safari's bar. It tucks away while you scroll down and comes back at the first flick up.
+- Home sits a little higher: the title page starts right under the gear, with less space above Reading now.
+
+**What we're testing**
+- That search and add are always one tap away on Home, however many books you're reading.
+
+**Known gaps**
+- None new.
+
 ## 0.10.3 · Shelves on Home too (2026-12-20)
 
 **What's new for you**

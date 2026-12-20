@@ -392,3 +392,32 @@ body.sheet-open { overflow: hidden; }
 .on-shelves { font-family: var(--serif); font-style: italic; font-size: .8125rem; color: var(--faint); margin-top: .125rem; }
 .shelfnames { font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; }
 .shelfnames .sep { color: var(--faint); }
+/* Home sits a little higher: the title page starts right under the gear */
+/* Home fits on one phone screen: a smaller title page with the gear on its line, tighter gaps */
+#app[data-view="home"] .page { padding-top: calc(.75rem + env(safe-area-inset-top)); }
+#app[data-view="home"] .titlepage { margin-top: .5rem; }
+.titlerow { display: flex; justify-content: space-between; align-items: center; }
+/* The gear is centred on the name's capitals (measured), not on the line box with its spine */
+.titlerow .gear { color: var(--soft); padding: .25rem; margin-right: -.25rem; position: relative; top: .91rem; }
+/* Home's rows are the button: no arrows, as in the Library */
+#app[data-view="home"] .book-row .chev, #app[data-view="home"] .item .chev { display: none; }
+#app[data-view="home"] .titlepage .title span { font-size: 1.625rem; }
+#app[data-view="home"] .titlepage .spine { width: .75rem; height: 2.0625rem; margin-bottom: .25rem; }
+#app[data-view="home"] .titlepage .motto { margin-top: .125rem; font-size: .9375rem; }
+#app[data-view="home"] .contents { margin-top: .875rem; }
+#app[data-view="home"] .label { margin-top: 1.5rem; }
+#app[data-view="home"] .rows.roomy { gap: 1.125rem; margin-top: .75rem; }
+.shelves-inline { font-family: var(--serif); }
+/* A shelf's name, with its settings beside it; it stays at the top while you scroll, muted */
+.shelfhead { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  background: var(--paper); margin: 0 -1.5rem; padding: env(safe-area-inset-top) 1.5rem .375rem; transition: color .2s ease; }
+.shelfhead .heading { min-width: 0; }
+.shelfhead.stuck .heading { color: var(--soft); }
+.shelfgear { flex: none; color: var(--faint); padding: .25rem; margin-right: -.25rem; position: relative; top: .36rem; }
+.shelfgear svg { width: 1.125rem; height: 1.125rem; }
+.sheet .link.danger { display: block; margin-top: 1.25rem; }
+@media (min-width: 700px) { .shelfhead { margin: 0 -2.25rem 0 -1.5rem; padding-right: 2.25rem; } }
+/* Home's reading list in a smaller size, so it reads calmer */
+#app[data-view="home"] .book-row .t { font-size: 1rem; line-height: 1.3; }
+#app[data-view="home"] .book-row .a { font-size: .8125rem; }
+#app[data-view="home"] .book-row .m { font-size: .6875rem; }
