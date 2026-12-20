@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.3 · Shelves on Home too (2026-12-20)
+
+**What's new for you**
+- Home's Reading now list shows the shelves each book is on, on the same faint italic line as the Library.
+
+**What we're testing**
+- That shelves read the same everywhere a book is listed.
+
+**Known gaps**
+- None new.
+
 ## 0.10.2 · Which shelves a book is on (2026-12-20)
 
 **What's new for you**
