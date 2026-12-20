@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.9 · Home with Activity's spacing (2026-12-20)
+
+**What's new for you**
+- Home takes Activity's rhythm: the title sits a little lower, there's a wide pause before Reading now, and the books sit closer together.
+
+**What we're testing**
+- Whether the calmer rhythm takes away the flat, cluttered feel.
+
+**Known gaps**
+- With six or more books on the go, Home needs a scroll.
+
 ## 0.10.8 · One size for every list (2026-12-20)
 
 **What's new for you**
