@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.10 · Library's name stays put (2026-12-20)
+
+**What's new for you**
+- The Library's name stays at the top while you scroll, muted, like the shelves.
+
+**What we're testing**
+- Whether a sticky name helps you keep your place in long lists.
+
+**Known gaps**
+- None new.
+
 ## 0.10.9 · Home with Activity's spacing (2026-12-20)
 
 **What's new for you**
