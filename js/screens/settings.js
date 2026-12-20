@@ -40,9 +40,9 @@
       ${label("Your books")}
       <button class="item" id="download"><div class="body"><div class="t-sans">Download a copy</div>
         <div class="m">All ${Fb.words.books(n)} and their readings, as a file</div></div></button>
-      ${S.ENV === "dev" ? (Fb.samples.count()
+      ${S.ENV === "dev" ? (Fb.samples.count() === 100
         ? `<button class="item" id="samples"><div class="body"><div class="t-sans">Remove the sample books</div><div class="m">Dev only. Your own test books stay.</div></div></button>`
-        : `<button class="item" id="samples"><div class="body"><div class="t-sans">Add 30 sample books</div><div class="m">Dev only: books, readings, loans and shelves to try things on</div></div></button>`) : ""}
+        : `<button class="item" id="samples"><div class="body"><div class="t-sans">${Fb.samples.count() ? "Swap in 100 sample books" : "Add 100 sample books"}</div><div class="m">Dev only: books, readings, loans and shelves to try things on</div></div></button>`) : ""}
 
       ${label("About")}
       <a class="item" href="#/versions"><div class="body"><div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div></div><span class="chev">release log ›</span></a>
@@ -68,8 +68,8 @@
       };
     }
     if ($("#samples")) $("#samples").onclick = () => {
-      if (Fb.samples.count()) { Fb.samples.remove(); settings("Sample books removed."); }
-      else { Fb.samples.add(); settings("30 sample books added. Have a look in the Library."); }
+      if (Fb.samples.count() === 100) { Fb.samples.remove(); settings("Sample books removed."); }
+      else { Fb.samples.add(); settings("100 sample books added. Have a look in the Library."); }
     };
     $("#download").onclick = () => {
       const blob = new Blob([JSON.stringify(S.load(), null, 2)], { type: "application/json" });
