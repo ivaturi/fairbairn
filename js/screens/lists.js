@@ -8,6 +8,8 @@
   const ORDER_KEY = "fairbairn.library.order";
   // The shelves: what you have, what you've borrowed, what you still need to get.
   const SHELVES = [["mine", "on your shelf", "On your shelf"], ["borrowed", "borrowed", "Borrowed"], ["toget", "to get", "To get"]];
+  // Books you've read and don't have now (given back, or never had): a quiet line under the three.
+  const LISTS = [...SHELVES, ["gone", "", "Read, not on your shelf"]];
 
   // Books ticked in select mode. Kept across redraws (a sync can redraw the page mid-pick) and
   // across filters, so you can tick in Unread, then in Read; cleared when you leave select mode.
@@ -25,7 +27,7 @@
 
   // The Library, one filter at a time. mode "select": tick boxes, and what to do with the ticked books.
   function library(filter = "all", mode = "") {
-    const shelf = SHELVES.find(([k]) => k === filter);
+    const shelf = LISTS.find(([k]) => k === filter);
     if (!shelf && !FILTERS.some(([k]) => k === filter)) filter = "all";
     const selecting = mode === "select";
     if (!selecting) picked.clear();
@@ -216,12 +218,12 @@
       <h1 class="heading">Shelves</h1>
       <div class="rows slim shelves">${SHELVES.map(([k, words]) => `<a class="slim-row" href="#/library/${k}">
         <div class="t">${n[k]} ${words}</div>${sub[k] ? `<div class="a">${sub[k]}</div>` : ""}</a>`).join("")}</div>
+      ${n.gone ? `<a class="aside golink" href="#/library/gone">${W.books(n.gone)} more you've read and given back, or never had ›</a>` : ""}
       ${label("Your shelves")}
       <div class="rows slim ownshelves">${own.map(sh => `<a class="slim-row" href="#/shelf/${sh.id}">
         <div class="t">${esc(sh.name)}</div><div class="a">${W.books(M.booksOn(data, sh.id).length)}</div></a>`).join("")}</div>
       <div id="newholder">${own.length ? `<button class="addline" id="newshelf">+ New shelf</button>`
-        : `<p class="aside">Make shelves of your own, like <em>Next up</em> or <em>Swedish classics</em>. A book can be on as many as you like.</p><button class="addline" id="newshelf">+ New shelf</button>`}</div>
-      ${n.gone ? `<p class="aside">${W.books(n.gone)} more you've read and given back, or never had.</p>` : ""}`, "shelves");
+        : `<p class="aside">Make shelves of your own, like <em>Next up</em> or <em>Swedish classics</em>. A book can be on as many as you like.</p><button class="addline" id="newshelf">+ New shelf</button>`}</div>`, "shelves");
     Fb.float.attach();
     $("#newshelf").onclick = () => {
       $("#newholder").innerHTML = `<input class="field newshelf" id="shelfname" type="text" placeholder="Name the new shelf" enterkeyhint="done" autocomplete="off">`;

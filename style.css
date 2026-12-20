@@ -387,3 +387,4 @@ body.sheet-open { overflow: hidden; }
 @media (min-width: 700px) {
   .actionbar, .sheet { left: calc(50% + var(--margin-w) / 2); width: min(var(--page-w), 100vw - var(--margin-w)); padding-left: 1.5rem; padding-right: 2.25rem; }
 }
+.golink { display: block; padding: .375rem 0; color: var(--soft); }

@@ -9,7 +9,7 @@
 
   const LINKS = [["now", "#/", "Reading now"], ["library", "#/library/all", "Library"], ["unread", "#/library/unread", "Unread"],
     ["shelves", "#/shelves", "Shelves"], ["activity", "#/activity", "Activity"], ["stats", "#/stats/", "Stats"]];
-  const SHELVES = ["mine", "borrowed", "toget"];
+  const SHELVES = ["mine", "borrowed", "toget", "gone"];
   const SETTINGS = ["settings", "sharing", "licenses", "versions", "sync"];
 
   // Which word in the margin is "here" for a screen; "" for none.
