@@ -2,6 +2,17 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.13 · Remove asks first (2026-12-20)
+
+**What's new for you**
+- In Tidy up, "remove" turns red and says "tap again" before it takes a book out of your library.
+
+**What we're testing**
+- Whether the second tap stops accidental removals without slowing tidying.
+
+**Known gaps**
+- None new.
+
 ## 0.10.12 · Tidy up in the same style (2026-12-20)
 
 **What's new for you**

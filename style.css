@@ -427,3 +427,4 @@ body.sheet-open { overflow: hidden; }
 .book-row .a, .slim-row .a, .pick-row .a, .tidy-row .a, .hit .a { font-size: .8125rem; }
 .book-row .m, .slim-row .m, .pick-row .m, .tidy-row .m, .hit .m { font-size: .6875rem; }
 .slim-row .on-shelves, .pick-row .on-shelves { font-size: .75rem; }
+.tidy-row .letgo.armed { color: var(--accent); }
