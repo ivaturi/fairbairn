@@ -40,7 +40,8 @@
       : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b), onShelves(data, b));
 
     render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
-      <h1 class="heading">${shelf ? shelf[2] : "Library"}</h1>
+      ${shelf ? `<div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">${shelf[2]}</h1></div>`
+        : `<h1 class="heading">Library</h1>`}
       ${tidyCount ? `<a class="line tidyline" href="#/tidy"><span>${W.books(tidyCount)} to tidy</span><span class="go">Tidy up ›</span></a>` : ""}
       ${shelf ? "" : `<nav class="tabs">${FILTERS.map(([k, t]) => `<a class="${k === filter ? "on" : ""}" href="#/library/${k}${selecting ? "/select" : ""}">${t}</a>`).join("")}</nav>`}
       ${Fb.float.findHtml()}
@@ -53,6 +54,7 @@
     Fb.float.find(books.length, { float: !selecting });
     wireIndex();
     wireSort(() => library(filter, mode));
+    if (shelf) stickHead();
     if (!selecting) return;
     const update = () => { $(".picked").textContent = pickedText(); $("#toshelf").disabled = !picked.size; };
     $$(".pick-row").forEach(r => r.onclick = () => {
@@ -103,6 +105,12 @@
   }
 
   // ---- One of your own shelves: its books; "Choose books" ticks books on and off ----
+  // A shelf's name stays at the top while you scroll its books, muted so the books keep the focus.
+  function stickHead() {
+    const head = $(".shelfhead");
+    new IntersectionObserver(([e]) => head.classList.toggle("stuck", !e.isIntersecting)).observe($(".stickhere"));
+  }
+
   function shelf(id, mode = "", filter = "all") {
     const data = S.load(), sh = data.shelves[id];
     if (!sh || sh.deleted) return go("#/shelves");
@@ -123,9 +131,7 @@
     else Fb.float.attach();
     wireIndex();
     wireSort(() => shelf(id));
-    // The name stays at the top while you scroll the books, muted so the books keep the focus.
-    const head = $(".shelfhead");
-    new IntersectionObserver(([e]) => head.classList.toggle("stuck", !e.isIntersecting)).observe($(".stickhere"));
+    stickHead();
     $("#shelfgear").onclick = () => shelfSettings(sh);
   }
 

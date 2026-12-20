@@ -418,6 +418,8 @@ body.sheet-open { overflow: hidden; }
 .sheet .link.danger { display: block; margin-top: 1.25rem; }
 @media (min-width: 700px) { .shelfhead { margin: 0 -2.25rem 0 -1.5rem; padding-right: 2.25rem; } }
 /* Home's reading list in a smaller size, so it reads calmer */
-#app[data-view="home"] .book-row .t { font-size: 1rem; line-height: 1.3; }
-#app[data-view="home"] .book-row .a { font-size: .8125rem; }
-#app[data-view="home"] .book-row .m { font-size: .6875rem; }
+/* Every list of books uses one calm size (Home's, Abhi 2026-12-20). Shelf names on the Shelves page stay larger. */
+.book-row .t, .slim-row .t, .pick-row .t, .tidy-row .t, .hit .t { font-size: 1rem; line-height: 1.3; }
+.book-row .a, .slim-row .a, .pick-row .a, .tidy-row .a, .hit .a { font-size: .8125rem; }
+.book-row .m, .slim-row .m, .pick-row .m, .tidy-row .m, .hit .m { font-size: .6875rem; }
+.slim-row .on-shelves, .pick-row .on-shelves { font-size: .75rem; }

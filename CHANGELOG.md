@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.8 · One size for every list (2026-12-20)
+
+**What's new for you**
+- Every list of books (Library, shelves, the tick lists, Tidy up, search) now uses Home's smaller type.
+- On your shelf, Borrowed, To get and Read, not on your shelf keep their name at the top while you scroll, muted, like your own shelves.
+
+**What we're testing**
+- Whether the smaller type reads well in long lists like the Library.
+
+**Known gaps**
+- The automatic shelves can't be renamed yet.
+
 ## 0.10.7 · A calmer reading list (2026-12-20)
 
 **What's new for you**
