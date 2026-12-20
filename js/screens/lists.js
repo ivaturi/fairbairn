@@ -109,26 +109,43 @@
     if (mode === "choose") return chooseBooks(sh, filter);
     const order = currentOrder(), books = sortBooks(M.booksOn(data, id), order);
     render(`${back("#/shelves", "Shelves")}
-      <h1 class="heading">${esc(sh.name)}</h1>
+      <div class="stickhere" aria-hidden="true"></div>
+      <div class="shelfhead"><h1 class="heading">${esc(sh.name)}</h1>
+        <button class="icon shelfgear" id="shelfgear" aria-label="Shelf settings">${Fb.ui.GEAR}</button></div>
       ${books.length ? Fb.float.findHtml() : ""}
       <div class="sortline"><span data-count>${W.books(books.length)}</span>
         <span class="sortside">${books.length ? sortPicker(order) : ""}<a class="selectlink" href="#/shelf/${id}/choose">Choose books</a></span></div>
       <div class="rows slim">${books.length ? books.map(b => slimRow(b, indexKey(order, b), M.holding(data, b), onShelves(data, b, id))).join("")
         : `<p class="empty">Nothing on this shelf yet. <a class="inklink" href="#/shelf/${id}/choose">Choose books</a> to put on it.</p>`}</div>
       ${books.length > 12 ? indexBar(order, books) : ""}
-      <p class="shelftools" id="tools"><button id="rename">Rename</button> · <button id="remove">Remove this shelf</button></p>
       <div class="floatspace"></div>`, "shelf");
     if (books.length) Fb.float.find(books.length);
     else Fb.float.attach();
     wireIndex();
     wireSort(() => shelf(id));
-    $("#rename").onclick = () => {
-      $("#tools").outerHTML = `<input class="field" id="shelfname" type="text" value="${esc(sh.name)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">`;
-      const f = $("#shelfname"); f.focus(); f.select();
-      f.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); f.blur(); } };
-      f.onblur = () => { const t = f.value.trim(); if (t && t !== sh.name) S.renameShelf(id, t); shelf(id); };
-    };
-    Fb.ui.armTwice($("#remove"), "Tap again to remove it. The books stay in your library.", () => { S.deleteShelf(id); go("#/shelves"); });
+    // The name stays at the top while you scroll the books, muted so the books keep the focus.
+    const head = $(".shelfhead");
+    new IntersectionObserver(([e]) => head.classList.toggle("stuck", !e.isIntersecting)).observe($(".stickhere"));
+    $("#shelfgear").onclick = () => shelfSettings(sh);
+  }
+
+  // A shelf's settings, in a sheet: rename it, or remove it (its books stay in your library).
+  function shelfSettings(sh) {
+    const wrap = Fb.ui.openSheet();
+    wrap.innerHTML = `<div class="sheetshade"></div>
+      <div class="sheet" role="dialog" aria-label="Shelf settings">
+        <h2 class="sheet-title">${esc(sh.name)}</h2>
+        <p class="sheet-sub">${W.books(M.booksOn(S.load(), sh.id).length)}</p>
+        <input class="field newshelf" id="shelfname" type="text" value="${esc(sh.name)}" enterkeyhint="done" autocomplete="off" aria-label="Shelf name">
+        <button class="link danger" id="remove">Remove this shelf</button>
+        <button class="sheet-done" id="sheetdone">Done</button>
+      </div>`;
+    const name = wrap.querySelector("#shelfname");
+    const done = () => { const t = name.value.trim(); if (t && t !== sh.name) S.renameShelf(sh.id, t); Fb.ui.closeSheet(); shelf(sh.id); };
+    name.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } };
+    wrap.querySelector(".sheetshade").onclick = done;
+    wrap.querySelector("#sheetdone").onclick = done;
+    Fb.ui.armTwice(wrap.querySelector("#remove"), "Tap again to remove it. The books stay in your library.", () => { S.deleteShelf(sh.id); go("#/shelves"); });
   }
 
   // Your whole library with tick boxes; the shelf's books start ticked. Each tap saves.

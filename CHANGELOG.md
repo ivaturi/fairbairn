@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.10.6 · A shelf's name stays with you (2026-12-20)
+
+**What's new for you**
+- On a shelf's page, a small gear beside the name opens the shelf's settings: rename it right there, or remove it (its books stay in your library). The Rename · Remove line at the bottom is gone.
+- The shelf's name stays at the top while you scroll its books, and turns muted so the books keep the focus.
+
+**What we're testing**
+- That you always know which shelf you're in, without the name competing with the books.
+
+**Known gaps**
+- None new.
+
 ## 0.10.5 · Home on one screen (2026-12-20)
 
 **What's new for you**
