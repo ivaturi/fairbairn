@@ -136,24 +136,78 @@
   // The quiet line under a volume's author, on its page and when it's just been added:
   // which series it's in (with "Not part of it?"), or, if its title looks like a volume, "Make it one".
   // onChange redraws the line's screen.
-  function volumeLine(bookId, onChange) {
+  // The quiet line under a volume's author, on its page and when it's just been added:
+  // which series it's in (with "change"), or, if its title looks like a volume, "Make it one".
+  // Anything the guess gets wrong, "choose" fixes: pick one of your series and the volume number.
+  // added: on the Added screen, where a just-scanned book always gets "Part of a series? Choose".
+  function volumeLine(bookId, added = false) {
     const data = S.load(), b = data.books[bookId];
     if (!b) return "";
     const s = b.seriesId && data.series[b.seriesId];
-    if (s && !s.deleted) return `<div class="serline">Volume ${b.volume} of <a href="#/series/${s.id}">${esc(s.name)}</a>. <button class="q" data-series="leave">Not part of it?</button></div>`;
-    const p = !b.notSeries && M.parseVolume(b.title);
-    if (!p) return "";
-    const known = M.seriesNamed(data, p.name);
-    return `<div class="serline">${known ? `Looks like volume ${p.volume} of ${esc(known.name)}. <button class="q" data-series="make">Add it</button>`
-      : `Looks like ${p.volume === 1 ? "the start" : "part"} of a series. <button class="q" data-series="make">Make it one</button>`}</div>`;
+    const choose = text => `<button class="q" data-series="choose">${text}</button>`;
+    if (s && !s.deleted) return `<div class="serline">Volume ${b.volume} of <a href="#/series/${s.id}">${esc(s.name)}</a>. ${choose("Not right?")}</div>`;
+    const p = !b.notSeries && M.parseVolume(b.title), known = p && M.seriesNamed(data, p.name);
+    if (known) return `<div class="serline">Looks like volume ${p.volume} of ${esc(known.name)}. <button class="q" data-series="make">Add it</button> or ${choose("choose another")}</div>`;
+    const some = M.seriesList(data).length;
+    if (p) return `<div class="serline">Looks like ${p.volume === 1 ? "the start" : "part"} of a series. <button class="q" data-series="make">Make it one</button>${some ? ` or ${choose("add it to one of yours")}` : ""}</div>`;
+    // No volume number in the title: offer your series when it's just been added, or when its author writes one.
+    const sameAuthor = b.author && M.seriesList(data).some(x => M.fold(x.author) === M.fold(b.author));
+    return some && (added || sameAuthor) ? `<div class="serline">Part of a series? ${choose("Choose it")}</div>` : "";
   }
   function wireVolumeLine(bookId, onChange) {
     $$("[data-series]").forEach(el => el.onclick = () => {
-      if (el.dataset.series === "leave") S.leaveSeries(bookId); else S.makeSeries(bookId);
+      const how = el.dataset.series;
+      if (how === "choose") return chooseSeries(bookId, onChange);
+      S.makeSeries(bookId);
       onChange();
     });
   }
 
-  Fb.series = { volumeLine, wireVolumeLine };
+  // ---- Choose the series a book belongs to: one of yours or a new one, and its volume number ----
+  function chooseSeries(bookId, onChange) {
+    const data = S.load(), b = data.books[bookId], p = M.parseVolume(b.title);
+    const list = M.seriesList(data);
+    // The likely one first ticked: the one it's in, the one its title names, or one by the same author.
+    const guess = (b.seriesId && data.series[b.seriesId] && !data.series[b.seriesId].deleted && b.seriesId)
+      || (p && M.seriesNamed(data, p.name) || {}).id
+      || (list.find(x => b.author && M.fold(x.author) === M.fold(b.author)) || {}).id || "";
+    let picked = guess, naming = !list.length, typedVolume = false;
+    const nextFor = id => { if (!id) return ""; const have = [...M.seriesState(data, data.series[id]).books.keys()]; return Math.max(0, ...have) + 1; };   // after the highest you have
+    const volumeFor = id => b.seriesId === id && b.volume ? b.volume : p ? p.volume : nextFor(id);
+    const wrap = Fb.ui.openSheet(), close = () => { Fb.ui.closeSheet(); onChange(); };
+    const draw = () => {
+      const vol = wrap.querySelector("#svol"), keep = vol && typedVolume ? vol.value : volumeFor(picked) || "";
+      wrap.innerHTML = `<div class="sheetshade"></div>
+        <div class="sheet" role="dialog" aria-label="Add to a series">
+          <h2 class="sheet-title">Add to a series</h2>
+          <p class="sheet-sub">${esc(b.title)}</p>
+          <div class="picks">${list.map(x => { const st = M.seriesState(data, x);
+            return `<button class="pick-row${x.id === picked ? " on" : ""}" role="radio" aria-checked="${x.id === picked}" data-pick="${x.id}">
+              <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body"><span class="t">${esc(x.name)}</span>
+              <span class="a">${st.books.size ? `volumes ${esc(M.ranges([...st.books.keys()]))}` : "no volumes yet"}</span></span></button>`; }).join("")}</div>
+          ${naming ? `<input class="field newshelf" id="sname" type="text" placeholder="Name the new series" value="${esc(p ? p.name : "")}" enterkeyhint="done" autocomplete="off">`
+            : `<button class="addline indent" id="newseries">+ New series…</button>`}
+          <label class="totalline">Volume <input class="field total" id="svol" type="number" inputmode="numeric" min="1" max="999" value="${esc(String(keep))}"></label>
+          ${b.seriesId ? `<button class="link danger" id="leave">not part of a series</button>` : ""}
+          <button class="btn ink sheet-done" id="sheetdone">Done</button>
+        </div>`;
+      wrap.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => { picked = el.dataset.pick; naming = false; draw(); });
+      wrap.querySelector("#newseries")?.addEventListener("click", () => { picked = ""; naming = true; draw(); wrap.querySelector("#sname").focus(); });
+      wrap.querySelector("#svol").oninput = () => { typedVolume = true; };
+      wrap.querySelector("#leave")?.addEventListener("click", () => { S.leaveSeries(bookId); close(); });
+      wrap.querySelector(".sheetshade").onclick = () => { Fb.ui.closeSheet(); };
+      wrap.querySelector("#sheetdone").onclick = done;
+    };
+    function done() {
+      const n = Math.max(0, Math.min(999, parseInt(wrap.querySelector("#svol").value, 10) || 0));
+      const name = wrap.querySelector("#sname"), typed = name && name.value.trim();
+      const id = naming && typed ? (M.seriesNamed(S.load(), typed) || S.addSeries(typed, b.author || "")).id : picked;
+      if (id && n) S.fileIn(bookId, id, n);
+      close();
+    }
+    draw();
+  }
+
+  Fb.series = { volumeLine, wireVolumeLine, chooseSeries };
   Fb.screens = Object.assign(Fb.screens || {}, { series });
 })(globalThis.Fb = globalThis.Fb || {});
