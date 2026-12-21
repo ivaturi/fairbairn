@@ -2,6 +2,11 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.4 · From a shelf, find in your whole library (2026-12-21)
+
+**What's new for you**
+- Finding on a shelf still looks at that shelf's books. Under the results, "Find “…” in your whole library ›" opens your library with the same words already typed and tick boxes, so you can put a bunch of books on the shelf in one go. Done takes you back to the shelf.
+
 ## 0.11.3 · Your copy's kind, right from the scan (2026-12-21)
 
 **What's new for you**
