@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.5";
+  const VERSION = "0.11.6";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -29,8 +29,12 @@
             The link opens GitHub with the token already set up: <em>Gists: read and write</em>, nothing else, no expiry.
             Tap <em>Generate token</em>, copy it, and paste it here once on each device.
             <a href="${TOKEN_URL}" target="_blank" rel="noopener">Make a token</a></p>
-          <input class="field secret" id="token" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
-          <div class="row-actions"><button class="btn ink" id="connect">Connect</button></div>`}
+          <form id="tokenform" action="#" method="post" autocomplete="on">
+            <input class="vh" type="text" name="username" autocomplete="username" value="Fairbairn" readonly tabindex="-1" aria-hidden="true">
+            <input class="field" id="token" name="password" type="password" autocomplete="current-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+            <div class="row-actions"><button class="btn ink" id="connect" type="submit">Connect</button></div>
+          </form>
+          <p class="aside">Your phone will offer to save the token in Passwords, under Fairbairn, and fill it in next time.</p>`}
       ${message ? `<p class="flash">${esc(message)}</p>` : ""}
 
       ${label("Sharing")}
@@ -59,7 +63,10 @@
       $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => settings("Synced.")).catch(err => settings(why(err) + " Everything is still here on this device.")); };
       $("#off").onclick = () => { S.disconnect(); settings("Disconnected. Your books stay on this device."); };
     } else {
-      $("#connect").onclick = () => {
+      // A real form with a username and a password field, so iOS offers to keep the token in
+      // Passwords and fills it in after the browser's data is cleared (Abhi, 2026-12-21).
+      $("#tokenform").onsubmit = e => {
+        e.preventDefault();
         const token = $("#token").value.trim();
         if (!token) return $("#token").focus();
         busy("Connecting…");
