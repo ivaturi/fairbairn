@@ -41,6 +41,13 @@
     });
   }
 
+  // The kind of copy a new book likely is: what the scanned edition says, else the kind you added last.
+  function likelyFormat(data, b) {
+    if (b.binding) return b.binding;
+    const last = Object.values(data.copies).filter(c => !c.deleted && c.format).sort((x, y) => (y.addedAt || "").localeCompare(x.addedAt || ""))[0];
+    return last ? last.format : "";
+  }
+
   // What a book is likely read on: the media its copies suit come first, then the one you used last.
   // hint(value) says why it's first: "your paperback", or "last time".
   function mediaChoices(data, id) {
@@ -226,6 +233,7 @@
       ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
       <div id="more" class="more" hidden></div>
       ${chips("copy", [["owned", "I own it"], ["borrowed", "Borrowed"]], "")}
+      <div id="copymore" class="more" hidden></div>
       ${chips("from", sources.map(s => [s, s]), "")}
       <div class="grow"></div>
       <div class="bottom"><div class="row-actions"><button class="btn ink" id="done">Done</button>${scanning ? `<button class="btn plain" id="again">Scan another</button>` : ""}</div><button class="exit" id="undo">undo</button></div>
@@ -244,7 +252,15 @@
       if (st.status === "reading") { more.innerHTML = chips("medium", W.MEDIA, st.medium); wireChips("medium", v => { st.medium = v || ""; }, true); }
       if (st.status === "read") { more.innerHTML = chips("when", [["today", "Just finished"], ["", "A while ago"]], st.when); wireChips("when", v => { st.when = v || ""; }); }
     }
-    wireChips("copy", v => { st.copy = v; touched(); }, true);
+    // Own it or borrowed: which kind of copy, the likely one already picked (the scanned edition's
+    // binding, or else the kind you added last), so the copy needs no trip to the book's page.
+    st.format = likelyFormat(data, b);
+    wireChips("copy", v => {
+      st.copy = v; touched();
+      const more = $("#copymore");
+      more.hidden = !v;
+      if (v) { more.innerHTML = chips("format", W.FORMATS, st.format); wireChips("format", f => { st.format = f || ""; }, true); }
+    }, true);
     wireChips("from", v => { st.from = v; touched(); }, true);
     // Choosing a series stops the screen closing by itself; the line and the heading follow the choice.
     const volLine = () => Fb.series.wireVolumeLine(id, () => {
@@ -260,7 +276,7 @@
       if (Fb.ui.app.dataset.view !== "added") return;   // left already
       if (st.status === "reading") S.addReading({ bookId: id, start: W.today(), medium: st.medium });
       if (st.status === "read") S.addReading(st.when === "today" ? { bookId: id, end: W.today(), outcome: "finished" } : { bookId: id, outcome: "finished" });
-      if (st.copy) S.addCopy(st.copy === "borrowed" ? { bookId: id, own: "borrowed", borrowed: W.today(), due: M.addDays(W.today(), 21) } : { bookId: id, own: "owned" });
+      if (st.copy) S.addCopy(st.copy === "borrowed" ? { bookId: id, own: "borrowed", format: st.format, borrowed: W.today(), due: M.addDays(W.today(), 21) } : { bookId: id, own: "owned", format: st.format });
       if (st.from) S.updateBook(id, { from: st.from });
       go(next || Fb.nav.prev().href);   // back to where you were adding from
     }
