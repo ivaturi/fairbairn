@@ -36,7 +36,7 @@
   // hash: the screen now showing; from: the one before it (a book takes its section from there)
   function show(hash, from) {
     const name = hash.split("/")[1] || "";
-    nav.hidden = name === "shared";   // a friend's view of your shared page: not your app
+    nav.hidden = name === "shared" || name === "about";   // pages a friend opens: not your app
     if (!nav.firstChild) draw();
     const here = name === "book" ? sectionOf(from || "#/") : sectionOf(hash);
     nav.querySelectorAll("[data-section]").forEach(a => {

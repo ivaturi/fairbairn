@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.6";
+  const VERSION = "0.11.7";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -55,6 +55,7 @@
         When you search, what you type is sent to them, and nothing else. A scanned barcode's ISBN goes to them too,
         and, if they don't know the book, to <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>.
         The camera picture never leaves your phone.</p>
+      <a class="addline" href="#/about">About Fairbairn, to send a friend ›</a>
       <a class="addline" href="#/licenses">Licenses ›</a>
       <div class="foot"></div>`, "settings");
 

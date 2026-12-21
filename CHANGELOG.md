@@ -2,6 +2,14 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.7 · An About page to send a friend (2026-12-21)
+
+**What's new for you**
+- Fairbairn has an About page with its own link (`#/about`): what it is, what it leaves out, where your books live and where the name comes from, with a button that opens the app. Settings › About links to it.
+
+**Known gaps**
+- Checked in a simulated phone and iPad only.
+
 ## 0.11.6 · Your phone remembers the GitHub token (2026-12-21)
 
 **What's new for you**

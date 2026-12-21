@@ -10,6 +10,7 @@
 //   #/scan                   scan a barcode
 //   #/fix/<id>               a book saved as typed
 //   #/sharing  #/shared/<gist id>   (your shared page's switch; the page a friend sees)
+//   #/about                  what Fairbairn is: the page to send a friend
 //   #/shelves  (then #/library/mine|borrowed|toget, or #/shelf/<id> for one of your own)
 //   #/shelf/<id>/choose[/<filter>]   tick books on and off a shelf of yours
 //   #/series/<id>[/<kind>]   a series of volumes (One Piece); kind: read | mine | borrowed | toget | all
@@ -36,6 +37,7 @@
     settings: () => sc.settings(),
     sharing: () => sc.sharing(),
     shared: id => sc.shared(id),
+    about: () => sc.about(),
     sync: () => sc.settings(),       // old 0.1 link
     licenses: () => sc.licenses(),
     versions: () => sc.versions()
@@ -62,6 +64,7 @@
     if (trail.length > 30) trail.shift();
     Fb.ui.closeSheet();
     const [, name = "", ...args] = hash.split("/");
+    document.title = name === "about" ? "About Fairbairn" : "Fairbairn";
     (routes[name] || routes[""])(...args.map(decodeURIComponent));
     Fb.margin.show(hash, Fb.nav.prev().href);
   }
