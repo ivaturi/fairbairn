@@ -2,6 +2,11 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.5 · "I've read it" on a book you haven't logged (2026-12-21)
+
+**What's new for you**
+- A book with no readings has "I've read it" beside "Start reading". One tap marks it read with no date (it was some time ago), with undo. To add when, tap the reading under Readings.
+
 ## 0.11.4 · From a shelf, find in your whole library (2026-12-21)
 
 **What's new for you**
