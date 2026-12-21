@@ -21,7 +21,7 @@
       ${label("The name")}
       <p class="prose">In <em>The Lord of the Rings</em>, the Fairbairns are the hobbit family who looked after the Red Book, the story of Bilbo and Frodo, down the generations. This one looks after yours.</p>
 
-      <p class="foot-note">Free and open source. <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">See the code</a></p></div>`, "about");
+      <p class="foot-note">Built with Claude. Free and open source. <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">See the code</a></p></div>`, "about");
   }
 
   Fb.screens = Object.assign(Fb.screens || {}, { about });
