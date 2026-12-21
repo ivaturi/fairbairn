@@ -220,7 +220,7 @@
     render(`<div class="context ok">${CHECK} Added to ${filed ? esc(filed.name) : "Unread"}</div>
       <h1 class="title">${esc(b.title)}</h1>
       ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
-      <div id="volline">${Fb.series.volumeLine(id)}</div>
+      <div id="volline">${Fb.series.volumeLine(id, true)}</div>
       ${b.via === "Google Books" ? `<div class="m">Details from Google Books · Powered by Google</div>` : ""}
       <p class="aside">Anything else? Skip if you like.</p>
       ${chips("status", [["reading", "I'm reading it"], ["read", "I've read it"]], "")}
@@ -246,8 +246,14 @@
     }
     wireChips("copy", v => { st.copy = v; touched(); }, true);
     wireChips("from", v => { st.from = v; touched(); }, true);
-    const volLine = () => Fb.series.wireVolumeLine(id, () => { touched(); $("#volline").innerHTML = Fb.series.volumeLine(id); volLine(); });
+    // Choosing a series stops the screen closing by itself; the line and the heading follow the choice.
+    const volLine = () => Fb.series.wireVolumeLine(id, () => {
+      const d = S.load(), s = d.books[id] && d.books[id].seriesId && d.series[d.books[id].seriesId];
+      $(".context.ok").innerHTML = `${CHECK} Added to ${s && !s.deleted ? esc(s.name) : "Unread"}`;
+      $("#volline").innerHTML = Fb.series.volumeLine(id, true); volLine();
+    });
     volLine();
+    $("#volline").addEventListener("click", touched, true);
 
     function finish(next) {
       clearTimeout(timer);

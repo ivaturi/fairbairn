@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.2 · Choose the series yourself (2026-12-21)
+
+**What's new for you**
+- When you scan or add a book, "Part of a series? Choose it" opens a sheet with your series. Tick one, check the volume number (already filled in from the title, or the one after the highest you have), and tap Done. "+ New series…" starts one.
+- When the title looks like a volume but names a series differently ("Kimetsu no Yaiba 3"), the line offers "Make it one or add it to one of yours".
+- A volume that was filed wrongly says "Not right?" under its author, on the Added screen and its own page. It opens the same sheet, where you can move it, change its number, or say it's not part of a series.
+- A book's page offers "Part of a series?" when its author writes one of your series.
+- Choosing a series on Added stops the screen closing by itself.
+
+**Known gaps**
+- Checked in a simulated phone only.
+
 ## 0.11.1 · One way for each thing (2026-12-20)
 
 **What's new for you**
