@@ -455,3 +455,4 @@ body.sheet-open { overflow: hidden; }
 .serline .q { font: inherit; color: var(--faint); padding: 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .1875rem; }
 .totalline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .875rem; color: var(--soft); margin-top: .875rem; }
 .totalline .field.total { width: 5rem; text-align: right; }
+.addline.wider { display: block; color: var(--ink); }
