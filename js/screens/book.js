@@ -3,7 +3,7 @@
 (function (Fb) {
   const { esc, render, go, $, $$, back, label, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
-  function book(id, flash) {
+  function book(id, flash, madeId) {
     const data = S.load(), today = W.today();
     const b = data.books[id];
     if (!b || b.deleted) return go("#/");
@@ -18,7 +18,9 @@
 
     const actions = open
       ? `<button class="btn ink" id="finish">I finished it</button><button class="btn plain" id="abandon">I abandoned it</button>`
-      : `<a class="btn ink" href="#/start/${id}">${readings.length ? "Read it again" : "Start reading"}</a>`;
+      : `<a class="btn ink" href="#/start/${id}">${readings.length ? "Read it again" : "Start reading"}</a>${readings.length ? ""
+        // A book you read before you kept it here (scanned off your shelf, say): one tap, no date needed.
+        : `<button class="btn plain" id="readbefore">I've read it</button>`}`;
 
     render(`${back(prev.href, prev.text)}
       <h1 class="title${b.title.length > 30 ? " long" : ""}">${esc(b.title)}</h1>
@@ -75,9 +77,14 @@
       $("#finish").onclick = () => end(id, open, "finished");
       $("#abandon").onclick = () => end(id, open, "abandoned");
     }
+    if ($("#readbefore")) $("#readbefore").onclick = () => {
+      const r = S.addReading({ bookId: id, outcome: "finished" });
+      book(id, "Marked as read.", r.id);
+    };
+    // Undo: a reading that was just finished opens again; one marked read just now goes.
     if (flash && $("#undo")) $("#undo").onclick = () => {
-      const r = M.lastEnded(S.load(), id);
-      if (r) S.updateReading(r.id, { end: "", outcome: null });
+      if (madeId) S.deleteReading(madeId);
+      else { const r = M.lastEnded(S.load(), id); if (r) S.updateReading(r.id, { end: "", outcome: null }); }
       book(id);
     };
   }
