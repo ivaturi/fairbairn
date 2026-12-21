@@ -61,8 +61,10 @@
 
   // rows: the list's rows, each with data-find = its title and author; count: the "102 books" element
   // (data-count), if the page shows one. float: false keeps the box in place (select mode, where
-  // the bottom of the screen belongs to the action).
-  function find(total, { float = true } = {}) {
+  // the bottom of the screen belongs to the action). wider: a page that only shows part of the
+  // library (a shelf) offers to look for the same words in all of it: { href, text }.
+  // Words carried over from another page (fb.find) are typed in straight away.
+  function find(total, { float = true, wider = null } = {}) {
     const box = app.querySelector("#find"), bar = box.closest(".findbar");
     const rows = [...app.querySelectorAll("[data-find]")], count = app.querySelector("[data-count]"), list = app.querySelector(".rows.slim");
     const index = app.querySelector(".index"), all = count ? count.textContent : "";
@@ -73,6 +75,9 @@
       if (count) count.textContent = t ? `${n} of ${total}` : all;
       if (index) index.hidden = !!t;
       app.querySelector("#addnew")?.remove();
+      app.querySelector("#findwider")?.remove();
+      if (t && wider) list.insertAdjacentHTML("beforeend", `<a id="findwider" class="addline wider" href="${wider.href}">${esc(wider.text(typed))}</a>`);
+      app.querySelector("#findwider")?.addEventListener("click", () => sessionStorage.setItem("fb.find", typed));
       if (t) list.insertAdjacentHTML("beforeend", `<a id="addnew" class="addline" href="#/">+ Add “${esc(typed)}” as a new book</a>`);
       app.querySelector("#addnew")?.addEventListener("click", ev => { ev.preventDefault(); sessionStorage.setItem("fb.search", typed); go("#/"); });
     });
@@ -88,6 +93,8 @@
       setTimeout(() => window.scrollTo(0, Math.max(0, top)), 60);
     });
     if (float) follow(bar, true);
+    const carried = sessionStorage.getItem("fb.find");
+    if (carried) { sessionStorage.removeItem("fb.find"); box.value = carried; box.dispatchEvent(new Event("input")); }
   }
 
   Fb.float = { attach, find, findHtml, plain };

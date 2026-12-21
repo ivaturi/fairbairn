@@ -131,7 +131,9 @@
         : `<p class="empty">Nothing on this shelf yet. <a class="inklink" href="#/shelf/${id}/choose">Choose books</a> to put on it.</p>`}</div>
       ${books.length > 12 ? indexBar(order, books) : ""}
       <div class="floatspace"></div>`, "shelf");
-    if (books.length) Fb.float.find(books.length);
+    // Finding on a shelf looks at its books; one line takes the same words to your whole library,
+    // ticked, so you can put a bunch on the shelf at once (Abhi, 2026-12-21).
+    if (books.length) Fb.float.find(books.length, { wider: { href: `#/shelf/${id}/choose`, text: t => `Find “${t}” in your whole library ›` } });
     else Fb.float.attach();
     wireIndex();
     wireSort(() => shelf(id));
