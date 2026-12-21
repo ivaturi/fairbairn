@@ -457,3 +457,8 @@ body.sheet-open { overflow: hidden; }
 .totalline .field.total { width: 5rem; text-align: right; }
 .addline.wider { display: block; color: var(--ink); }
 .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+
+/* About (#/about): reading text, in the serif like the rest of the content */
+.prose { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.55; margin-top: .875rem; }
+.prose em { font-style: italic; }
+.foot-note a { color: var(--soft); text-decoration: underline; text-underline-offset: .1875rem; }
