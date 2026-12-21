@@ -250,6 +250,8 @@
       putAll("books", books.map(x => ({ id: x.id, seriesId: s.id, volume: M.parseVolume(x.title).volume, notSeries: false })));
       return s;
     },
+    // You chose the series (and the volume number) yourself.
+    fileIn: (bookId, seriesId, volume) => put("books", { id: bookId, seriesId, volume, notSeries: false }),
     // "Not part of it": out of the series, and never filed again by itself.
     leaveSeries: bookId => put("books", { id: bookId, seriesId: "", notSeries: true }),
     // A volume you don't have a book for yet, e.g. one you read on an app: made when you start it.

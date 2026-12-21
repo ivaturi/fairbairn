@@ -401,6 +401,8 @@ t("a scanned volume files itself in a series you keep; Make it one gathers the r
   d = Store.load();
   assert.equal(d.books[c.id].seriesId, "");
   assert.equal(Store.autoFile(c.id), null, "not filed again once you said no");
+  Store.fileIn(c.id, s.id, 30);
+  assert.deepEqual([Store.load().books[c.id].seriesId, Store.load().books[c.id].volume, Store.load().books[c.id].notSeries], [s.id, 30, false], "chosen by hand");
   Store.deleteSeries(s.id);
   assert.equal(Store.load().books[a.id].seriesId, "");
 });
