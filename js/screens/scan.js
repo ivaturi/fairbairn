@@ -62,7 +62,7 @@
     if (!m) return unknown(isbn);
     const same = M.findSame(S.load(), m);
     if (same) return already(same, isbn);
-    const b = S.addBook({ title: m.title, author: m.author, year: m.year, olKey: m.olKey, isbn, via: m.via, from: "" });
+    const b = S.addBook({ title: m.title, author: m.author, year: m.year, olKey: m.olKey, isbn, via: m.via, binding: m.binding || "", from: "" });
     go(`#/added/${b.id}/scan`);
   }
 

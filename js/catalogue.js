@@ -49,6 +49,10 @@
       .filter(n => n && latin(n) && n !== n.toUpperCase() && n.trim().includes(" "));
     return others[0] || rec.name;
   }
+  // The edition's binding, as one of the app's copy formats ("" when it doesn't say).
+  const bindingOf = f => { const t = String(f || "").toLowerCase();
+    return /audio|cd\b/.test(t) ? "audiobook" : /e-?book|kindle|electronic|epub|digital/.test(t) ? "ebook"
+      : /hard|cloth|library binding/.test(t) ? "hardback" : /paper|soft|trade|mass market|pocket|tankobon/.test(t) ? "paperback" : ""; };
   async function byIsbn(isbn) {
     const [e, ol, g] = await Promise.all([
       getJson(`${OL}/isbn/${isbn}.json`),
@@ -77,7 +81,7 @@
       return {
         title,
         author: names.length ? names.join(" & ") : (d.author_name || []).slice(0, 2).join(" & "),
-        year: d.first_publish_year || "", olKey: workKey, isbn, via: "Open Library"
+        year: d.first_publish_year || "", olKey: workKey, isbn, via: "Open Library", binding: bindingOf(ed && ed.physical_format)
       };
     }
     if (v && v.title) {
@@ -86,5 +90,5 @@
     return null;
   }
 
-  Fb.catalogue = { find, byIsbn };
+  Fb.catalogue = { find, byIsbn, bindingOf };
 })(globalThis.Fb = globalThis.Fb || {});
