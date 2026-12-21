@@ -2,6 +2,14 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.6 · Your phone remembers the GitHub token (2026-12-21)
+
+**What's new for you**
+- The token box in Settings is now a proper password field. When you tap Connect, your phone offers to save the token in Passwords, under Fairbairn. After clearing the browser's data, it fills it back in for you.
+
+**Known gaps**
+- If you clear Safari's data before saving it once, you still need the token from GitHub (Regenerate keeps its settings).
+
 ## 0.11.5 · "I've read it" on a book you haven't logged (2026-12-21)
 
 **What's new for you**

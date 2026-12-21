@@ -456,3 +456,4 @@ body.sheet-open { overflow: hidden; }
 .totalline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .875rem; color: var(--soft); margin-top: .875rem; }
 .totalline .field.total { width: 5rem; text-align: right; }
 .addline.wider { display: block; color: var(--ink); }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
