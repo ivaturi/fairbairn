@@ -2,6 +2,14 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.3 · Your copy's kind, right from the scan (2026-12-21)
+
+**What's new for you**
+- On Added, tapping "I own it" or "Borrowed" shows Paperback · Hardback · Ebook · Audiobook, with the likely one already picked: what the scanned edition says, or else the kind you added last. Done saves the copy with it, so there's no trip to the book's page.
+
+**Known gaps**
+- Open Library doesn't give the binding for every edition; then it guesses from your last copy.
+
 ## 0.11.2 · Choose the series yourself (2026-12-21)
 
 **What's new for you**

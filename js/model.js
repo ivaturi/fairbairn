@@ -1,7 +1,7 @@
 // The book model: pure functions over the data, no storage, no DOM. Tested by tools/test.mjs.
 //
 // Data shape: {
-//   books:    { id: { id, title, author, year?, olKey?, isbn?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
+//   books:    { id: { id, title, author, year?, olKey?, isbn?, binding?, asTyped?, rating?, from, addedAt, keptAt?, updatedAt, deleted? } },
 //   readings: { id: { id, bookId, start, end, medium, outcome: "finished" | "abandoned" | null, updatedAt, deleted? } },
 //   copies:   { id: { id, bookId, format, own: "owned" | "borrowed", lender?, borrowed?, due?, returned?, addedAt, updatedAt, deleted? } },
 //   shelves:  { id: { id, name, addedAt, updatedAt, deleted? } },
