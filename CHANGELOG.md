@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.10 · Scanning finds Swedish books (2026-12-23)
+
+**What's new for you**
+- A scanned Swedish book (ISBN 978-91…) is now looked up in Libris, the Swedish national library catalogue, before Open Library. Libris found all 18 Swedish books we tried, against 6 for Open Library, including *Pengar på autopilot* and *Börsen för alla*.
+- Other books still ask Open Library, then Google Books, and now Libris last.
+- Settings, Licenses and the About page name Libris.
+
+**What we're testing**
+- Does scanning in a Swedish bookshop or library now find the book every time?
+
+**Known gaps**
+- Libris gives the edition's year, not the year the book first came out.
+- Series books can carry the series name in the title (e.g. "Historien om en fjälldal · 3 · Tranornas fristad").
+
 ## 0.11.9 · Back to the launchpad (2026-12-23)
 
 **What's new for you**

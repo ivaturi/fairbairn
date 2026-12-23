@@ -16,7 +16,7 @@
       ${label("Where your books live")}
       <p class="prose">On your own device, in this browser. If you clear the browser's data, they go too.</p>
       <p class="prose">To back them up, or see them on another device, connect a free GitHub account in Settings. Your books are then kept in a private gist, a small file in your account.</p>
-      <p class="prose">Titles you look up and barcodes you scan are sent to Open Library, and sometimes Google Books, to find the book's details.</p>
+      <p class="prose">Titles you look up and barcodes you scan are sent to Open Library, Libris (for Swedish books) and sometimes Google Books, to find the book's details.</p>
 
       ${label("The name")}
       <p class="prose">In <em>The Lord of the Rings</em>, the Fairbairns are the hobbit family who looked after the Red Book, the story of Bilbo and Frodo, down the generations. This one looks after yours.</p>
