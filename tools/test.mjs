@@ -222,6 +222,10 @@ t("lenders: the library first, then people by most recent loan; words say who", 
     c: copy("c", "x", { own: "borrowed", lender: "the library", borrowed: "2026-12-01" }) });
   assert.deepEqual(S.lenders(d), ["the library", "Erik", "Anna"]);
   assert.equal(W.copyMeta({ own: "borrowed", lender: "Anna", due: "" }), "Borrowed from Anna");
+  assert.equal(W.loanFrom({ own: "borrowed", lender: "Anna", due: "2020-01-08" }), "From Anna · due back 8 January 2020");
+  assert.equal(W.loanFrom({ own: "borrowed", lender: "the library", due: "" }), "From the library");
+  assert.equal(W.loanFrom({ own: "borrowed", due: "2020-01-08" }), "Due back 8 January 2020");
+  assert.equal(W.loanFrom({ own: "borrowed" }), "");
   assert.equal(W.loan({ lender: "Anna", borrowed: "2026-10-16", returned: "2026-12-02" }), "From Anna · 16 October to 2 December");
 });
 t("isbn: barcodes, typed numbers, ISBN-10 to 13, bad check digits", () => {
