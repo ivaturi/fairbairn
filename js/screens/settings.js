@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.8";
+  const VERSION = "0.11.9";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -47,6 +47,9 @@
       ${S.ENV === "dev" ? (Fb.samples.count() === 100
         ? `<button class="item" id="samples"><div class="body"><div class="t-sans">Remove the sample books</div><div class="m">Dev only. Your own test books stay.</div></div></button>`
         : `<button class="item" id="samples"><div class="body"><div class="t-sans">${Fb.samples.count() ? "Swap in 100 sample books" : "Add 100 sample books"}</div><div class="m">Dev only: books, readings, loans and shelves to try things on</div></div></button>`) : ""}
+
+      ${label("More apps")}
+      <a class="item" href="/"><div class="body"><div class="t-sans">Launchpad</div></div><span class="chev">open ›</span></a>
 
       ${label("About")}
       <a class="item" href="#/versions"><div class="body"><div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div></div><span class="chev">release log ›</span></a>

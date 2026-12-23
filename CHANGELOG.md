@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.9 · Back to the launchpad (2026-12-23)
+
+**What's new for you**
+
+- Settings has a new row, "launchpad", that takes you to your other apps.
+
+**What we're testing**
+
+- Do you use it to go from one app to the next?
+
+**Known gaps**
+
+- If you open Fairbairn from its own Home Screen icon, the launchpad there may not show your other apps as connected, because an app opened that way keeps its own storage.
+- Checked in a simulated phone and iPad only.
+
 ## 0.11.8 · Keep here, or keep saved (2026-12-23)
 
 **What's new for you**
