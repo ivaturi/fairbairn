@@ -2,6 +2,51 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.10 · Scanning finds Swedish books (2026-12-23)
+
+**What's new for you**
+- A scanned Swedish book (ISBN 978-91…) is now looked up in Libris, the Swedish national library catalogue, before Open Library. Libris found all 18 Swedish books we tried, against 6 for Open Library, including *Pengar på autopilot* and *Börsen för alla*.
+- Other books still ask Open Library, then Google Books, and now Libris last.
+- Settings, Licenses and the About page name Libris.
+
+**What we're testing**
+- Does scanning in a Swedish bookshop or library now find the book every time?
+
+**Known gaps**
+- Libris gives the edition's year, not the year the book first came out.
+- Series books can carry the series name in the title (e.g. "Historien om en fjälldal · 3 · Tranornas fristad").
+
+## 0.11.9 · Back to the launchpad (2026-12-23)
+
+**What's new for you**
+
+- Settings has a new row, "launchpad", that takes you to your other apps.
+
+**What we're testing**
+
+- Do you use it to go from one app to the next?
+
+**Known gaps**
+
+- If you open Fairbairn from its own Home Screen icon, the launchpad there may not show your other apps as connected, because an app opened that way keeps its own storage.
+- Checked in a simulated phone and iPad only.
+
+## 0.11.8 · Keep here, or keep saved (2026-12-23)
+
+**What's new for you**
+
+- When you connect a token and this device has books or changes that aren't in your gist, Fairbairn asks which to keep: what's here, or what's saved. Before, it added the two together.
+- After "disconnect all" on the launchpad, connecting Fairbairn by itself brings your own books back first.
+
+**What we're testing**
+
+- Is it clear what each choice does?
+
+**Known gaps**
+
+- After "keep what's here", another connected device that still has the old books adds them back when it next syncs.
+- Checked in a simulated phone only, with a made-up GitHub.
+
 ## 0.11.7 · An About page to send a friend (2026-12-21)
 
 **What's new for you**

@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.7";
+  const VERSION = "0.11.10";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -48,12 +48,16 @@
         ? `<button class="item" id="samples"><div class="body"><div class="t-sans">Remove the sample books</div><div class="m">Dev only. Your own test books stay.</div></div></button>`
         : `<button class="item" id="samples"><div class="body"><div class="t-sans">${Fb.samples.count() ? "Swap in 100 sample books" : "Add 100 sample books"}</div><div class="m">Dev only: books, readings, loans and shelves to try things on</div></div></button>`) : ""}
 
+      ${label("More apps")}
+      <a class="item" href="/"><div class="body"><div class="t-sans">Launchpad</div></div><span class="chev">open ›</span></a>
+
       ${label("About")}
       <a class="item" href="#/versions"><div class="body"><div class="t-sans">Fairbairn ${VERSION}${S.ENV === "dev" ? " · dev" : ""}</div></div><span class="chev">release log ›</span></a>
       <div class="motto">keeper of your red book</div>
       <p class="aside">Book details come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, a free catalogue run by the Internet Archive.
         When you search, what you type is sent to them, and nothing else. A scanned barcode's ISBN goes to them too,
         and, if they don't know the book, to <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>.
+        A Swedish ISBN goes first to <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the Swedish national library catalogue.
         The camera picture never leaves your phone.</p>
       <a class="addline" href="#/about">About Fairbairn, to send a friend ›</a>
       <a class="addline" href="#/licenses">Licenses ›</a>
@@ -71,8 +75,10 @@
         const token = $("#token").value.trim();
         if (!token) return $("#token").focus();
         busy("Connecting…");
-        S.connect(token).then(() => settings("Done. Your books are now in your gist."))
-          .catch(err => settings(why(err)));
+        const connect = () => S.connect(token).then(() => settings("Done. Your books are now in your gist."));
+        // connect.js comes from the launchpad's site. Without it (running locally), or on dev, the two are added together.
+        const check = typeof Connect === "undefined" || S.ENV === "dev" ? Promise.resolve() : Connect.check("fairbairn", token);
+        check.then(plan => plan ? keep(plan, connect) : connect()).catch(err => settings(why(err)));
       };
     }
     if ($("#samples")) $("#samples").onclick = () => {
@@ -87,6 +93,24 @@
     };
   }
 
+  // This device has something the gist doesn't: one of them stays.
+  function keep(plan, connect) {
+    const choice = (which, text, note) => `<div class="row-actions"><button class="btn ink" data-keep="${which}">${text}</button></div><div class="m">${note}</div>`;
+    render(`${back("#/settings", "Settings")}
+      <h1 class="heading">There are books on this device</h1>
+      <p class="aside">Some books or changes here aren't in your gist. Which do you want to keep?</p>
+      ${choice("here", "Keep what's here", "Replaces what's saved in your gist.")}
+      ${choice("saved", "Keep what's saved", "Replaces what's on this device.")}
+      <p class="flash" role="status"></p>
+      <div class="foot"></div>`, "settings");
+    $(".back")?.addEventListener("click", () => settings());   // the address hasn't changed, so the link alone wouldn't
+    document.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
+      $(".flash").textContent = "Connecting…";
+      plan.keep(b.dataset.keep).then(connect).catch(err => settings(why(err)));
+    });
+  }
+
   function licenses() {
     render(`${back("#/settings", "Settings")}
       <h1 class="heading">Licenses</h1>
@@ -94,7 +118,8 @@
       ${label("Typefaces")}<p class="aside">Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors, for the name. All under the SIL Open Font License 1.1:
         <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
       ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
-        and for scanned books it doesn't know, Google Books (Powered by Google).</p>
+        for scanned Swedish books from <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the National Library of Sweden's catalogue (open data, CC0),
+        and for scanned books none of them know, Google Books (Powered by Google).</p>
       ${label("Barcode reader")}<p class="aside"><a href="https://github.com/Sec-ant/zxing-wasm" target="_blank" rel="noopener">zxing-wasm</a>, by Ze-Zheng Wu, under the
         <a href="vendor/zxing-wasm/LICENSE.txt">MIT License</a>. It builds on <a href="https://github.com/zxing-cpp/zxing-cpp" target="_blank" rel="noopener">zxing-cpp</a>,
         under the <a href="vendor/zxing-wasm/zxing-cpp-LICENSE.txt">Apache License 2.0</a>. It runs on your phone; nothing is sent anywhere.</p>
