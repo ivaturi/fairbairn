@@ -69,6 +69,9 @@
     return "Owned";
   }
 
+  // Who it's from and when it's due, each only if you logged it: "From Anna · due back 8 January"
+  const loanFrom = c => capital([c.lender ? `from ${c.lender}` : "", c.due ? `due back ${dayThisYear(c.due)}` : ""].filter(Boolean).join(" · "));
+
   // A loan that's over: "16 October to 2 December · returned"
   const loan = c => {
     const when = c.borrowed ? `${dayThisYear(c.borrowed)} to ${dayThisYear(c.returned)}` : `returned ${dayThisYear(c.returned)}`;
@@ -94,6 +97,6 @@
   Fb.words = {
     MONTHS, today, yesterday, day, month, monthName, shortMonth, dayThisYear, shortDay, addedWhen,
     MEDIA, medium, FORMATS, format, MEDIA_FOR, ordinal, nthTime, capital, inDays,
-    readingWhen, readingMeta, reading, copyMeta, loan, when, timesRead, books, list, isbn
+    readingWhen, readingMeta, reading, copyMeta, loanFrom, loan, when, timesRead, books, list, isbn
   };
 })(globalThis.Fb = globalThis.Fb || {});
