@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.12.0 · Themes, light and dark (2026-12-23)
+
+**What's new for you**
+- Fairbairn wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Fairbairn as it was.
+- The name keeps its own lettering in all of them, and the little red book stays red, with a red to suit each theme.
+- Fairbairn follows the launchpad, so a theme you pick there shows up here. To give Fairbairn its own, choose one in Settings under "Theme".
+- A sun at the top right of Home switches between light and dark. It is filled in dark. The settings gear now sits beside the name, as on the launchpad.
+
+**What we're testing**
+- Do you let Fairbairn follow the launchpad, or give it a theme of its own?
+
+**Known gaps**
+- If you open Fairbairn from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Fairbairn's settings there.
+- A friend who opens your shared page sees autumn, in light or dark as their device is set.
+
 ## 0.11.11 · The Borrowed shelf says who and when (2026-12-23)
 
 **What's new for you**

@@ -1,23 +1,40 @@
-/* The Paper theme: every colour and typeface the app uses, and nothing else.
-   Screens only ever say var(--…). A new theme is a copy of this file with other values,
-   picked in Settings once there is more than one (see js/theme.js). */
-:root {
-  /* Colours */
-  --paper: #f6f5f1;      /* the page */
-  --ink: #1b1b1b;        /* the one thing in focus, and buttons */
-  --soft: #6f6d68;       /* secondary text */
-  --faint: #a3a19b;      /* meta lines, labels, quiet links */
-  --ghost: #c8c6c0;      /* placeholders, empty stars */
-  --line: #e4e2dc;       /* field and chip outlines */
-  --field: #ffffff;      /* inside a field */
-  --spine: #9a4b40;      /* the little red book by the name: old leather, not alarm red */
-  --spine-band: #e9dccf;
-  --accent: #c0392b;     /* add, scan, due dates, the dev badge */
-  --on-ink: #ffffff;     /* text on an ink button */
-  --on-accent: #ffffff;  /* text on an accent button */
+/* The colours and typefaces every screen uses; screens only ever say var(--…).
+   The first two blocks are Fairbairn's built-in look, the simple theme. /themes.css on the launchpad's site loads after this
+   file and sets paper, ink, soft and accent for the theme in use (js/theme.js picks it). */
+:root { --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; --accent: #c0392b; color-scheme: light; }
+[data-mode=dark] { --paper: #1a1a19; --ink: #efeeea; --soft: #a5a39d; --accent: #ec7565; color-scheme: dark; }
 
-  /* Typefaces: serif for content (titles, authors, headings), sans for the interface */
+/* Fairbairn's own colours, made from the theme's. */
+html {
+  --faint: color-mix(in srgb, var(--soft) 80%, var(--paper));   /* meta lines, labels, quiet links */
+  --ghost: color-mix(in srgb, var(--ink) 30%, var(--paper));    /* empty rating dots, letters with no books */
+  --line: color-mix(in srgb, var(--ink) 16%, var(--paper));     /* field and chip outlines */
+  --field: color-mix(in srgb, #fff 45%, var(--paper));          /* inside a field */
+  --on-ink: var(--paper);      /* text on an ink button */
+  --on-accent: var(--paper);   /* text on an accent button */
+  --spine-band: #f3e3cf;
+  --shade: rgba(40, 36, 30, .28);   /* over the page, behind a sheet */
+
+  /* Serif for content (titles, headings), sans for the interface, display for the app's name: Cinzel in every theme (Abhi, 2026-12-23).
+     The "Ext" files add the letters the launchpad's fonts leave out, for names like Dōgen or Čapek.
+     Fraunces Ext goes first: after Fraunces, the browser builds ō from o and a loose macron, which lands on the next letter. */
+  --serif: "Fraunces Ext", "Fraunces", Georgia, serif;
+  --display: "Cinzel", "Newsreader", Georgia, serif;
+  --sans: "Inter", "Inter Ext", -apple-system, "Helvetica Neue", sans-serif;
+}
+html[data-mode=dark] { --field: color-mix(in srgb, var(--ink) 8%, var(--paper)); --shade: rgba(0, 0, 0, .5); }
+
+/* The little red book by the name stays red in every theme: old leather, not alarm red. */
+html[data-theme=autumn] { --spine: #96311f; }
+html[data-theme=autumn][data-mode=dark] { --spine: #d2604a; }
+html[data-theme=ocean] { --spine: #9c4034; }
+html[data-theme=ocean][data-mode=dark] { --spine: #cc6a5c; }
+html[data-theme=simple] {
+  --spine: #9a4b40; --spine-band: #e9dccf;
+  --faint: #a3a19b; --ghost: #c8c6c0; --line: #e4e2dc; --field: #fff; --on-ink: #fff; --on-accent: #fff;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --display: "Cinzel", "Newsreader", Georgia, serif;   /* the app's name on Home only */
-  --sans: "Inter", -apple-system, "Helvetica Neue", sans-serif;
+}
+html[data-theme=simple][data-mode=dark] {
+  --spine: #b9594b;
+  --faint: #85837d; --ghost: #5d5c57; --line: #383836; --field: #242423; --on-ink: var(--paper); --on-accent: var(--paper);
 }

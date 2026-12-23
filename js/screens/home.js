@@ -3,7 +3,7 @@
 // a red line only when something is due back; at the bottom, only the box to search or add, and scan.
 // On an iPad the title page and contents live in the margin (js/margin.js), so the page is headed "Reading now".
 (function (Fb) {
-  const { esc, render, $$, bookRow, GEAR, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
+  const { esc, render, $, $$, bookRow, GEAR, SUN, CHEVRON } = Fb.ui, M = Fb.model, W = Fb.words, S = Fb.store;
 
   function home() {
     const data = S.load(), today = W.today();
@@ -31,7 +31,8 @@
     const year = today.slice(0, 4);
     const contents = [["#/library/all", "Library", `Library, ${W.books(total)}`], ["#/library/unread", "Unread", `Unread, ${W.books(groups.unread.length)}`],
       ["#/shelves", "Shelves", "Shelves"], ["#/activity", "Activity", "Activity"], [`#/stats/${year}`, "Stats", "Stats"]];
-    render(`      <h1 class="heading only-wide">Reading now</h1>
+    render(`<button id="mode" role="switch" aria-checked="${Fb.theme.dark()}" aria-label="Dark mode">${SUN}</button>
+      <h1 class="heading only-wide">Reading now</h1>
       <div class="titlepage only-narrow">
         <div class="titlerow"><div class="title">${SPINE}<span>Fairbairn</span></div><a class="icon gear" href="#/settings" aria-label="Settings">${GEAR}</a></div>
         <div class="motto">keeper of your red book</div>
@@ -43,6 +44,7 @@
     // Search sits at the bottom like on the list pages: floating above the browser's own bar,
     // tucked away while you scroll down, back at the first flick up.
     Fb.float.attach();
+    $("#mode").onclick = Fb.theme.toggle;
     $$("[data-return]").forEach(el => el.onclick = () => { S.returnCopy(el.dataset.return, W.today()); home(); });
     $$("[data-unreturn]").forEach(el => el.onclick = () => { S.unreturnCopy(el.dataset.unreturn); home(); });
   }

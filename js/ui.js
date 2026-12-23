@@ -56,6 +56,7 @@
   const BOOKMARK = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/></svg>`;
   const HISTORY = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 8v4.2l3 1.8"/></svg>`;
   const BARS = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M10 20V8M15 20v-9M20 20V4"/></svg>`;
+  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   const CHECK = `<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 
   // A book in a list: title and author in the serif, one quiet sans line under them.
@@ -67,5 +68,5 @@
   // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
   const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
 
-  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, openSheet, closeSheet, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
+  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, openSheet, closeSheet, back, label, bookRow, starsText, CHEVRON, GEAR, SUN, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});
