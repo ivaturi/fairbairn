@@ -2,6 +2,24 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.14.0 · Choose the typeface (2026-12-23)
+
+**What's new for you**
+- A typeface setting, under the theme: lora, a soft serif, or space, a crisp sans. Fairbairn follows the launchpad's choice, or takes one of its own.
+- Titles and other bold text are lighter.
+- Simple takes the typeface you choose too.
+- A device where you haven't chosen anything starts in ocean, light, with space. What you have chosen stays.
+- Until you tap the sun it is light, and no longer follows the device.
+- The name keeps its own lettering. With space, the menu under it stands upright, because space has no italic.
+- A friend who opens your shared page sees ocean, in light, with space.
+
+**What we're testing**
+- Is the text inside Fairbairn light enough now, and still easy to find your way by?
+
+**Known gaps**
+- If you open Fairbairn from its own Home Screen icon, it can't see the launchpad's choice. Choose the typeface in Fairbairn's settings there.
+- Checked in a simulated phone only.
+
 ## 0.13.0 · One settings page for every app (2026-12-23)
 
 **What's new for you**

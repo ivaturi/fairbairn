@@ -486,14 +486,17 @@ body::before, .floatbar::before, .actionbar::before, .shelfhead::before, .sheet:
 .page:has(> .settings) { padding: 0; }
 .heading + .t-sans { margin-top: .875rem; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Autumn and ocean: the bold serif for titles and headings; authors and the rest in the plain typeface. */
-html:not([data-theme=simple]) {
-  & .heading, & .title, & .who, & .big, & .sheet-title { font-weight: 800; letter-spacing: -.025em; }
-  & .ask, & .between, & .title-field, & .where, & .yearline .year { font-weight: 600; letter-spacing: -.015em; }
-  & .t, & .entry em, & .version .v-name, & .shelfnames { font-weight: 650; letter-spacing: -.01em; }
+/* The chosen typeface is for titles and headings; authors and the rest in the plain typeface. */
+html[data-font] {
+  & .heading, & .title, & .who, & .big, & .sheet-title { font-weight: 600; letter-spacing: -.025em; }
+  & .ask, & .between, & .title-field, & .where, & .yearline .year { font-weight: 500; letter-spacing: -.015em; }
+  & .t, & .entry em, & .version .v-name, & .shelfnames { font-weight: 500; letter-spacing: -.01em; }
   & .shelfnames .sep { font-weight: 400; }
+  & #app .contents { gap: clamp(.5rem, 4.4vw - .3rem, 1.125rem); }
   & .titlepage .title { font-weight: 400; letter-spacing: 0; }   /* the name, in Cinzel, as it always was */
   & .a, & .author, & .author-field, & .shelves-inline, & .on-shelves { font-family: var(--sans); font-style: normal; }
   & .author { font-size: 1.0625rem; }
   & .author-field { font-size: 1rem; }
 }
+/* Space Grotesk is wide: a little smaller, so that the menu under the name fits a narrow phone. */
+html[data-font=space] #app .contents { font-size: .9rem; }

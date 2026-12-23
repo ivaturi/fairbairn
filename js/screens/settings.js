@@ -20,12 +20,16 @@
   const inside = (text, note, end) => `<span>${text}${note ? `<small>${note}</small>` : ""}</span><span class="s-note">${end}</span>`;
   const row = (to, text, end = "", note = "") => `<a class="s-row" href="${to}">${inside(text, note, `${end} &nbsp;→`)}</a>`;
   // Theme: the launchpad's, or one of Fairbairn's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "the first look, in light or dark" };
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "plain paper, in light or dark" };
+  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
   function themeRows() {
     if (!Fb.theme.available) return "";
     const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === Fb.theme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
+    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === Fb.theme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
     return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${Fb.theme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>`;
+      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${Fb.theme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
+      <p class="s-label">typeface</p>
+      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${Fb.theme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
   }
 
   function settings(message) {
@@ -42,13 +46,13 @@
       ${message ? `<p class="s-hint" role="status">${esc(message)}</p>` : ""}
       <div class="s-group">${row("#/versions", `fairbairn ${VERSION}${S.ENV === "dev" ? " dev" : ""}`, "release notes")}${row("#/sources", "sources")}</div>`), "settings");
 
-    document.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
-      const y = window.scrollY;
-      Fb.theme.pick(b.dataset.themePick || null);
+    document.querySelectorAll("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
+      const y = window.scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
+      if (kind === "theme") Fb.theme.pick(id || null); else Fb.theme.pickFont(id || null);
       settings();
-      $(".page").classList.remove("fade");   // only the colors change, so no fade
+      $(".page").classList.remove("fade");   // only the look changes, so no fade
       window.scrollTo(0, y);
-      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
     });
     if ($("#samples")) $("#samples").onclick = () => {
       if (Fb.samples.count() === 100) { Fb.samples.remove(); settings("Sample books removed."); }
@@ -136,8 +140,8 @@
     render(`${back("#/sources", "Sources")}
       <h1 class="heading">Licenses</h1>
       ${label("Fairbairn")}<p class="aside">MIT License. The code is at <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">github.com/ivaturi/fairbairn</a>.</p>
-      ${label("Typefaces")}<p class="aside">Fraunces, by Undercase Type; Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors. All under the SIL Open Font License 1.1:
-        <a href="fonts/Fraunces-OFL.txt">Fraunces</a>, <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
+      ${label("Typefaces")}<p class="aside">Lora, by Cyreal; Space Grotesk, by Florian Karsten; Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors. All under the SIL Open Font License 1.1:
+        <a href="/fonts/Lora-OFL.txt">Lora</a>, <a href="/fonts/SpaceGrotesk-OFL.txt">Space Grotesk</a>, <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
       ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
         for scanned Swedish books from <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the National Library of Sweden's catalogue (open data, CC0),
         and for scanned books none of them know, Google Books (Powered by Google).</p>
