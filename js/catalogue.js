@@ -53,7 +53,37 @@
   const bindingOf = f => { const t = String(f || "").toLowerCase();
     return /audio|cd\b/.test(t) ? "audiobook" : /e-?book|kindle|electronic|epub|digital/.test(t) ? "ebook"
       : /hard|cloth|library binding/.test(t) ? "hardback" : /paper|soft|trade|mass market|pocket|tankobon/.test(t) ? "paperback" : ""; };
+  // ---- Libris, the Swedish national library catalogue (libris.kb.se; open data, CC0) ----
+  // Open Library knows few Swedish books, so a Swedish ISBN (978-91) asks Libris first, and any other book
+  // asks it last, when Open Library and Google Books both miss.
+  // A Libris record says "Pengar på autopilot : steg för steg : …" and "Farhad, Andra, 1993-":
+  // keep the main title, and turn the name around without its years.
+  const LIBRIS = "https://libris.kb.se/xsearch";
+  const swedish = isbn => /^97891/.test(isbn);
+  const first = x => Array.isArray(x) ? x.find(Boolean) || "" : x || "";
+  function libName(c) {
+    const parts = String(c || "").split(",").map(x => x.trim()).filter(x => x && !/\d{4}/.test(x));
+    return parts.length === 2 ? `${parts[1]} ${parts[0]}` : parts.join(" ");
+  }
+  function fromLibris(rec, isbn) {
+    if (!rec || !rec.title) return null;
+    const title = String(first(rec.title)).split(" : ")[0].replace(/[\s/:;,.]+$/, "").trim();
+    if (!title) return null;
+    const creators = (Array.isArray(rec.creator) ? rec.creator : [rec.creator]).map(libName).filter(Boolean);
+    const year = ((Array.isArray(rec.date) ? rec.date : [rec.date]).join(" ").match(/\d{4}/) || [""])[0];
+    return { title, author: creators.slice(0, 2).join(" & "), year, olKey: "", isbn, via: "Libris", binding: "" };
+  }
+  async function libris(isbn) {
+    const j = await getJson(`${LIBRIS}?query=isbn:${isbn}&format=json&n=1`);
+    return fromLibris(j && j.xsearch && j.xsearch.list && j.xsearch.list[0], isbn);
+  }
+
   async function byIsbn(isbn) {
+    if (swedish(isbn)) { const m = await libris(isbn); if (m) return m; }
+    return (await openOrGoogle(isbn)) || (swedish(isbn) ? null : await libris(isbn));
+  }
+
+  async function openOrGoogle(isbn) {
     const [e, ol, g] = await Promise.all([
       getJson(`${OL}/isbn/${isbn}.json`),
       getJson(`${BASE}?isbn=${isbn}&fields=${FIELDS},author_key&limit=1`),
@@ -90,5 +120,5 @@
     return null;
   }
 
-  Fb.catalogue = { find, byIsbn, bindingOf };
+  Fb.catalogue = { find, byIsbn, bindingOf, fromLibris };
 })(globalThis.Fb = globalThis.Fb || {});

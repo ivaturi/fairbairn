@@ -81,7 +81,7 @@
 
   // In no catalogue (or offline): the one time you have to type. Saved with its ISBN; Tidy up asks for the author later.
   function unknown(isbn) {
-    const why = navigator.onLine === false ? "Couldn't look it up: you're offline." : "Open Library and Google Books don't know this one.";
+    const why = navigator.onLine === false ? "Couldn't look it up: you're offline." : "Libris, Open Library and Google Books don't know this one.";
     render(`<div class="context">${esc(W.isbn(isbn))}</div>
       <h1 class="ask">What's it called?</h1>
       <p class="aside">${esc(why)} Type the title and it's saved.</p>

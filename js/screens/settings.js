@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.9";
+  const VERSION = "0.11.10";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -57,6 +57,7 @@
       <p class="aside">Book details come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, a free catalogue run by the Internet Archive.
         When you search, what you type is sent to them, and nothing else. A scanned barcode's ISBN goes to them too,
         and, if they don't know the book, to <a href="https://books.google.com" target="_blank" rel="noopener">Google Books</a>.
+        A Swedish ISBN goes first to <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the Swedish national library catalogue.
         The camera picture never leaves your phone.</p>
       <a class="addline" href="#/about">About Fairbairn, to send a friend ›</a>
       <a class="addline" href="#/licenses">Licenses ›</a>
@@ -117,7 +118,8 @@
       ${label("Typefaces")}<p class="aside">Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors, for the name. All under the SIL Open Font License 1.1:
         <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
       ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
-        and for scanned books it doesn't know, Google Books (Powered by Google).</p>
+        for scanned Swedish books from <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the National Library of Sweden's catalogue (open data, CC0),
+        and for scanned books none of them know, Google Books (Powered by Google).</p>
       ${label("Barcode reader")}<p class="aside"><a href="https://github.com/Sec-ant/zxing-wasm" target="_blank" rel="noopener">zxing-wasm</a>, by Ze-Zheng Wu, under the
         <a href="vendor/zxing-wasm/LICENSE.txt">MIT License</a>. It builds on <a href="https://github.com/zxing-cpp/zxing-cpp" target="_blank" rel="noopener">zxing-cpp</a>,
         under the <a href="vendor/zxing-wasm/zxing-cpp-LICENSE.txt">Apache License 2.0</a>. It runs on your phone; nothing is sent anywhere.</p>

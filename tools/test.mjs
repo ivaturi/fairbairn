@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ["model", "store", "words", "calendar", "isbn"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
+for (const f of ["model", "store", "words", "calendar", "isbn", "catalogue"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
 const { model: M, store: Store, words: W, calendar: C, isbn: I } = globalThis.Fb;
 const S = Object.assign({}, M, Store);
 let n = 0;
@@ -405,6 +405,19 @@ t("a scanned volume files itself in a series you keep; Make it one gathers the r
   assert.deepEqual([Store.load().books[c.id].seriesId, Store.load().books[c.id].volume, Store.load().books[c.id].notSeries], [s.id, 30, false], "chosen by hand");
   Store.deleteSeries(s.id);
   assert.equal(Store.load().books[a.id].seriesId, "");
+});
+
+t("Libris records: main title, names the right way round, the year", () => {
+  const L = globalThis.Fb.catalogue.fromLibris;
+  const a = L({ title: "Pengar på autopilot : steg för steg : så får du börsen att jobba för dig", creator: "Farhad, Andra, 1993-", date: ["[2026]", "2026"] }, "9789178877676");
+  assert.equal(a.title, "Pengar på autopilot");
+  assert.equal(a.author, "Andra Farhad");
+  assert.equal(a.year, "2026");
+  assert.equal(a.via, "Libris");
+  assert.equal(L({ title: "Spegelmannen : kriminalroman", creator: "Kepler, Lars" }, "x").author, "Lars Kepler");
+  assert.equal(L({ title: "Salt", creator: ["Edelfeldt, Inger, 1956-", "Persson, Leif G. W., 1945-"] }, "x").author, "Inger Edelfeldt & Leif G. W. Persson");
+  assert.equal(L({ title: "Anonym" }, "x").author, "");
+  assert.equal(L(undefined, "x"), null);
 });
 
 console.log(`${n} passed`);
