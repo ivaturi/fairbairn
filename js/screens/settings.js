@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.7";
+  const VERSION = "0.11.8";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -71,8 +71,10 @@
         const token = $("#token").value.trim();
         if (!token) return $("#token").focus();
         busy("Connecting…");
-        S.connect(token).then(() => settings("Done. Your books are now in your gist."))
-          .catch(err => settings(why(err)));
+        const connect = () => S.connect(token).then(() => settings("Done. Your books are now in your gist."));
+        // connect.js comes from the launchpad's site. Without it (running locally), or on dev, the two are added together.
+        const check = typeof Connect === "undefined" || S.ENV === "dev" ? Promise.resolve() : Connect.check("fairbairn", token);
+        check.then(plan => plan ? keep(plan, connect) : connect()).catch(err => settings(why(err)));
       };
     }
     if ($("#samples")) $("#samples").onclick = () => {
@@ -85,6 +87,24 @@
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
+  }
+
+  // This device has something the gist doesn't: one of them stays.
+  function keep(plan, connect) {
+    const choice = (which, text, note) => `<div class="row-actions"><button class="btn ink" data-keep="${which}">${text}</button></div><div class="m">${note}</div>`;
+    render(`${back("#/settings", "Settings")}
+      <h1 class="heading">There are books on this device</h1>
+      <p class="aside">Some books or changes here aren't in your gist. Which do you want to keep?</p>
+      ${choice("here", "Keep what's here", "Replaces what's saved in your gist.")}
+      ${choice("saved", "Keep what's saved", "Replaces what's on this device.")}
+      <p class="flash" role="status"></p>
+      <div class="foot"></div>`, "settings");
+    $(".back")?.addEventListener("click", () => settings());   // the address hasn't changed, so the link alone wouldn't
+    document.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
+      $(".flash").textContent = "Connecting…";
+      plan.keep(b.dataset.keep).then(connect).catch(err => settings(why(err)));
+    });
   }
 
   function licenses() {

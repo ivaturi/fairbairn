@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.8 · Keep here, or keep saved (2026-12-23)
+
+**What's new for you**
+
+- When you connect a token and this device has books or changes that aren't in your gist, Fairbairn asks which to keep: what's here, or what's saved. Before, it added the two together.
+- After "disconnect all" on the launchpad, connecting Fairbairn by itself brings your own books back first.
+
+**What we're testing**
+
+- Is it clear what each choice does?
+
+**Known gaps**
+
+- After "keep what's here", another connected device that still has the old books adds them back when it next syncs.
+- Checked in a simulated phone only, with a made-up GitHub.
+
 ## 0.11.7 · An About page to send a friend (2026-12-21)
 
 **What's new for you**
