@@ -69,7 +69,6 @@
     Fb.margin.show(hash, Fb.nav.prev().href);
   }
 
-  Fb.theme.apply();
   if (Fb.store.ENV === "dev") document.body.classList.add("dev");
   window.addEventListener("hashchange", route);
   route();

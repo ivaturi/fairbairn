@@ -1,7 +1,7 @@
 // Settings: sync, a copy of your books, and where things come from.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.11.11";
+  const VERSION = "0.12.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -14,11 +14,23 @@
     return `That didn't work (${err && err.message ? err.message : "unknown error"}).`;
   }
 
+  // Theme: the launchpad's, or one of Fairbairn's own (js/theme.js). Hidden where the themes can't be loaded.
+  function themeRows() {
+    if (!Fb.theme.available) return "";
+    const row = (id, name, note) => {
+      const on = (id || null) === Fb.theme.own();
+      return `<button class="item" role="radio" aria-checked="${on}" data-theme-pick="${id}"><div class="body"><div class="t-sans">${name}</div>${note ? `<div class="m">${note}</div>` : ""}</div>${on ? `<span class="m">in use</span>` : ""}</button>`;
+    };
+    return `${label("Theme")}
+      <div class="themes" role="radiogroup" aria-label="Theme">${row("", "Same as launchpad", "Follows the theme you pick there")}${Fb.theme.THEMES.map(x => row(x, Fb.words.capital(x))).join("")}</div>`;
+  }
+
   function settings(message) {
     const on = S.hasToken(), data = S.load();
     const n = M.liveBooks(data).length;
     render(`${back("#/", "Home")}
       <h1 class="heading">Settings</h1>
+      ${themeRows()}
       ${label("Sync")}
       ${on ? `<div class="t-sans">Synced to your private GitHub gist</div>
           <div class="m">It syncs by itself when you open the app and after every change. Every device with the same token shares your books.</div>
@@ -81,6 +93,14 @@
         check.then(plan => plan ? keep(plan, connect) : connect()).catch(err => settings(why(err)));
       };
     }
+    document.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
+      const y = window.scrollY;
+      Fb.theme.pick(b.dataset.themePick || null);
+      settings();
+      $(".page").classList.remove("fade");   // only the colors change, so no fade
+      window.scrollTo(0, y);
+      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+    });
     if ($("#samples")) $("#samples").onclick = () => {
       if (Fb.samples.count() === 100) { Fb.samples.remove(); settings("Sample books removed."); }
       else { Fb.samples.add(); settings("100 sample books added. Have a look in the Library."); }
@@ -115,8 +135,8 @@
     render(`${back("#/settings", "Settings")}
       <h1 class="heading">Licenses</h1>
       ${label("Fairbairn")}<p class="aside">MIT License. The code is at <a href="https://github.com/ivaturi/fairbairn" target="_blank" rel="noopener">github.com/ivaturi/fairbairn</a>.</p>
-      ${label("Typefaces")}<p class="aside">Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors, for the name. All under the SIL Open Font License 1.1:
-        <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
+      ${label("Typefaces")}<p class="aside">Fraunces, by Undercase Type; Newsreader, by Production Type; Inter, by Rasmus Andersson; and Cinzel, by the Cinzel Project Authors. All under the SIL Open Font License 1.1:
+        <a href="fonts/Fraunces-OFL.txt">Fraunces</a>, <a href="fonts/Newsreader-OFL.txt">Newsreader</a>, <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/Cinzel-OFL.txt">Cinzel</a>.</p>
       ${label("Book details")}<p class="aside">From <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, run by the Internet Archive,
         for scanned Swedish books from <a href="https://libris.kb.se" target="_blank" rel="noopener">Libris</a>, the National Library of Sweden's catalogue (open data, CC0),
         and for scanned books none of them know, Google Books (Powered by Google).</p>
