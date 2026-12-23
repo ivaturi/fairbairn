@@ -14,7 +14,7 @@
 //   #/shelves  (then #/library/mine|borrowed|toget, or #/shelf/<id> for one of your own)
 //   #/shelf/<id>/choose[/<filter>]   tick books on and off a shelf of yours
 //   #/series/<id>[/<kind>]   a series of volumes (One Piece); kind: read | mine | borrowed | toget | all
-//   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
+//   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/sync  #/sources  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
@@ -38,7 +38,8 @@
     sharing: () => sc.sharing(),
     shared: id => sc.shared(id),
     about: () => sc.about(),
-    sync: () => sc.settings(),       // old 0.1 link
+    sync: () => sc.sync(),
+    sources: () => sc.sources(),
     licenses: () => sc.licenses(),
     versions: () => sc.versions()
   };
