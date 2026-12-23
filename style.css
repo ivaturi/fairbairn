@@ -430,6 +430,9 @@ body.sheet-open { overflow: hidden; }
 .book-row .a, .slim-row .a, .pick-row .a, .tidy-row .a, .hit .a { font-size: .8125rem; }
 .book-row .m, .slim-row .m, .pick-row .m, .tidy-row .m, .hit .m { font-size: .6875rem; }
 .slim-row .on-shelves, .pick-row .on-shelves { font-size: .75rem; }
+/* The Borrowed shelf's line: who it's from, when it's due back */
+.slim-row .loan { font-size: .75rem; line-height: 1.45; margin-top: .1875rem; }
+.slim-row .loan:not(.due) { color: var(--soft); }
 .tidy-row .letgo.armed { color: var(--accent); }
 
 /* ---- A series (One Piece): where you are, then your volumes as sentences or a numbered grid ---- */

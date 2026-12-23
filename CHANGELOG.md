@@ -2,6 +2,18 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.11.11 · The Borrowed shelf says who and when (2026-12-23)
+
+**What's new for you**
+- Each book on the Borrowed shelf now shows who or where you borrowed it from, and when it's due back if you logged a date. The line turns red three days before, like the one on Home.
+- Volumes of a series are listed one by one on this shelf, since each can have its own lender and due date.
+
+**What we're testing**
+- Can you see at a glance what has to go back, and to whom?
+
+**Known gaps**
+- The shelf follows your usual sort; it can't be sorted by due date yet.
+
 ## 0.11.10 · Scanning finds Swedish books (2026-12-23)
 
 **What's new for you**

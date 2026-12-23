@@ -36,11 +36,14 @@
     const books = sortBooks(shelf ? M.liveBooks(data).filter(b => M.holding(data, b) === filter)
       : filter === "all" ? M.liveBooks(data) : M.groupByStatus(data)[filter], order);
     const here = `#/library/${filter}`;
-    const row = b => selecting ? pickRow(b, indexKey(order, b), picked.has(b.id), shelf ? "" : M.holding(data, b), onShelves(data, b))
+    // The Borrowed shelf says who each book is from and when it's due back.
+    const loan = b => filter === "borrowed" ? loanLines(data, b, today) : "";
+    const row = b => selecting ? pickRow(b, indexKey(order, b), picked.has(b.id), shelf ? "" : M.holding(data, b), onShelves(data, b), loan(b))
       : b.isSeries ? seriesRow(data, b, indexKey(order, b))
-      : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b), onShelves(data, b));
-    // Volumes of a series fold into one row, where the first of them would be (not while ticking books).
-    if (!selecting) foldSeries(data, books, FILTERS.some(([k]) => k === filter) && filter !== "all" ? filter : "");
+      : slimRow(b, indexKey(order, b), shelf ? "" : M.holding(data, b), onShelves(data, b), loan(b));
+    // Volumes of a series fold into one row, where the first of them would be (not while ticking books,
+    // and not on the Borrowed shelf, where each volume has its own lender and due date).
+    if (!selecting && filter !== "borrowed") foldSeries(data, books, FILTERS.some(([k]) => k === filter) && filter !== "all" ? filter : "");
 
     render(`${shelf ? back("#/shelves", "Shelves") : back("#/", "Home")}
       <div class="stickhere" aria-hidden="true"></div><div class="shelfhead"><h1 class="heading">${shelf ? esc(M.autoName(data, filter) || shelf[2]) : "Library"}</h1>
@@ -73,8 +76,8 @@
   const pickedText = () => picked.size ? `${picked.size} selected` : "Tap books to select them";
 
   // A book with a tick box in front: a toggle, not a link.
-  const pickRow = (b, key, on, holding, shelfNames = "") => `<button class="slim-row pick-row${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-id="${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
-      <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body">${slimBody(b, holding, shelfNames)}</span></button>`;
+  const pickRow = (b, key, on, holding, shelfNames = "", loan = "") => `<button class="slim-row pick-row${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-id="${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
+      <span class="tick" aria-hidden="true"><i class="box"></i></span><span class="body">${slimBody(b, holding, shelfNames, loan)}</span></button>`;
 
   // ---- Put on a shelf: a sheet over the list, one tick box per shelf ----
   // A filled tick: all the chosen books are on it (tap takes them off). A dash: some are (tap puts
@@ -212,8 +215,15 @@
   const WHISPER = { borrowed: "borrowed", toget: "to get" };
   // A third, faint line names the shelves of your own the book is on (but not the one you're looking at).
   const onShelves = (data, b, exceptId) => M.shelvesFor(data, b.id).filter(s => s.id !== exceptId).map(s => s.name).join(" · ");
-  const slimBody = (b, holding, shelfNames = "") => `<div class="t">${esc(b.title)}</div>
+  // "From Anna · due back 8 January", one line per borrowed copy; in red once it's nearly due, like on Home.
+  const loanLines = (data, b, today) => {
+    const soon = new Set(M.dueSoon(data, today).map(x => x.copy.id));
+    return M.copiesOf(data, b.id).map(c => [W.loanFrom(c), soon.has(c.id)]).filter(([text]) => text)
+      .map(([text, due]) => `<div class="loan${due ? " due" : ""}">${esc(text)}</div>`).join("");
+  };
+  const slimBody = (b, holding, shelfNames = "", loan = "") => `<div class="t">${esc(b.title)}</div>
       <div class="a">${esc(b.author || "")}${WHISPER[holding] ? ` <span class="whisper">${WHISPER[holding]}</span>` : ""}${b.rating ? ` <span class="dots" aria-label="${b.rating} of 5">${"<i></i>".repeat(b.rating)}</span>` : ""}</div>
+      ${loan}
       ${shelfNames ? `<div class="on-shelves">${esc(shelfNames)}</div>` : ""}`;
   // A series stands in the list as one row: its name, author, and how far you've read.
   // Under a status filter it shows as a whole: Unread while a volume is unread, Read once all are.
@@ -234,8 +244,8 @@
     return `<a class="slim-row" href="#/series/${s.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(s.name + " " + (s.author || "") + " " + b.title))}">
       <div class="t">${esc(s.name)}</div><div class="a">${esc(s.author || "")} <span class="whisper">series · ${far}</span></div></a>`;
   }
-  const slimRow = (b, key, holding, shelfNames = "") => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
-      ${slimBody(b, holding, shelfNames)}</a>`;
+  const slimRow = (b, key, holding, shelfNames = "", loan = "") => `<a class="slim-row" href="#/book/${b.id}" data-key="${esc(key)}" data-find="${esc(Fb.float.plain(b.title + " " + (b.author || "")))}">
+      ${slimBody(b, holding, shelfNames, loan)}</a>`;
 
   // The index down the right edge follows the sort: letters of the title or the author's surname,
   // years added for newest first, stars for highest rated. Tap or slide a thumb along it to jump.
