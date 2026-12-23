@@ -493,8 +493,7 @@ html:not([data-theme=simple]) {
   & .ask, & .between, & .title-field, & .where, & .yearline .year { font-weight: 600; letter-spacing: -.015em; }
   & .t, & .entry em, & .version .v-name, & .shelfnames { font-weight: 650; letter-spacing: -.01em; }
   & .shelfnames .sep { font-weight: 400; }
-  & .titlepage .title span, & .mark span { font-weight: 900; letter-spacing: -.03em; text-transform: none; }
-  & .mark span { font-size: 1rem; }
+  & .titlepage .title { font-weight: 400; letter-spacing: 0; }   /* the name, in Cinzel, as it always was */
   & .a, & .author, & .author-field, & .shelves-inline, & .on-shelves { font-family: var(--sans); font-style: normal; }
   & .author { font-size: 1.0625rem; }
   & .author-field { font-size: 1rem; }

@@ -15,11 +15,11 @@ html {
   --spine-band: #f3e3cf;
   --shade: rgba(40, 36, 30, .28);   /* over the page, behind a sheet */
 
-  /* Serif for content (titles, headings), sans for the interface, display for the app's name.
+  /* Serif for content (titles, headings), sans for the interface, display for the app's name: Cinzel in every theme (Abhi, 2026-12-23).
      The "Ext" files add the letters the launchpad's fonts leave out, for names like Dōgen or Čapek.
      Fraunces Ext goes first: after Fraunces, the browser builds ō from o and a loose macron, which lands on the next letter. */
   --serif: "Fraunces Ext", "Fraunces", Georgia, serif;
-  --display: var(--serif);
+  --display: "Cinzel", "Newsreader", Georgia, serif;
   --sans: "Inter", "Inter Ext", -apple-system, "Helvetica Neue", sans-serif;
 }
 html[data-mode=dark] { --field: color-mix(in srgb, var(--ink) 8%, var(--paper)); --shade: rgba(0, 0, 0, .5); }
@@ -33,7 +33,6 @@ html[data-theme=simple] {
   --spine: #9a4b40; --spine-band: #e9dccf;
   --faint: #a3a19b; --ghost: #c8c6c0; --line: #e4e2dc; --field: #fff; --on-ink: #fff; --on-accent: #fff;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --display: "Cinzel", "Newsreader", Georgia, serif;
 }
 html[data-theme=simple][data-mode=dark] {
   --spine: #b9594b;

@@ -6,7 +6,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the P
 
 **What's new for you**
 - Fairbairn wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Fairbairn as it was.
-- The little red book stays red in all of them, with a red to suit each theme.
+- The name keeps its own lettering in all of them, and the little red book stays red, with a red to suit each theme.
 - Fairbairn follows the launchpad, so a theme you pick there shows up here. To give Fairbairn its own, choose one in Settings under "Theme".
 - A sun at the top right of Home switches between light and dark. It is filled in dark. The settings gear now sits beside the name, as on the launchpad.
 
