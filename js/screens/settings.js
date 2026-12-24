@@ -1,7 +1,7 @@
 // Settings and the pages it opens: sync, sources, licenses and the release notes.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.13.0";
+  const VERSION = "0.15.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -20,7 +20,7 @@
   const inside = (text, note, end) => `<span>${text}${note ? `<small>${note}</small>` : ""}</span><span class="s-note">${end}</span>`;
   const row = (to, text, end = "", note = "") => `<a class="s-row" href="${to}">${inside(text, note, `${end} &nbsp;→`)}</a>`;
   // Theme: the launchpad's, or one of Fairbairn's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "plain paper, in light or dark" };
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", slate: "pebble in light, blackboard in dark", simple: "plain paper, in light or dark" };
   const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
   function themeRows() {
     if (!Fb.theme.available) return "";

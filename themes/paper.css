@@ -30,6 +30,8 @@ html[data-theme=autumn] { --spine: #96311f; }
 html[data-theme=autumn][data-mode=dark] { --spine: #d2604a; }
 html[data-theme=ocean] { --spine: #9c4034; }
 html[data-theme=ocean][data-mode=dark] { --spine: #cc6a5c; }
+html[data-theme=slate] { --spine: #96453a; }
+html[data-theme=slate][data-mode=dark] { --spine: #cf7a6b; }
 html[data-theme=simple] {
   --spine: #9a4b40; --spine-band: #e9dccf;
   --faint: #a3a19b; --ghost: #c8c6c0; --line: #e4e2dc; --field: #fff; --on-ink: #fff; --on-accent: #fff;
