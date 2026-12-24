@@ -1,7 +1,7 @@
 // Settings and the pages it opens: sync, sources, licenses and the release notes.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.15.0";
+  const VERSION = "0.16.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -14,28 +14,22 @@
     return `That didn't work (${err && err.message ? err.message : "unknown error"}).`;
   }
 
-  // Settings, laid out as in every app: theme, sync and launchpad; what only Fairbairn has; version and sources.
+  // Settings, laid out as in every app: customize, sync and launchpad; what only Fairbairn has; version and sources.
   // The look is /settings.css, on the launchpad's site. It shows everything in lowercase.
   const page = (title, to, html) => `<div class="settings"><header><span>${title}</span><a href="${to}">close</a></header>${html}</div>`;
   const inside = (text, note, end) => `<span>${text}${note ? `<small>${note}</small>` : ""}</span><span class="s-note">${end}</span>`;
   const row = (to, text, end = "", note = "") => `<a class="s-row" href="${to}">${inside(text, note, `${end} &nbsp;→`)}</a>`;
-  // Theme: the launchpad's, or one of Fairbairn's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", slate: "pebble in light, blackboard in dark", simple: "plain paper, in light or dark" };
-  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
-  function themeRows() {
-    if (!Fb.theme.available) return "";
-    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === Fb.theme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
-    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === Fb.theme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
-    return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${Fb.theme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
-      <p class="s-label">typeface</p>
-      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${Fb.theme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
+  // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
+  function customize() {
+    if (!Fb.theme.available) return settings();
+    render(page("customize", "#/settings", `<div id="looks"></div>`), "settings");
+    Looks.show($("#looks"), Fb.theme);
   }
 
   function settings(message) {
     const n = M.liveBooks(S.load()).length, samples = Fb.samples.count();
     render(page("settings", "#/", `
-      ${themeRows()}
+      ${Fb.theme.available ? `<div class="s-group">${row("#/customize", "customize", Looks.name(Fb.theme))}</div>` : ""}
       <div class="s-group">${row("#/sync", "github sync", S.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <p class="s-label">your books</p>
       ${row("#/sharing", S.share.prefs().on && S.share.id() ? "sharing what you're reading" : "share what you're reading", "", "a page at a link only the people you give it to know")}
@@ -45,15 +39,6 @@
         : inside(samples ? "swap in 100 sample books" : "add 100 sample books", "dev only: books, readings, loans and shelves to try things on", "add")}</button>`}
       ${message ? `<p class="s-hint" role="status">${esc(message)}</p>` : ""}
       <div class="s-group">${row("#/versions", `fairbairn ${VERSION}${S.ENV === "dev" ? " dev" : ""}`, "release notes")}${row("#/sources", "sources")}</div>`), "settings");
-
-    document.querySelectorAll("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
-      const y = window.scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
-      if (kind === "theme") Fb.theme.pick(id || null); else Fb.theme.pickFont(id || null);
-      settings();
-      $(".page").classList.remove("fade");   // only the look changes, so no fade
-      window.scrollTo(0, y);
-      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
-    });
     if ($("#samples")) $("#samples").onclick = () => {
       if (Fb.samples.count() === 100) { Fb.samples.remove(); settings("Sample books removed."); }
       else { Fb.samples.add(); settings("100 sample books added. Have a look in the Library."); }
@@ -184,6 +169,6 @@
       <p class="aside">Couldn't load it. Check you're online and try again.</p>`, "versions"));
   }
 
-  Fb.screens = Object.assign(Fb.screens || {}, { settings, sync, sources, licenses, versions });
+  Fb.screens = Object.assign(Fb.screens || {}, { settings, customize, sync, sources, licenses, versions });
   Fb.changelog = { parse: parseChangelog };
 })(globalThis.Fb = globalThis.Fb || {});

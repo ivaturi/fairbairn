@@ -17,7 +17,7 @@ Test the data logic after any change: `node tools/test.mjs`.
 
 - `js/model.js` holds the rules (status, merge, search, stats, tidy) as pure functions; `js/store.js` keeps the data; `js/words.js` says things in plain English.
 - Each screen is one function in `js/screens/`; `js/app.js` routes between them. `js/search.js` is the find-or-add box.
-- Look: `themes/paper.css` has every colour and typeface as a token; `style.css` only uses the tokens. The themes' own colours come from `/themes.css` on the launchpad's site (repo `ivaturi.github.io`), and `js/theme.js` picks one; without it, Fairbairn shows its built-in simple look. Fonts are in `fonts/` with their licenses.
+- Look: `themes/paper.css` has every colour and typeface as a token; `style.css` only uses the tokens. The themes' own colours and the page where you choose one come from `/themes.css` and `/looks.js` on the launchpad's site (repo `ivaturi.github.io`), and `js/theme.js` picks one; without them, Fairbairn shows its built-in simple look. Fonts are in `fonts/` with their licenses.
 - Each release changes the version in `js/screens/settings.js` and in every `?v=` in `index.html`, so phones don't mix old and new files.
 - Book lookups go to Open Library (`js/catalogue.js`); only what you type is sent.
 

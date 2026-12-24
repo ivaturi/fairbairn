@@ -26,12 +26,11 @@ html[data-font] { --serif: var(--title); }
 html[data-mode=dark] { --field: color-mix(in srgb, var(--ink) 8%, var(--paper)); --shade: rgba(0, 0, 0, .5); }
 
 /* The little red book by the name stays red in every theme: old leather, not alarm red. */
-html[data-theme=autumn] { --spine: #96311f; }
-html[data-theme=autumn][data-mode=dark] { --spine: #d2604a; }
+/* For slate and the seasons, whose papers are all about as light or as dark; ocean and simple have their own after it. */
+html[data-theme]:where(:not([data-theme=simple])) { --spine: #96453a; }
+html[data-theme]:where(:not([data-theme=simple]))[data-mode=dark] { --spine: #cf7a6b; }
 html[data-theme=ocean] { --spine: #9c4034; }
 html[data-theme=ocean][data-mode=dark] { --spine: #cc6a5c; }
-html[data-theme=slate] { --spine: #96453a; }
-html[data-theme=slate][data-mode=dark] { --spine: #cf7a6b; }
 html[data-theme=simple] {
   --spine: #9a4b40; --spine-band: #e9dccf;
   --faint: #a3a19b; --ghost: #c8c6c0; --line: #e4e2dc; --field: #fff; --on-ink: #fff; --on-accent: #fff;
