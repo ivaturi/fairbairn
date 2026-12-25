@@ -11,7 +11,7 @@
     if (!S.hasToken()) {
       render(`${back("#/settings", "Settings")}
         <h1 class="heading">Sharing</h1>
-        <p class="aside">Sharing uses your GitHub gist, like sync. Connect sync in Settings first, then come back here.</p>`, "sharing");
+        <p class="aside">Your shared page is a gist in your GitHub account. Connect sync in Settings first, then come back here.</p>`, "sharing");
       return;
     }
     render(`${back("#/settings", "Settings")}
@@ -32,7 +32,7 @@
       ${message ? `<p class="flash">${esc(message)}</p>` : ""}`, "sharing");
 
     const busy = text => { $$("#app input, #app button").forEach(x => x.disabled = true); const f = document.createElement("p"); f.className = "flash"; f.textContent = text; Fb.ui.app.append(f); };
-    const fail = () => sharing("Couldn't reach GitHub. Try again in a moment.");
+    const fail = err => sharing(err && (err.status === 403 || err.status === 404) ? "Your token can't make gists, and the shared page is one. On GitHub, give it Gists: read and write." : "Couldn't reach GitHub. Try again in a moment.");
     $("#on").onchange = e => {
       if (e.target.checked) { busy("Making your page…"); S.share.set({}).then(() => sharing("Your page is ready. Share the link with whoever you like.")).catch(fail); }
       else { busy("Taking the page down…"); S.share.stop().then(() => sharing("Sharing is off. The old link no longer works.")).catch(fail); }
