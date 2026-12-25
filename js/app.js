@@ -14,7 +14,7 @@
 //   #/shelves  (then #/library/mine|borrowed|toget, or #/shelf/<id> for one of your own)
 //   #/shelf/<id>/choose[/<filter>]   tick books on and off a shelf of yours
 //   #/series/<id>[/<kind>]   a series of volumes (One Piece); kind: read | mine | borrowed | toget | all
-//   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/licenses  #/versions
+//   #/tidy  #/activity/<kind>  #/stats/<year>  #/settings  #/customize  #/sync  #/sources  #/licenses  #/versions
 (function (Fb) {
   const sc = Fb.screens;
   const routes = {
@@ -35,10 +35,12 @@
     activity: f => sc.activity(f),
     stats: y => sc.stats(y),
     settings: () => sc.settings(),
+    customize: () => sc.customize(),
     sharing: () => sc.sharing(),
     shared: id => sc.shared(id),
     about: () => sc.about(),
-    sync: () => sc.settings(),       // old 0.1 link
+    sync: () => sc.sync(),
+    sources: () => sc.sources(),
     licenses: () => sc.licenses(),
     versions: () => sc.versions()
   };
@@ -58,6 +60,7 @@
   };
 
   function route() {
+    if (location.hash === "#sync") return location.replace("#/sync");   // from the launchpad, where every app's sync page is #sync
     const hash = location.hash || "#/";
     if (trail.length > 1 && trail[trail.length - 2] === hash) trail.pop();
     else if (trail[trail.length - 1] !== hash) trail.push(hash);
@@ -69,7 +72,6 @@
     Fb.margin.show(hash, Fb.nav.prev().href);
   }
 
-  Fb.theme.apply();
   if (Fb.store.ENV === "dev") document.body.classList.add("dev");
   window.addEventListener("hashchange", route);
   route();
@@ -83,7 +85,7 @@
       const app = Fb.ui.app;
       if (["home", "library", "shelves", "shelf", "series", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
           && !app.classList.contains("searching") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) route();
-    }).catch(() => {});
+    }).catch(() => { if (Fb.ui.app.dataset.view === "settings") route(); });   // it says there that something is wrong
   }
   pull();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });

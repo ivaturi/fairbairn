@@ -2,6 +2,140 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.19.0 · A file for every book (2026-12-25)
+
+**What's new for you**
+
+- Your books can move from the gist to a private repository of your own, fairbairn-books, with a file for each book: its details, readings and copies. Open github sync in settings, once on each device.
+- GitHub keeps every earlier version, so a deleted book can be brought back.
+- If saving stops for a reason you can do something about, github sync in settings says so.
+- When your phone and iPad change different things about the same book, both changes stay. Before, only the newer one did.
+- Until you move a device, it goes on using the gist. The gist is never deleted.
+
+**What we're testing**
+
+- Do all your books arrive, and do the phone and the iPad stay the same afterwards?
+
+**Known gaps**
+
+- Move the phone and the iPad around the same time. A device still on the gist doesn't see what the other one saves in the repository.
+- The files are JSON, made for Fairbairn and for Claude to work on. You can change one by hand, but a missing comma stops the saving until it's mended.
+- The page you share is still a gist, so the new token needs gists too.
+
+## 0.18.0 · The name on every screen (2026-12-25)
+
+**What's new for you**
+
+- Fairbairn's name is at the top right of every screen now: in settings, on every question and while you scan too. Tap it to go home; in settings it takes the place of "close".
+- On an iPad, settings opens from the gear beside the name, as on the phone, instead of the word at the bottom.
+- The other apps and the launchpad now have their names and gears the same way.
+
+**What we're testing**
+
+- Do you find the way home and the way back without "close"?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+
+## 0.17.0 · The sun on every screen (2026-12-25)
+
+**What's new for you**
+
+- The sun that switches between light and dark is at the top right of every screen now, not only the first one: in the library, on a book, on every question, while you scan and in settings.
+- Switching leaves you where you are on the page.
+
+**What we're testing**
+
+- Is the switch where you look for it, and does it stay out of the way when you don't?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+- On a long page the sun scrolls away with the top of the page.
+
+## 0.16.0 · Customize, with the seasons (2026-12-24)
+
+**What's new for you**
+
+- How Fairbairn looks is on its own page now, customize, the first row in settings: theme, texture and typeface. Each follows the launchpad until you choose one here.
+- Eight new themes, two for each season: aurora and dusk, blossom and leaf, lupin and sea, moss and mushroom. The old autumn is gone; if you had it, you now have mushroom.
+- Texture: a blackboard's chalk dust, or plain.
+- The little red book stays red in all of them.
+
+**What we're testing**
+
+- Is a short list easier to choose from, and does one of them stick?
+
+**Known gaps**
+
+- Checked in a simulated phone only.
+
+## 0.15.0 · Slate (2026-12-24)
+
+**What's new for you**
+
+- A new theme, slate: a blackboard in dark, with soft chalk colors, and pebble gray in light. Fairbairn follows the launchpad's choice, or takes one of its own.
+- The little red book stays red, in a chalkier shade.
+- A device where you haven't chosen anything starts in slate, dark, with space. What you have chosen in the launchpad stays.
+- Settings shows the right version again; it had stayed at 0.13.0.
+- A friend who opens your shared page sees slate, in dark, with space.
+
+**What we're testing**
+
+- Is slate comfortable to read for longer, by day and in the evening?
+
+**Known gaps**
+
+- If you open Fairbairn from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Fairbairn's settings there.
+- Checked in a simulated phone only.
+
+## 0.14.0 · Choose the typeface (2026-12-23)
+
+**What's new for you**
+- A typeface setting, under the theme: lora, a soft serif, or space, a crisp sans. Fairbairn follows the launchpad's choice, or takes one of its own.
+- Titles and other bold text are lighter.
+- Simple takes the typeface you choose too.
+- A device where you haven't chosen anything starts in ocean, light, with space. What you have chosen stays.
+- Until you tap the sun it is light, and no longer follows the device.
+- The name keeps its own lettering. With space, the menu under it stands upright, because space has no italic.
+- A friend who opens your shared page sees ocean, in light, with space.
+
+**What we're testing**
+- Is the text inside Fairbairn light enough now, and still easy to find your way by?
+
+**Known gaps**
+- If you open Fairbairn from its own Home Screen icon, it can't see the launchpad's choice. Choose the typeface in Fairbairn's settings there.
+- Checked in a simulated phone only.
+
+## 0.13.0 · One settings page for every app (2026-12-23)
+
+**What's new for you**
+- Settings is laid out as in the launchpad and the other apps: theme, github sync and the launchpad first, then your books, then the version and sources.
+- Each theme shows a strip of its colors.
+- Sync and the sources each have a page of their own, so settings fits on one screen.
+
+**What we're testing**
+- Do you find a setting without looking for it, whichever app you are in?
+
+**Known gaps**
+- Checked in a simulated phone only.
+
+## 0.12.0 · Themes, light and dark (2026-12-23)
+
+**What's new for you**
+- Fairbairn wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Fairbairn as it was.
+- The name keeps its own lettering in all of them, and the little red book stays red, with a red to suit each theme.
+- Fairbairn follows the launchpad, so a theme you pick there shows up here. To give Fairbairn its own, choose one in Settings under "Theme".
+- A sun at the top right of Home switches between light and dark. It is filled in dark. The settings gear now sits beside the name, as on the launchpad.
+
+**What we're testing**
+- Do you let Fairbairn follow the launchpad, or give it a theme of its own?
+
+**Known gaps**
+- If you open Fairbairn from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Fairbairn's settings there.
+- A friend who opens your shared page sees autumn, in light or dark as their device is set.
+
 ## 0.11.11 · The Borrowed shelf says who and when (2026-12-23)
 
 **What's new for you**

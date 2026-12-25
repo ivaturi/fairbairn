@@ -1,5 +1,6 @@
-// Where the data lives: localStorage always, plus a private GitHub gist when a token is set
-// (the same approach as Fika). Every write saves locally first, then syncs in the background.
+// Where the data lives: localStorage always, plus a private GitHub repository when one is connected (js/saving.js).
+// Every write saves locally first, then syncs in the background.
+// Until 0.19.0 it was a private gist. A device with only a gist token goes on using that until it is moved: connect().
 (function (Fb) {
   const M = Fb.model;
   // Live (/) and dev (/dev/) share one origin, so dev keeps its own keys and its own gist file:
@@ -8,8 +9,10 @@
   const NS = ENV === "dev" ? "fairbairn-dev" : "fairbairn";
   const KEY = NS + ".data.v1";   // v1 still: copies and ratings were added without breaking older data
   const TOKEN = "fairbairn.gist.token";     // one token serves both: it only grants gists
+  const REPO_TOKEN = NS + ".repo.token";    // opens the repository, and gists for the shared page
   const GIST = NS + ".gist.id";
   const FILE = NS + ".json";
+  const FOLDER = ENV === "dev" ? "dev/" : "";   // in the repository
   const API = "https://api.github.com";
   const ls = globalThis.localStorage;
 
@@ -30,14 +33,16 @@
   const save = data => ls.setItem(KEY, JSON.stringify(data));
 
   // ---- Gist ----
-  const token = () => ls.getItem(TOKEN);
+  const MOVED = NS + ".repo.moved";         // done with the gist. Dev can't remove the token, because live may still be using it
+  const gistToken = () => ls.getItem(MOVED) ? null : ls.getItem(TOKEN);
+  const token = () => ls.getItem(REPO_TOKEN) || gistToken();
   // Errors carry what went wrong, so Settings can say it plainly:
   // status 401 = GitHub doesn't accept the token; 403/404 = the token can't do gists; 0 = couldn't reach GitHub.
-  async function gh(path, opts = {}) {
+  async function gh(path, opts = {}, withToken = token()) {
     let res;
     try {
       res = await fetch(API + path, Object.assign({}, opts, {
-        headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json", "Content-Type": "application/json" }
+        headers: { Authorization: "Bearer " + withToken, Accept: "application/vnd.github+json", "Content-Type": "application/json" }
       }));
     } catch (e) {
       throw Object.assign(new Error("Couldn't reach GitHub"), { status: 0, step: opts.method || "GET" });
@@ -136,14 +141,46 @@
     const merged = M.merge(load(), remote);
     save(merged);
     if (JSON.stringify(merged) !== JSON.stringify(remote)) await writeGist(id, merged);
+    await afterSync();
+    return merged;
+  }
+  async function afterSync() {
     ls.setItem(LAST, now());
     await adoptShare().catch(() => {});
     await publishShare().catch(() => {});   // the shared page follows every sync; a failure there never blocks it
-    return merged;
   }
+
+  // ---- The repository ----
+  // The books in the gist from before, or null. This app's own gist token may be gone, so the other apps' are tried too.
+  async function oldGist() {
+    const own = gistToken(), all = new Set([own, ...Object.keys(ls).filter(k => k.endsWith(".gist.token")).map(k => ls.getItem(k))].filter(Boolean));
+    for (const t of all) {
+      try {
+        for (let page = 1; page <= 10; page++) {
+          const list = await gh(`/gists?per_page=100&page=${page}`, {}, t), hit = list.find(g => g.files && g.files[FILE]);
+          if (hit) {
+            const f = (await gh("/gists/" + hit.id, {}, t)).files[FILE];
+            return { record: M.normal(JSON.parse((f.truncated ? await (await fetch(f.raw_url)).text() : f.content) || "{}")), own: t === own };
+          }
+          if (list.length < 100) break;
+        }
+      } catch (e) { if (!e.status || e.status >= 500) throw e; }   // GitHub won't take this token: on to the next
+    }
+    return null;
+  }
+  function leaveGist() { ls.setItem(MOVED, "1"); ls.removeItem(GIST); if (ENV !== "dev") ls.removeItem(TOKEN); }
+  const saving = Fb.saving({
+    ns: NS, root: FOLDER, load, save, oldGist,
+    spare: () => ls.getItem((ENV === "dev" ? "fairbairn" : "fairbairn-dev") + ".repo.token"),
+    async synced(moved) {
+      if (moved) leaveGist();
+      await afterSync();
+    }
+  });
   // One sync at a time: a call while one runs waits for it, then runs once more for the newest changes.
   let running = null, again = null;
   function sync() {
+    if (saving.token()) return saving.sync();
     if (!token()) return Promise.resolve(load());
     if (!running) {
       running = syncOnce().finally(() => { running = null; });
@@ -158,7 +195,7 @@
     const data = load(), at = now();
     for (const rec of recs) data[kind][rec.id] = Object.assign({}, data[kind][rec.id], rec, { updatedAt: at });
     save(data);
-    sync().catch(() => {});
+    if (saving.token()) saving.later(); else sync().catch(() => {});
     return recs.map(r => data[kind][r.id]);
   }
   const put = (kind, rec) => putAll(kind, [rec])[0];
@@ -167,13 +204,11 @@
     ENV, load, sync,
     hasToken: () => !!token(),
     lastSync: () => ls.getItem(LAST) || "",
-    async connect(t) {
-      ls.setItem(TOKEN, t.replace(/\s+/g, ""));   // a pasted token can pick up spaces or a line break
-      ls.removeItem(GIST);
-      try { return await sync(); }
-      catch (e) { ls.removeItem(TOKEN); throw e; }
-    },
-    disconnect() { ls.removeItem(TOKEN); ls.removeItem(GIST); ls.removeItem(LAST); ls.removeItem(SHARE_GIST); ls.removeItem(SHARE_PREFS); },
+    trouble: saving.trouble,
+    // Where this device saves: "repo", "gist" (until it is moved), or "" for nowhere but here.
+    savesTo: () => saving.token() ? "repo" : token() ? "gist" : "",
+    connect: saving.connect, canReuse: saving.canReuse, repoUrl: saving.url, REPO: saving.NAME, FOLDER,
+    disconnect() { saving.disconnect(); leaveGist(); [LAST, SHARE_GIST, SHARE_PREFS].forEach(k => ls.removeItem(k)); },
 
     share: {
       prefs: sharePrefs,

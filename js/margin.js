@@ -4,13 +4,13 @@
 // being asked (start a reading, a copy, edit…), nothing is in ink, so the question is the one thing in focus.
 // On a phone the margin is hidden by the stylesheet and the pages carry their own way around.
 (function (Fb) {
-  const { esc, SPINE_SMALL } = Fb.ui;
+  const { esc, SPINE_SMALL, GEAR } = Fb.ui;
   const nav = document.getElementById("margin");
 
   const LINKS = [["now", "#/", "Reading now"], ["library", "#/library/all", "Library"], ["unread", "#/library/unread", "Unread"],
     ["shelves", "#/shelves", "Shelves"], ["activity", "#/activity", "Activity"], ["stats", "#/stats/", "Stats"]];
   const SHELVES = ["mine", "borrowed", "toget", "gone"];
-  const SETTINGS = ["settings", "sharing", "licenses", "versions", "sync"];
+  const SETTINGS = ["settings", "sharing", "licenses", "versions", "sync", "sources"];
 
   // Which word in the margin is "here" for a screen; "" for none.
   function sectionOf(hash) {
@@ -26,11 +26,11 @@
 
   function draw() {
     const year = Fb.words.today().slice(0, 4);
-    nav.innerHTML = `<a class="mark" href="#/" aria-label="Fairbairn, home">${SPINE_SMALL}<span>Fairbairn</span></a>
+    nav.innerHTML = `<div class="named"><a class="mark" href="#/" aria-label="Fairbairn, home">${SPINE_SMALL}<span>Fairbairn</span></a>
+        <a class="icon gear" data-section="settings" href="#/settings" aria-label="Settings">${GEAR}</a></div>
       <div class="motto">keeper of your red book</div>
       <div class="contents">${LINKS.map(([key, href, word]) =>
-        `<a data-section="${key}" href="${key === "stats" ? href + year : href}">${esc(word)}</a>`).join("")}</div>
-      <a class="settings" data-section="settings" href="#/settings">Settings</a>`;
+        `<a data-section="${key}" href="${key === "stats" ? href + year : href}">${esc(word)}</a>`).join("")}</div>`;
   }
 
   // hash: the screen now showing; from: the one before it (a book takes its section from there)
