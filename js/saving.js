@@ -11,7 +11,7 @@
   const BACKUP = "gist-backup.json";   // the gist as it was when the books moved here: also what other devices still on it measure against
   const README = `# Fairbairn books
 
-The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet reading log: one file for each in \`books\`, with its readings, its copies and your notes. FORMAT.md says how the files are written.
+The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet reading log: a JSON file for each in \`books\`, with its readings and its copies. [This page](https://github.com/ivaturi/fairbairn/blob/main/docs/format.md) says what is in them.
 `;
   const ls = globalThis.localStorage;
 
@@ -47,7 +47,7 @@ The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet rea
     }
 
     function message(changed, files) {
-      const books = changed.filter(F.isBook), title = path => { const m = (files[path] || "").match(/^title: "?(.+?)"?$/m); return m ? m[1] : path.slice(6, -3); };
+      const books = changed.filter(F.isBook), title = path => JSON.parse(files[path]).title || path.slice(6, -5);
       return books.length === 1 ? title(books[0]) : books.length ? `${books.length} books` : changed.includes(F.SHELVES) ? "Shelves" : changed.includes(F.SERIES) ? "Series" : "Format";
     }
 
