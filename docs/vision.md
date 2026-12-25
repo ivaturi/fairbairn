@@ -8,7 +8,7 @@ Fairbairn keeps one honest list of books and what happened with each: wanted, no
 
 **Who it's for.** One person: Abhi. Gets books from shops, libraries and friends; reads on paper and the iPad.
 
-**What it is:** a plain list grouped by where each book stands; each book's page with where it came from and a line per reading; adding a book takes a title and author, everything else is a tap; a static site on GitHub Pages for the phone, synced to a private gist like Fika.
+**What it is:** a plain list grouped by where each book stands; each book's page with where it came from and a line per reading; adding a book takes a title and author, everything else is a tap; a static site on GitHub Pages for the phone, saved in a private GitHub repository, a file for each book.
 
 **What it isn't:** social (no reviews, likes, followers); gamified (no goals, streaks, badges); a catalogue (no covers or lookup yet); a server app.
 
@@ -31,7 +31,7 @@ Status is never stored; it follows from the readings. An open reading means *Rea
 4. One thing in focus per screen, in ink; everything else muted, or not there at all. *(Device: phone)*
 5. Left-aligned like a page of a book; nothing centred. The exit sits bottom right, under the thumb.
 6. One type size in flows, no labels, no lines or boxes; placeholders are the only labels. Questions appear one at a time; answered words fade and read on as a sentence. The author is a touch smaller than the title.
-7. Static site, data in localStorage and a private gist with a gist-only token. *(Same as Fika)*
+7. Static site, data in localStorage and a private repository of the reader's own, as text that outlives the app.
 
 **Look.** Japanese minimalism as Fika: off-white paper, ink black, one vermilion accent, Inter light, lots of space. No shadows, cards, circles, dots, rules, covers or emoji.
 

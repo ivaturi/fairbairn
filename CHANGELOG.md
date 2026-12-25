@@ -2,6 +2,25 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.19.0 · A file for every book (2026-12-25)
+
+**What's new for you**
+
+- Your books can move from the gist to a private repository of your own, fairbairn-books, with a page for each book: its details, readings, copies and room for your notes. Open github sync in settings, once on each device.
+- You can read and change the pages on GitHub, and Fairbairn picks it up. What you write there yourself, it leaves alone.
+- When your phone and iPad change different things about the same book, both changes stay. Before, only the newer one did.
+- Until you move a device, it goes on using the gist. The gist is never deleted.
+
+**What we're testing**
+
+- Do you open the pages on GitHub, and is there something you'd want to add to them?
+
+**Known gaps**
+
+- Move the phone and the iPad around the same time. A device still on the gist doesn't see what the other one saves in the repository.
+- Notes on a book's page don't show in the app yet.
+- The page you share is still a gist, so the new token needs gists too.
+
 ## 0.18.0 · The name on every screen (2026-12-25)
 
 **What's new for you**

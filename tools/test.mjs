@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
-for (const f of ["model", "store", "words", "calendar", "isbn", "catalogue"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
+for (const f of ["model", "format", "merge", "repo", "saving", "store", "words", "calendar", "isbn", "catalogue"]) new Function(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"))();
 const { model: M, store: Store, words: W, calendar: C, isbn: I } = globalThis.Fb;
 const S = Object.assign({}, M, Store);
 let n = 0;
@@ -348,8 +348,8 @@ t("sharing: a chosen shelf shows its titles; others and deleted shelves don't", 
     if (m === "GET") return reply({ files: { "fairbairn.json": { content: gist.content } } });
     if (m === "PATCH") { gist.content = JSON.parse(opts.body).files["fairbairn.json"].content; return reply({}); }
   };
-  await Store.connect("  github_pat_x \n");
-  assert.equal(localStorage.getItem("fairbairn.gist.token"), "github_pat_x");
+  localStorage.setItem("fairbairn.gist.token", "github_pat_x");   // a device that hasn't been moved to the repository yet
+  await Store.sync();
   const first = S.addBook({ title: "During sync 1" });        // starts a sync
   await wait(10);
   const second = S.addBook({ title: "During sync 2" });       // lands while that sync is reading the gist
@@ -425,3 +425,4 @@ t("Libris records: main title, names the right way round, the year", () => {
 });
 
 console.log(`${n} passed`);
+await import("./test-saving.mjs");

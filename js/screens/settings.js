@@ -1,15 +1,20 @@
 // Settings and the pages it opens: sync, sources, licenses and the release notes.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.18.0";
-  // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
-  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
+  const VERSION = "0.19.0";
+  const REPO_URL = `https://github.com/new?name=${S.REPO}&visibility=private`;
+  // GitHub's page for a fine-grained token, filled in: it writes files, for the books, and gists, for the page you share. Which repository, nobody can preset.
+  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+your+private+repository&expires_in=none&contents=write&gists=write";
 
   // What went wrong, in plain words, with GitHub's own reason at the end for when it's something else.
   function why(err) {
     const s = err && err.status;
+    if (err && err.old) return "Your books were saved by a newer Fairbairn. Close this one and open it again to get it.";
+    if (err && err.open) return `Your ${S.REPO} repository is public, so anyone could read it. Make it private on GitHub first, then connect.`;
+    if (err && err.unsafe) return "What was saved didn't match your books, so nothing changed on this device.";
     if (s === 401) return "GitHub didn't accept that token. Check you copied all of it, and that it hasn't expired or been deleted.";
-    if (s === 403 || s === 404) return `The token works, but it can't ${err.step === "GET" ? "read" : "write"} gists. Make a new one with the link above: it sets Gists to read and write.`;
+    if (s === 403 || s === 404) return S.savesTo() === "gist" && !err.repo ? "The token can't reach your gist any more." : `That token can't save in a private repository called ${S.REPO}. Check that you have one, and that the token has access to it, with Contents: read and write.`;
+    if (s === 409 || s === 422) return "Something else was being saved at the same moment. Try again.";
     if (s === 0) return "Couldn't reach GitHub. Check you're online and try again.";
     return `That didn't work (${err && err.message ? err.message : "unknown error"}).`;
   }
@@ -61,55 +66,59 @@
       <div class="s-group">${row("#/licenses", "licenses")}</div>`), "sources");
   }
 
-  function sync(message) {
-    const on = S.hasToken();
+  function sync(message, paste) {
+    const to = S.savesTo(), link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+    const saved = to === "repo", reuse = !saved && !paste && S.canReuse();
     render(`${back("#/settings", "Settings")}
       <h1 class="heading">Sync</h1>
-      ${on ? `<div class="t-sans">Synced to your private GitHub gist</div>
-          <div class="m">It syncs by itself when you open the app and after every change. Every device with the same token shares your books.</div>
+      ${saved ? `<div class="t-sans">Saved in your ${link(S.repoUrl(), S.REPO)} repository</div>
+          <div class="m">It syncs by itself when you open the app and shortly after every change. Every book is a page there that you can read, and add notes to.</div>
           <div class="row-actions"><button class="btn ink" id="now">Sync now</button><button class="link" id="off">disconnect</button></div>
           <div class="m">${S.lastSync() ? `Last synced ${esc(Fb.words.when(S.lastSync()))}` : "Not synced yet"}</div>`
-        : `<div class="t-sans">Only on this device</div>
-          <p class="aside">To keep your books when you change phones, or share them with the iPad, store them in a private GitHub gist.
-            The link opens GitHub with the token already set up: <em>Gists: read and write</em>, nothing else, no expiry.
-            Tap <em>Generate token</em>, copy it, and paste it here once on each device.
-            <a href="${TOKEN_URL}" target="_blank" rel="noopener">Make a token</a></p>
+        : `<div class="t-sans">${to ? "Still saved in your gist" : "Only on this device"}</div>
+          <p class="aside">${to ? "Your books can move to a private repository, with a page for each. Do this once on each device, around the same time. The gist stays as it is, as a backup."
+            : "To keep your books when you change phones, or share them with the iPad, save them in a private repository on GitHub. Do this once on each device."}</p>
+          ${reuse ? `<p class="aside">This device already has a token for it, so there's nothing to paste.</p>
+          <div class="row-actions"><button class="btn ink" id="reuse">Connect</button></div>`
+          : `<ol class="steps">
+            <li>If you don't have it yet, ${link(REPO_URL, `create a private repository called ${S.REPO}`)}.</li>
+            <li>${link(TOKEN_URL, "Create a token")}. Under \u201cRepository access\u201d, pick \u201cOnly select repositories\u201d, then ${S.REPO}.</li>
+            <li>Copy it and paste it here.</li></ol>
           <form id="tokenform" action="#" method="post" autocomplete="on">
             <input class="vh" type="text" name="username" autocomplete="username" value="Fairbairn" readonly tabindex="-1" aria-hidden="true">
             <input class="field" id="token" name="password" type="password" autocomplete="current-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
             <div class="row-actions"><button class="btn ink" id="connect" type="submit">Connect</button></div>
           </form>
-          <p class="aside">Your phone will offer to save the token in Passwords, under Fairbairn, and fill it in next time.</p>`}
-      ${message ? `<p class="flash">${esc(message)}</p>` : ""}
+          <p class="aside">Your phone will offer to save the token in Passwords, under Fairbairn, and fill it in next time.</p>`}`}
+      ${message ? `<p class="flash" role="status">${esc(message)}</p>` : ""}
       <div class="foot"></div>`, "sync");
 
     const busy = text => { document.querySelectorAll("#app button").forEach(b => b.disabled = true); const p = document.createElement("p"); p.className = "flash"; p.textContent = text; $(".row-actions").after(p); };
-    if (on) {
+    const connect = token => {
+      busy("Connecting…");
+      S.connect(token).then(plan => plan ? keep(plan) : done(), err => sync(why(Object.assign(err, { repo: true })), true));
+    };
+    if (saved) {
       $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => sync("Synced.")).catch(err => sync(why(err) + " Everything is still here on this device.")); };
       $("#off").onclick = () => { S.disconnect(); sync("Disconnected. Your books stay on this device."); };
-    } else {
-      // A real form with a username and a password field, so iOS offers to keep the token in
-      // Passwords and fills it in after the browser's data is cleared (Abhi, 2026-12-21).
-      $("#tokenform").onsubmit = e => {
-        e.preventDefault();
-        const token = $("#token").value.trim();
-        if (!token) return $("#token").focus();
-        busy("Connecting…");
-        const connect = () => S.connect(token).then(() => sync("Done. Your books are now in your gist."));
-        // connect.js comes from the launchpad's site. Without it (running locally), or on dev, the two are added together.
-        const check = typeof Connect === "undefined" || S.ENV === "dev" ? Promise.resolve() : Connect.check("fairbairn", token);
-        check.then(plan => plan ? keep(plan, connect) : connect()).catch(err => sync(why(err)));
-      };
-    }
+    } else if (reuse) $("#reuse").onclick = () => connect();
+    // A real form with a username and a password field, so iOS offers to keep the token in
+    // Passwords and fills it in after the browser's data is cleared (Abhi, 2026-12-21).
+    else $("#tokenform").onsubmit = e => {
+      e.preventDefault();
+      const token = $("#token").value.trim();
+      if (token) connect(token); else $("#token").focus();
+    };
   }
+  const done = () => sync(`Done. ${Fb.words.capital(Fb.words.books(M.liveBooks(S.load()).length))} in your repository.`);
 
-  // This device has something the gist doesn't: one of them stays.
-  function keep(plan, connect) {
+  // This device has something that isn't saved: one of them stays.
+  function keep(plan) {
     const choice = (which, text, note) => `<div class="row-actions"><button class="btn ink" data-keep="${which}">${text}</button></div><div class="m">${note}</div>`;
     render(`${back("#/sync", "Sync")}
       <h1 class="heading">There are books on this device</h1>
-      <p class="aside">Some books or changes here aren't in your gist. Which do you want to keep?</p>
-      ${choice("here", "Keep what's here", "Replaces what's saved in your gist.")}
+      <p class="aside">Some books or changes here aren't saved on GitHub. Which do you want to keep?</p>
+      ${choice("here", "Keep what's here", "Replaces what's saved on GitHub.")}
       ${choice("saved", "Keep what's saved", "Replaces what's on this device.")}
       <p class="flash" role="status"></p>
       <div class="foot"></div>`, "sync");
@@ -117,7 +126,7 @@
     document.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
       $(".flash").textContent = "Connecting…";
-      plan.keep(b.dataset.keep).then(connect).catch(err => sync(why(err)));
+      plan.keep(b.dataset.keep).then(done, err => sync(why(Object.assign(err, { repo: true })), true));
     });
   }
 
