@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.18.0 · The name on every screen (2026-12-25)
+
+**What's new for you**
+
+- Fairbairn's name is at the top right of every screen now: in settings, on every question and while you scan too. Tap it to go home; in settings it takes the place of "close".
+- On an iPad, settings opens from the gear beside the name, as on the phone, instead of the word at the bottom.
+- The other apps and the launchpad now have their names and gears the same way.
+
+**What we're testing**
+
+- Do you find the way home and the way back without "close"?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+
 ## 0.17.0 · The sun on every screen (2026-12-25)
 
 **What's new for you**

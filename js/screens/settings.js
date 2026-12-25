@@ -1,7 +1,7 @@
 // Settings and the pages it opens: sync, sources, licenses and the release notes.
 (function (Fb) {
   const { esc, render, $, back, label } = Fb.ui, S = Fb.store, M = Fb.model;
-  const VERSION = "0.17.0";
+  const VERSION = "0.18.0";
   // GitHub's template link for a fine-grained token: named, gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Fairbairn&description=Keeps+your+Fairbairn+books+in+a+private+gist&expires_in=none&gists=write";
 
@@ -16,7 +16,7 @@
 
   // Settings, laid out as in every app: customize, sync and launchpad; what only Fairbairn has; version and sources.
   // The look is /settings.css, on the launchpad's site. It shows everything in lowercase.
-  const page = (title, to, html) => `<div class="settings"><header><span>${title}</span><a href="${to}">close</a></header>${html}</div>`;
+  const page = (title, to, html) => `<div class="settings">${back(to, "Settings")}<h1 class="heading">${title}</h1>${html}</div>`;
   const inside = (text, note, end) => `<span>${text}${note ? `<small>${note}</small>` : ""}</span><span class="s-note">${end}</span>`;
   const row = (to, text, end = "", note = "") => `<a class="s-row" href="${to}">${inside(text, note, `${end} &nbsp;→`)}</a>`;
   // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.

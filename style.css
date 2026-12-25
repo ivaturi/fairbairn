@@ -331,8 +331,9 @@ body.dev::after { content: "dev"; position: fixed; top: calc(.5rem + env(safe-ar
   .margin .mark span { font-size: 1.0625rem; letter-spacing: .06em; }
   .margin .motto { margin-top: .375rem; }
   .margin .contents { flex-direction: column; gap: .25rem; margin-top: 2.25rem; font-size: 1.0625rem; color: var(--soft); }
-  .margin .contents a.on, .margin .to-settings.on { color: var(--ink); }
-  .margin .to-settings { margin-top: auto; padding: .375rem 0; font-size: .8125rem; color: var(--faint); align-self: flex-start; }
+  .margin .contents a.on, .margin .gear.on { color: var(--ink); }
+  .margin .named { display: flex; align-items: center; gap: .25rem; }
+  .margin .gear { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -.5rem 0; color: var(--soft); }
 
   /* The margin has the name and the way home, so the page drops them */
   .topline .mark { display: none; }
@@ -484,10 +485,13 @@ body::before, .floatbar::before, .actionbar::before, .shelfhead::before, .sheet:
 #mode svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 [data-mode=dark] #mode circle { fill: currentColor; }
 #mode + :is(.topline, .context, .ask) { padding-right: var(--sun); }
-@media (min-width: 700px) { #mode { right: calc(2.25rem - 11px); } }
-/* Settings and the pages like it have their own header, with "close" at the right, and #app the padding: the sun is in line with them. */
+#mode + .topline + .context, #mode + .topline + .ask.first { margin-top: 1rem; }
+@media (min-width: 700px) { #mode + .topline + :is(.context, .ask) { margin-top: 0; padding-right: var(--sun); } #mode { right: calc(2.25rem - 11px); } }
+/* Settings and the pages like it have the padding on #app: the sun is in line with their top line. All lowercase, as in every app. */
 #app #mode:has(+ .settings) { top: 0; right: -11px; }
-#mode + .settings header { padding-right: var(--sun); }
+.settings .topline { min-height: 44px; padding-right: var(--sun); }
+.settings .heading, .settings .back { text-transform: lowercase; }
+.settings .heading { margin-bottom: .5rem; }
 /* Settings and sources: /settings.css has their look, the padding too. */
 .page:has(> .settings) { padding: 0; }
 .heading + .t-sans { margin-top: .875rem; }

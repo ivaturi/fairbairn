@@ -3,7 +3,9 @@
   const app = document.getElementById("app");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Every screen has the name at the top right. Those that draw no top line of their own, such as the questions, get one here; a page a friend opens has the name in its own place.
   function render(html, view) {
+    if (view !== "home" && !html.includes('class="mark')) html = back("#/") + html;
     app.className = "";
     app.innerHTML = `<div class="fade page"><button id="mode" type="button" role="switch" aria-checked="${Fb.theme.dark()}" aria-label="Dark mode">${SUN}</button>${html}</div>`;   // the sun: on every screen
     $("#mode").onclick = Fb.theme.toggle;
