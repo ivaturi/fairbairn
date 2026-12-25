@@ -476,12 +476,18 @@ body::before, .floatbar::before, .actionbar::before, .shelfhead::before, .sheet:
 }
 .floatbar:not(.floating)::before, #app.searching .floatbar::before { display: none; }   /* in its place on the page, which has the grain already */
 .floatbar:not(.floating), #app.searching .floatbar { background: none; }
-/* The sun switches between light and dark, and is filled in dark. It sits at the top right of Home, its edge in line with the page's. */
-#app[data-view="home"] .page { position: relative; }
-#mode { position: absolute; top: calc(.75rem + env(safe-area-inset-top)); right: calc(1.5rem - 11px); display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); }
+/* The sun switches between light and dark, and is filled in dark. render() in js/ui.js puts it at the top right of every screen, its edge in line with the page's.
+   It is level with the line at the top; whatever stands first on a screen leaves room for it. */
+.page { position: relative; --sun: calc(44px - 11px + .5rem); }
+#mode { position: absolute; z-index: 5; top: calc(1.375rem + env(safe-area-inset-top)); right: calc(1.5rem - 11px); display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); }
+#app[data-view="home"] #mode { top: calc(.75rem + env(safe-area-inset-top)); }
 #mode svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 [data-mode=dark] #mode circle { fill: currentColor; }
+#mode + :is(.topline, .context, .ask) { padding-right: var(--sun); }
 @media (min-width: 700px) { #mode { right: calc(2.25rem - 11px); } }
+/* Settings and the pages like it have their own header, with "close" at the right, and #app the padding: the sun is in line with them. */
+#app #mode:has(+ .settings) { top: 0; right: -11px; }
+#mode + .settings header { padding-right: var(--sun); }
 /* Settings and sources: /settings.css has their look, the padding too. */
 .page:has(> .settings) { padding: 0; }
 .heading + .t-sans { margin-top: .875rem; }

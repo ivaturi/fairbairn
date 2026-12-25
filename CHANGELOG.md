@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the PR and the GitHub Release.
 
+## 0.17.0 · The sun on every screen (2026-12-25)
+
+**What's new for you**
+
+- The sun that switches between light and dark is at the top right of every screen now, not only the first one: in the library, on a book, on every question, while you scan and in settings.
+- Switching leaves you where you are on the page.
+
+**What we're testing**
+
+- Is the switch where you look for it, and does it stay out of the way when you don't?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+- On a long page the sun scrolls away with the top of the page.
+
 ## 0.16.0 · Customize, with the seasons (2026-12-24)
 
 **What's new for you**

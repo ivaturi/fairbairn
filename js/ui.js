@@ -5,7 +5,8 @@
 
   function render(html, view) {
     app.className = "";
-    app.innerHTML = `<div class="fade page">${html}</div>`;
+    app.innerHTML = `<div class="fade page"><button id="mode" type="button" role="switch" aria-checked="${Fb.theme.dark()}" aria-label="Dark mode">${SUN}</button>${html}</div>`;   // the sun: on every screen
+    $("#mode").onclick = Fb.theme.toggle;
     app.dataset.view = view;
     window.onscroll = null;   // a page that follows the scroll (js/float.js) sets its own
     window.scrollTo(0, 0);
@@ -68,5 +69,5 @@
   // A rating in lists: one small muted-red dot per point (no stars, no empty dots)
   const starsText = n => n > 0 ? `<span class="dots" aria-label="${n} of 5">${"<i></i>".repeat(n)}</span>` : "";
 
-  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, openSheet, closeSheet, back, label, bookRow, starsText, CHEVRON, GEAR, SUN, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
+  Fb.ui = { SPINE_SMALL, app, esc, render, go, $, $$, armTwice, openSheet, closeSheet, back, label, bookRow, starsText, CHEVRON, GEAR, CHECK, SHELF, BOOKMARK, HISTORY, BARS };
 })(globalThis.Fb = globalThis.Fb || {});
