@@ -96,7 +96,8 @@ The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet rea
     }
 
     // One sync at a time: one asked for while another runs comes after it.
-    let running = Promise.resolve(), timer = null;
+    // trouble: what stopped the last sync, for Settings to say. Being offline isn't trouble.
+    let running = Promise.resolve(), timer = null, trouble = null;
     const queue = job => (running = running.catch(() => {}).then(job));
     async function place() { const s = lastSaved(); return s ? { repo: s.repo, branch: s.branch } : Repo.find(token(), NAME); }
     function sync() {
@@ -105,9 +106,10 @@ The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet rea
         if (!token()) return load();
         const p = await place();
         await run(Repo.open(token(), p), p);
+        trouble = null;
         await synced();
         return load();
-      });
+      }).catch(e => { trouble = e.status === 0 ? trouble : e; throw e; });
     }
     const quietly = () => { sync().catch(() => {}); };
     function later() { clearTimeout(timer); timer = setTimeout(quietly, PAUSE); }
@@ -128,6 +130,7 @@ The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet rea
           save(data);
           await run(door, p, { check: true, ...options });
           ls.setItem(TOKEN, t);
+          trouble = null;
         } catch (e) {
           for (const k of Object.keys(ls)) if (k.startsWith(ns + ".") && !(k in kept)) ls.removeItem(k);
           for (const k in kept) ls.setItem(k, kept[k]);
@@ -150,9 +153,10 @@ The books kept in [Fairbairn](https://ivaturi.github.io/fairbairn/), a quiet rea
 
     return {
       NAME, sync, later, connect, token,
+      trouble: () => trouble,
       url: () => { const s = lastSaved(); return s ? `https://github.com/${s.repo}` : "https://github.com"; },
       canReuse: () => !!spare(),
-      disconnect() { clearTimeout(timer); timer = null; ls.removeItem(TOKEN); }
+      disconnect() { clearTimeout(timer); timer = trouble = null; ls.removeItem(TOKEN); }
     };
   };
 })(globalThis.Fb = globalThis.Fb || {});

@@ -132,9 +132,9 @@
   // files: { path: text }. Gives { data (as live() has it), paths: where each book is, times: when each file was last changed by the app }.
   function read(files) {
     const d = M.empty(), info = { paths: {}, times: { books: {}, shelves: "", series: "" }, redo: new Set() };
-    if (files[SERIES]) readSeries(d, files[SERIES], info);
+    if (files[SERIES] !== undefined) readSeries(d, files[SERIES], info);
     for (const path of Object.keys(files).filter(isBook).sort()) readBook(d, path, files[path], info);
-    if (files[SHELVES]) readShelves(d, files[SHELVES], info);
+    if (files[SHELVES] !== undefined) readShelves(d, files[SHELVES], info);
     return { data: live(d), ...info };
   }
 
@@ -181,7 +181,7 @@
     return out;
   }
 
-  const versionOf = text => text ? Number(open(ABOUT, text).version) || 0 : 0;
+  const versionOf = text => text === undefined ? 0 : Number(open(ABOUT, text).version) || 0;
   const about = print({ version: VERSION, app: "https://ivaturi.github.io/fairbairn/", description: "https://github.com/ivaturi/fairbairn/blob/main/docs/format.md" });
 
   Fb.format = { VERSION, ABOUT, SHELVES, SERIES, BLANK, isBook, live, same, read, write, versionOf, about, slug, later, time };

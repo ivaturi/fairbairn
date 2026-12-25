@@ -2,7 +2,7 @@
 
 A quiet reading log on the phone: what you're reading now, every book you have or want, each time you've read one, your copies and when library books are due back. Named after the Fairbairns of the Towers, who kept the Red Book of Westmarch.
 
-Static site, built the Fika way: plain JS, no build step, data in localStorage and, if you connect a token, a private GitHub repository with a text file for each book.
+Static site, built the Fika way: plain JS, no build step, data in localStorage and, if you connect a token, a private GitHub repository with a small JSON file for each book.
 
 - [Vision, principles and persona](docs/vision.md)
 - [Learning log](docs/learning-log.md)

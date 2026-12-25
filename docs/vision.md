@@ -31,7 +31,7 @@ Status is never stored; it follows from the readings. An open reading means *Rea
 4. One thing in focus per screen, in ink; everything else muted, or not there at all. *(Device: phone)*
 5. Left-aligned like a page of a book; nothing centred. The exit sits bottom right, under the thumb.
 6. One type size in flows, no labels, no lines or boxes; placeholders are the only labels. Questions appear one at a time; answered words fade and read on as a sentence. The author is a touch smaller than the title.
-7. Static site, data in localStorage and a private repository of the reader's own, as text that outlives the app.
+7. Static site, data in localStorage and a private repository of the reader's own, as JSON files that outlive the app.
 
 **Look.** Japanese minimalism as Fika: off-white paper, ink black, one vermilion accent, Inter light, lots of space. No shadows, cards, circles, dots, rules, covers or emoji.
 

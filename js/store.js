@@ -12,6 +12,7 @@
   const REPO_TOKEN = NS + ".repo.token";    // opens the repository, and gists for the shared page
   const GIST = NS + ".gist.id";
   const FILE = NS + ".json";
+  const FOLDER = ENV === "dev" ? "dev/" : "";   // in the repository
   const API = "https://api.github.com";
   const ls = globalThis.localStorage;
 
@@ -169,7 +170,7 @@
   }
   function leaveGist() { ls.setItem(MOVED, "1"); ls.removeItem(GIST); if (ENV !== "dev") ls.removeItem(TOKEN); }
   const saving = Fb.saving({
-    ns: NS, root: ENV === "dev" ? "dev/" : "", load, save, oldGist,
+    ns: NS, root: FOLDER, load, save, oldGist,
     spare: () => ls.getItem((ENV === "dev" ? "fairbairn" : "fairbairn-dev") + ".repo.token"),
     async synced(moved) {
       if (moved) leaveGist();
@@ -203,9 +204,10 @@
     ENV, load, sync,
     hasToken: () => !!token(),
     lastSync: () => ls.getItem(LAST) || "",
+    trouble: saving.trouble,
     // Where this device saves: "repo", "gist" (until it is moved), or "" for nowhere but here.
     savesTo: () => saving.token() ? "repo" : token() ? "gist" : "",
-    connect: saving.connect, canReuse: saving.canReuse, repoUrl: saving.url, REPO: saving.NAME,
+    connect: saving.connect, canReuse: saving.canReuse, repoUrl: saving.url, REPO: saving.NAME, FOLDER,
     disconnect() { saving.disconnect(); leaveGist(); [LAST, SHARE_GIST, SHARE_PREFS].forEach(k => ls.removeItem(k)); },
 
     share: {

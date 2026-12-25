@@ -26,6 +26,9 @@ await i.reload();await i.waitForTimeout(800);assert.equal(await i.evaluate(()=>F
 for(const h of ["#/","#/library/all","#/book/sample-b6","#/shelves","#/activity/all","#/stats/2026","#/sharing","#/about","#/settings"]){await go(i,h)}await shot(i,"6-settings");
 await go(a,"#/sync");await a.click("#sun, #mode").catch(()=>{});await shot(a,"7-light");
 const s=await dev({...devices["iPhone SE"],viewport:{width:320,height:568}});await go(s,"#/sync");await shot(s,"8-320");console.log("overflow",await s.evaluate(()=>document.documentElement.scrollWidth));
+// a file that can't be read: settings and the sync page say so, and it goes away once mended
+const good=G.files()["dev/books/aniara.json"];G.edit({"dev/books/aniara.json":good.replace("{","{,")});await a.reload();await a.waitForTimeout(800);await go(a,"#/settings");await shot(a,"9-trouble");await a.goto("http://localhost:8124/fairbairn/dev/#sync");await a.waitForSelector("#now");await shot(a,"10-broken");assert.match(await a.textContent(".flash"),/dev\/books\/aniara\.json/);
+G.edit({"dev/books/aniara.json":good});await a.click("#now");await a.waitForFunction(()=>document.querySelector(".flash")?.textContent==="Synced.");
 // time with many books
 console.log("ms",await a.evaluate(()=>{const d=Fb.store.load(),t=performance.now();const f=Fb.format.write(d);Fb.format.read(f);return [Math.round(performance.now()-t),JSON.stringify(localStorage).length]}));
 console.log("errors",errs);await b.close();process.exit(errs?1:0);

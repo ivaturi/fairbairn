@@ -10,6 +10,7 @@
   function why(err) {
     const s = err && err.status;
     if (err && err.old) return "Your books were saved by a newer Fairbairn. Close this one and open it again to get it.";
+    if (err && err.broken) return `Fairbairn can't read ${S.FOLDER}${err.broken} in your ${S.REPO} repository, so it has stopped saving there. On GitHub, open that file's history and undo the last change to it, then sync again.`;
     if (err && err.open) return `Your ${S.REPO} repository is public, so anyone could read it. Make it private on GitHub first, then connect.`;
     if (err && err.unsafe) return "What was saved didn't match your books, so nothing changed on this device.";
     if (s === 401) return "GitHub didn't accept that token. Check you copied all of it, and that it hasn't expired or been deleted.";
@@ -35,7 +36,7 @@
     const n = M.liveBooks(S.load()).length, samples = Fb.samples.count();
     render(page("settings", "#/", `
       ${Fb.theme.available ? `<div class="s-group">${row("#/customize", "customize", Looks.name(Fb.theme))}</div>` : ""}
-      <div class="s-group">${row("#/sync", "github sync", S.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
+      <div class="s-group">${row("#/sync", "github sync", S.trouble() ? "something's wrong" : S.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <p class="s-label">your books</p>
       ${row("#/sharing", S.share.prefs().on && S.share.id() ? "sharing what you're reading" : "share what you're reading", "", "a page at a link only the people you give it to know")}
       <button class="s-row" id="download">${inside("download a copy", `all ${Fb.words.books(n)} and their readings, as a file`, "save")}</button>
@@ -66,17 +67,19 @@
       <div class="s-group">${row("#/licenses", "licenses")}</div>`), "sources");
   }
 
+  const SAFE = " Everything is still here on this device.";
   function sync(message, paste) {
     const to = S.savesTo(), link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+    if (!message && S.trouble()) message = why(S.trouble()) + SAFE;
     const saved = to === "repo", reuse = !saved && !paste && S.canReuse();
     render(`${back("#/settings", "Settings")}
       <h1 class="heading">Sync</h1>
       ${saved ? `<div class="t-sans">Saved in your ${link(S.repoUrl(), S.REPO)} repository</div>
-          <div class="m">It syncs by itself when you open the app and shortly after every change. Every book is a page there that you can read, and add notes to.</div>
+          <div class="m">It syncs by itself when you open the app and shortly after every change. Every book is a small file there, with its readings and copies.</div>
           <div class="row-actions"><button class="btn ink" id="now">Sync now</button><button class="link" id="off">disconnect</button></div>
           <div class="m">${S.lastSync() ? `Last synced ${esc(Fb.words.when(S.lastSync()))}` : "Not synced yet"}</div>`
         : `<div class="t-sans">${to ? "Still saved in your gist" : "Only on this device"}</div>
-          <p class="aside">${to ? "Your books can move to a private repository, with a page for each. Do this once on each device, around the same time. The gist stays as it is, as a backup."
+          <p class="aside">${to ? "Your books can move to a private repository, with a file for each. Do this once on each device, around the same time. The gist stays as it is, as a backup."
             : "To keep your books when you change phones, or share them with the iPad, save them in a private repository on GitHub. Do this once on each device."}</p>
           ${reuse ? `<p class="aside">This device already has a token for it, so there's nothing to paste.</p>
           <div class="row-actions"><button class="btn ink" id="reuse">Connect</button></div>`
@@ -99,7 +102,7 @@
       S.connect(token).then(plan => plan ? keep(plan) : done(), err => sync(why(Object.assign(err, { repo: true })), true));
     };
     if (saved) {
-      $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => sync("Synced.")).catch(err => sync(why(err) + " Everything is still here on this device.")); };
+      $("#now").onclick = () => { busy("Syncing…"); S.sync().then(() => sync("Synced.")).catch(err => sync(why(err) + SAFE)); };
       $("#off").onclick = () => { S.disconnect(); sync("Disconnected. Your books stay on this device."); };
     } else if (reuse) $("#reuse").onclick = () => connect();
     // A real form with a username and a password field, so iOS offers to keep the token in

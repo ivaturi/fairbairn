@@ -17,6 +17,10 @@ function device(G, stored = {}, path = "/fairbairn/") {
 }
 const { format: F, model: M, merge3 } = device(fakeGitHub()).Fb;
 const bookFile = (G, part) => Object.keys(G.files()).find(p => p.includes(part));
+// Changes one file the way a person would on GitHub: the text as it was, with something in it different.
+const byHand = (text, change) => { const x = JSON.parse(text); change(x); return JSON.stringify(x, null, 2) + "\n"; };
+const json = (G, part) => JSON.parse(G.files()[bookFile(G, part)]);
+const REMAINS = "books/the-remains-of-the-day.json";
 const stamp = (d, at) => { for (const k of M.KINDS) for (const r of Object.values(d[k])) r.updatedAt = at; return d; };
 
 function library() {
@@ -46,11 +50,14 @@ await t("files: everything comes back, and writing it again changes nothing", ()
   const d = library(), files = F.write(d), back = F.read(files);
   assert.deepEqual(back.data, F.live(d));
   assert.equal(back.data.books.b3.title, "1984");
-  assert.equal(back.data.books.b3.more, "wish: noted");
+  assert.equal(back.data.books.b3.wish, "noted");
   assert.deepEqual(F.write(d, files), files);
-  assert.deepEqual(Object.keys(files).sort(), ["books/1984.md", "books/one-piece-vol-25.md", "books/the-remains-of-the-day.md", "series.md", "shelves.md"]);
-  assert.match(files["books/the-remains-of-the-day.md"], /^- 2026-11-20, audiobook, reading \^r2\n- 2026-03-14 to 2026-04-02, paper, finished \^r1$/m);
-  assert.match(files["books/the-remains-of-the-day.md"], /^- paperback, borrowed from Smith\\, John, on 2026-03-10, due 2026-03-31, returned 2026-04-05, added \S+ \^c1$/m);
+  assert.deepEqual(Object.keys(files).sort(), ["books/1984.json", "books/one-piece-vol-25.json", REMAINS, "series.json", "shelves.json"]);
+  const { readings, copies, ...book } = JSON.parse(files[REMAINS]), at = "2026-03-01T10:00:00.123Z";
+  assert.deepEqual(book, { id: "b1", title: "The Remains of the Day", author: "Kazuo Ishiguro", year: 1989, rating: 5, from: "Anna, my friend", addedAt: at, updatedAt: at });
+  assert.deepEqual(readings, [{ id: "r1", start: "2026-03-14", end: "2026-04-02", medium: "paper", outcome: "finished" }, { id: "r2", start: "2026-11-20", medium: "audiobook" }]);
+  assert.deepEqual(copies.find(c => c.id === "c1"), { id: "c1", format: "paperback", own: "borrowed", lender: "Smith, John", borrowed: "2026-03-10", due: "2026-03-31", returned: "2026-04-05", addedAt: at });
+  assert.deepEqual(JSON.parse(files["shelves.json"]).shelves[0].books, ["b1", "b3"]);
 });
 await t("files: awkward titles and names survive", () => {
   const odd = ["true", "a: b", "x # y", "\"q\"", "'s", "a\\b", "ノルウェイの森", "- dash", "^abc", "end ^x", "## h", "---", "2026-01-01", "1e5", "{a}", "😀", "[x](y)", "from me", "due 2026-01-01, x"];
@@ -65,26 +72,46 @@ await t("files: awkward titles and names survive", () => {
   assert.deepEqual(F.read(F.write(d)).data, F.live(d));
 });
 await t("files: what is written by hand is read, kept, and gets ids that are the same on every device", () => {
-  const files = { "books/my-find.md": "---\ntitle: My find\ntranslator: Someone\nseries: Dune\nvolume: 2\n---\n\n## Readings\n- 2026-05-01, finished\n  loved it\n- 2026-06-01 to 2026-06-09\n\n## Notes\nA quote:\n\n## More\n```\n## Readings\n```\n",
-    "shelves.md": "# Shelves\n\n## Best\n\n- [whatever](books/my-find.md)\n- not a book of mine\n" };
+  const files = { "books/my-find.json": JSON.stringify({ title: "My find", readings: [{ end: "2026-05-01", outcome: "finished" }, { start: "2026-06-01", end: "2026-06-09", outcome: "finished" }], copies: [{ format: "ebook" }] }),
+    "series.json": JSON.stringify({ series: [{ name: "Dune" }] }) };
   const a = F.read(files), d = a.data, [b] = Object.values(d.books);
   assert.deepEqual(F.read(files).data, d);
-  assert.deepEqual([b.title, b.more, b.volume, d.series[b.seriesId].name], ["My find", "translator: Someone", 2, "Dune"]);
-  assert.ok(b.text.startsWith("## Notes\nA quote:") && b.text.includes("## More\n```\n## Readings\n```"));
-  assert.deepEqual(Object.values(d.readings).map(r => [r.start, r.end, r.outcome, r.note]), [[undefined, "2026-05-01", "finished", "  loved it"], ["2026-06-01", "2026-06-09", "finished", undefined]]);
-  assert.equal(Object.keys(d.placements).length, 1);
+  assert.ok(b.id && a.redo.has("books/my-find.json") && Object.values(d.series)[0].name === "Dune");
+  assert.deepEqual(Object.values(d.readings).map(r => [r.bookId, r.start, r.end, r.outcome]), [[b.id, undefined, "2026-05-01", "finished"], [b.id, "2026-06-01", "2026-06-09", "finished"]]);
+  assert.equal(Object.values(d.copies)[0].own, "owned");
   const again = F.write(d, files);
+  assert.equal(JSON.parse(again["books/my-find.json"]).id, b.id);
   assert.deepEqual(F.read(again).data, d);
-  assert.ok(again["books/my-find.md"].includes("translator: Someone\n") && again["shelves.md"].includes("- not a book of mine"));
   assert.deepEqual(F.write(d, again), again);
 });
+await t("files: details this version doesn't know are kept, wherever they are", () => {
+  const files = F.write(library());
+  files[REMAINS] = byHand(files[REMAINS], b => { b.translator = "Someone"; b.quotes = [{ page: 3, text: "Dignity" }]; b.lent = { to: "Bo" }; b.read_aloud = false; b.readings[0].place = "Skye"; b.copies[0].signed = true; });
+  files["shelves.json"] = byHand(files["shelves.json"], x => { x.order = ["h1"]; x.shelves[0].color = "blue"; });
+  files["series.json"] = byHand(files["series.json"], x => { x.about = { a: 1 }; x.series[0].finished = true; });
+  const { data } = F.read(files);
+  assert.deepEqual(F.write(data, files), files);
+  // The app changes something in each of them.
+  Object.assign(data.books.b1, { rating: 2 }); data.shelves.h1.name = "Later"; data.series.s1.total = 111;
+  const next = F.write(data, files), b = JSON.parse(next[REMAINS]), sh = JSON.parse(next["shelves.json"]), se = JSON.parse(next["series.json"]);
+  assert.deepEqual([b.rating, b.translator, b.quotes, b.lent, b.read_aloud, b.readings[0].place], [2, "Someone", [{ page: 3, text: "Dignity" }], { to: "Bo" }, false, "Skye"]);
+  assert.ok(b.copies.some(c => c.signed));
+  assert.deepEqual([sh.shelves[0].name, sh.shelves[0].color, sh.order], ["Later", "blue", ["h1"]]);
+  assert.deepEqual([se.series[0].total, se.series[0].finished, se.about], [111, true, { a: 1 }]);
+});
+await t("files: one that can't be read says which", () => {
+  const files = F.write(library()), bad = [[REMAINS, files[REMAINS].slice(0, -4)], [REMAINS, ""], [REMAINS, "[]"], [REMAINS, byHand(files[REMAINS], b => { b.readings = "2026"; })],
+    ["shelves.json", "{"], ["shelves.json", byHand(files["shelves.json"], x => { x.shelves[0].books = "b1"; })], ["series.json", "null"], ["series.json", ""]];
+  for (const [path, text] of bad) assert.throws(() => F.read({ ...files, [path]: text }), { broken: path }, `${path}: ${text.slice(0, 20)}`);
+  assert.throws(() => F.versionOf("{"), { broken: "format.json" });
+});
 await t("files: a copied file is a new book, and a renamed one is the same", () => {
-  const files = F.write(library()), p = "books/the-remains-of-the-day.md", copy = F.read({ ...files, "books/z.md": files[p] });
+  const files = F.write(library()), copy = F.read({ ...files, "books/z.json": files[REMAINS] });
   assert.equal(Object.keys(copy.data.books).length, 4);
   assert.equal(Object.keys(copy.data.readings).length, 6);
-  const { [p]: text, ...rest } = files, moved = F.read({ ...rest, "books/remains.md": text });
+  const { [REMAINS]: text, ...rest } = files, renamed = { ...rest, "books/remains.json": text }, moved = F.read(renamed);
   assert.deepEqual(moved.data, F.live(library()));
-  assert.ok(F.write(library(), { ...rest, "books/remains.md": text })["shelves.md"].includes("(books/remains.md)"));
+  assert.deepEqual(F.write(library(), renamed), renamed);
 });
 
 await t("merging: different details of one book both stay; for the same detail the newer wins; by hand wins", () => {
@@ -95,11 +122,11 @@ await t("merging: different details of one book both stay; for the same detail t
   assert.deepEqual([m.rating, m.year, m.from], [3, 1990, "mine"]);
   theirs.books.b1.updatedAt = "2026-05-03T00:00:00Z";
   assert.equal(merge3(read.data, mine, F.read(F.write(theirs, files)), read.times).books.b1.from, "theirs");
-  const p = "books/the-remains-of-the-day.md";
-  assert.equal(merge3(read.data, mine, F.read({ ...files, [p]: files[p].replace(/^from: .*$/m, "from: by hand") }), read.times).books.b1.from, "by hand");
+  const hand = { ...files, [REMAINS]: byHand(files[REMAINS], b => { b.from = "by hand"; }) };
+  assert.equal(merge3(read.data, mine, F.read(hand), read.times).books.b1.from, "by hand");
 });
 await t("merging: a deletion goes through, but not over a change to the same book", () => {
-  const read = F.read(F.write(library())), files = F.write(library()), p = "books/the-remains-of-the-day.md", { [p]: _, ...without } = files;
+  const read = F.read(F.write(library())), files = F.write(library()), { [REMAINS]: _, ...without } = files;
   let m = merge3(read.data, library(), F.read(without), read.times);
   assert.ok(m.books.b1.deleted && m.readings.r1.deleted && m.copies.c1.deleted);
   const mine = library(); mine.readings.r2.end = "2026-12-01"; mine.readings.r2.outcome = "finished";
@@ -143,7 +170,7 @@ await t("moving: the gist's books and the device's arrive, one commit, and the g
   assert.deepEqual(F.read(G.files()).data, F.live(here));
   assert.deepEqual(G.log(), ["4 books", "Start"]);
   assert.equal(JSON.stringify(G.gists), gist);
-  assert.ok(G.files()["README.md"] && F.versionOf(G.files()["FORMAT.md"]) === 1);
+  assert.ok(G.files()["README.md"] && F.versionOf(G.files()["format.json"]) === 1);
   assert.deepEqual(JSON.parse(G.files()["gist-backup.json"]), M.normal(d));
   assert.equal(x.ls.getItem("fairbairn.gist.token"), null);
   const calls = G.calls.length; await x.S.sync();
@@ -186,7 +213,7 @@ await t("syncing: undoing a deletion brings the book back on both", async () => 
 await t("syncing: both save at the same moment", async () => {
   const { G, phone, ipad } = await two();
   phone.S.updateBook("b1", { rating: 1 }); ipad.S.updateBook("b1", { from: "iPad" }); ipad.S.addBook({ title: "Kallocain" }); phone.S.addBook({ title: "Kallocain" });
-  let other; G.before = () => { G.edit({ "books/kallocain.md": "---\nid: zz\ntitle: Kallocain\n---\n" }); };
+  G.before = () => { G.edit({ "books/kallocain.json": JSON.stringify({ id: "zz", title: "Kallocain" }) }); };
   await Promise.all([phone.S.sync(), ipad.S.sync()]); await phone.S.sync(); await ipad.S.sync(); await phone.S.sync();
   assert.deepEqual(phone.live(), ipad.live());
   assert.deepEqual([phone.live().books.b1.rating, phone.live().books.b1.from, Object.values(phone.live().books).filter(b => b.title === "Kallocain").length], [1, "iPad", 3]);
@@ -195,22 +222,36 @@ await t("syncing: a change made while it is saving is kept, and saved next", asy
   const { G, phone } = await two();
   phone.S.updateBook("b1", { rating: 1 }); G.before = () => { phone.S.updateBook("b1", { from: "meanwhile" }); };
   await phone.S.sync(); assert.equal(phone.live().books.b1.from, "meanwhile");
-  await phone.S.sync(); assert.match(G.files()[bookFile(G, "remains")], /^from: meanwhile$/m);
+  await phone.S.sync(); assert.equal(json(G, "remains").from, "meanwhile");
 });
-await t("syncing: notes written on GitHub stay, whatever the app changes", async () => {
-  const { G, phone, ipad } = await two(), p = bookFile(G, "remains");
-  G.edit({ [p]: G.files()[p] + "\n## Notes\n\nMr Stevens, *again*.\n" });
+await t("syncing: what is added on GitHub stays, whatever the app changes", async () => {
+  const { G, phone, ipad } = await two(), p = bookFile(G, "remains"), notes = ["Mr Stevens, *again*."];
+  G.edit({ [p]: byHand(G.files()[p], b => { b.notes = notes; }) });
   phone.S.updateBook("b1", { rating: 4 }); await phone.S.sync(); await ipad.S.sync();
-  assert.ok(G.files()[p].endsWith("\n## Notes\n\nMr Stevens, *again*.\n") && /^rating: 4$/m.test(G.files()[p]));
+  assert.deepEqual([json(G, "remains").notes, json(G, "remains").rating], [notes, 4]);
   ipad.S.updateBook("b1", { rating: 5 }); await ipad.S.sync();
-  assert.ok(G.files()[p].includes("Mr Stevens, *again*."));
+  assert.deepEqual([json(G, "remains").notes, json(G, "remains").rating], [notes, 5]);
+});
+await t("syncing: a file that can't be read stops it, nothing is lost, and it goes on once mended", async () => {
+  for (const path of [REMAINS, "shelves.json", "series.json", "format.json"]) {
+    const { G, phone, ipad } = await two(), good = G.files()[path];
+    G.edit({ [path]: good.replace("{", "{,") }); const files = JSON.stringify(G.files());
+    phone.S.updateBook("b2", { rating: 3 }); await assert.rejects(phone.S.sync(), { broken: path });
+    assert.equal(phone.S.trouble().broken, path);
+    assert.equal(JSON.stringify(G.files()), files, "nothing saved over it");
+    assert.ok(phone.live().books.b1 && phone.live().books.b2.rating === 3 && phone.live().shelves.h1);
+    const fresh = device(G); await assert.rejects(fresh.S.connect("GOOD"), { broken: path }); assert.equal(fresh.S.savesTo(), "");
+    G.edit({ [path]: good }); await phone.S.sync(); await ipad.S.sync();
+    assert.equal(phone.S.trouble(), null);
+    assert.deepEqual(ipad.live(), phone.live()); assert.equal(ipad.live().books.b2.rating, 3);
+  }
 });
 await t("syncing: offline keeps everything, and saves later; GitHub's answer can be late", async () => {
   const { G, phone } = await two();
   G.down = true; phone.S.updateBook("b1", { rating: 2 }); await assert.rejects(phone.S.sync(), { status: 0 }); assert.equal(phone.live().books.b1.rating, 2);
   G.down = false; const old = G.repos["fairbairn-books"].head; await phone.S.sync();
   G.stale = old; await phone.S.sync(); G.stale = null;
-  assert.equal(phone.live().books.b1.rating, 2); assert.match(G.files()[bookFile(G, "remains")], /^rating: 2$/m);
+  assert.equal(phone.live().books.b1.rating, 2); assert.equal(json(G, "remains").rating, 2);
 });
 await t("syncing: an emptied or unreachable repository never empties the device", async () => {
   const { G, phone } = await two(), was = phone.live();
@@ -218,7 +259,7 @@ await t("syncing: an emptied or unreachable repository never empties the device"
   delete G.repos["fairbairn-books"]; await assert.rejects(phone.S.sync(), { status: 404 }); assert.deepEqual(phone.live(), was);
 });
 await t("syncing: an older app leaves newer files alone", async () => {
-  const { G, phone } = await two(); G.edit({ "FORMAT.md": "---\nversion: 2\n---\n" }); const files = JSON.stringify(G.files());
+  const { G, phone } = await two(); G.edit({ "format.json": JSON.stringify({ version: 2 }) }); const files = JSON.stringify(G.files());
   phone.S.updateBook("b1", { rating: 1 }); await assert.rejects(phone.S.sync(), { old: true });
   assert.equal(JSON.stringify(G.files()), files); assert.equal(phone.live().books.b1.rating, 1);
 });

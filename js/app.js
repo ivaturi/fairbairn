@@ -60,6 +60,7 @@
   };
 
   function route() {
+    if (location.hash === "#sync") return location.replace("#/sync");   // from the launchpad, where every app's sync page is #sync
     const hash = location.hash || "#/";
     if (trail.length > 1 && trail[trail.length - 2] === hash) trail.pop();
     else if (trail[trail.length - 1] !== hash) trail.push(hash);
@@ -84,7 +85,7 @@
       const app = Fb.ui.app;
       if (["home", "library", "shelves", "shelf", "series", "book", "activity", "stats", "tidy", "settings"].includes(app.dataset.view)
           && !app.classList.contains("searching") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) route();
-    }).catch(() => {});
+    }).catch(() => { if (Fb.ui.app.dataset.view === "settings") route(); });   // it says there that something is wrong
   }
   pull();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
